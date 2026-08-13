@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { WorkspaceConfigValue, WorkspaceExportsValue, WorkspacePlaybackValue } from './types.js';
 
 const WorkspaceConfigContext = createContext<WorkspaceConfigValue | null>(null);
@@ -6,58 +6,15 @@ const WorkspacePlaybackContext = createContext<WorkspacePlaybackValue | null>(nu
 const WorkspaceExportsContext = createContext<WorkspaceExportsValue | null>(null);
 
 export function WorkspaceConfigProvider({ children, value }: { children: ReactNode; value: WorkspaceConfigValue }) {
-  const memo = useMemo(
-    () => value,
-    [
-      value.canvasPreset,
-      value.config,
-      value.configRef,
-      value.handlers,
-      value.onLoadTemplate,
-      value.onRandomSeed,
-      value.onRegenerate,
-      value.setCanvasPreset,
-      value.setShowSeamGrid,
-      value.showSeamGrid,
-    ],
-  );
-  return <WorkspaceConfigContext.Provider value={memo}>{children}</WorkspaceConfigContext.Provider>;
+  return <WorkspaceConfigContext.Provider value={value}>{children}</WorkspaceConfigContext.Provider>;
 }
 
 export function WorkspacePlaybackProvider({ children, value }: { children: ReactNode; value: WorkspacePlaybackValue }) {
-  const memo = useMemo(
-    () => value,
-    [
-      value.animationProgress,
-      value.onScrubProgress,
-      value.playback,
-      value.setAnimationProgress,
-      value.setIsPlaying,
-      value.stopPlayback,
-    ],
-  );
-  return <WorkspacePlaybackContext.Provider value={memo}>{children}</WorkspacePlaybackContext.Provider>;
+  return <WorkspacePlaybackContext.Provider value={value}>{children}</WorkspacePlaybackContext.Provider>;
 }
 
 export function WorkspaceExportsProvider({ children, value }: { children: ReactNode; value: WorkspaceExportsValue }) {
-  const memo = useMemo(
-    () => value,
-    [
-      value.hasAnimatedExport,
-      value.onCopyCss,
-      value.onCopySvg,
-      value.onExportAnimatedSvg,
-      value.onExportCss,
-      value.onExportJson,
-      value.onExportPdf,
-      value.onExportPng,
-      value.onExportSvg,
-      value.onExportWebM,
-      value.onExportWebP,
-      value.onShare,
-    ],
-  );
-  return <WorkspaceExportsContext.Provider value={memo}>{children}</WorkspaceExportsContext.Provider>;
+  return <WorkspaceExportsContext.Provider value={value}>{children}</WorkspaceExportsContext.Provider>;
 }
 
 export function useWorkspaceConfig(): WorkspaceConfigValue {

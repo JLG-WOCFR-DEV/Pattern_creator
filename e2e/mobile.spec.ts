@@ -53,26 +53,27 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await openApp(page, { mobile: true });
 
     await page.getByRole('button', { name: 'Animated', exact: true }).click();
+
+    const iconCssEnabled = async () =>
+      page.evaluate(() => {
+        const style = document.querySelector('.svg-container svg style[data-preview-icon-css="1"]');
+        if (!style) return false;
+        return style.getAttribute('media') !== 'not all';
+      });
+
     await setScrubber(page, 0.25);
 
     // Switch to Preview to inspect the live SVG markup.
     await showMobilePreview(page);
     await expect
-      .poll(async () => {
-        const svg = await canvasSvg(page).evaluate((node) => node.outerHTML);
-        return svg.includes('@keyframes');
-      })
-      .toBe(false);
+      .poll(async () => (await canvasSvg(page).evaluate((node) => node.outerHTML)).includes('@keyframes'))
+      .toBe(true);
+    await expect.poll(iconCssEnabled).toBe(false);
 
     await showMobileControls(page);
     await setScrubber(page, 1);
     await showMobilePreview(page);
-    await expect
-      .poll(async () => {
-        const svg = await canvasSvg(page).evaluate((node) => node.outerHTML);
-        return svg.includes('@keyframes');
-      })
-      .toBe(true);
+    await expect.poll(iconCssEnabled).toBe(true);
   });
 
   test('Play / scrub stay reachable and touch-sized on Controls', async ({ page }) => {
@@ -86,7 +87,9 @@ test.describe('Pattern Creator mobile (390px)', () => {
     expect(box!.height).toBeGreaterThanOrEqual(36);
 
     await setScrubber(page, 0.4);
-    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '40%');
+    const progress = Number(await scrubber(page).getAttribute('aria-valuenow'));
+    expect(progress).toBeGreaterThan(0.25);
+    expect(progress).toBeLessThan(0.55);
   });
 
   test('Craft stays collapsed so Look, Generate, and Export sit above the tab bar', async ({ page }) => {

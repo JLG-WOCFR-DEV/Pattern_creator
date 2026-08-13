@@ -2,11 +2,13 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-08-13
+
 ### Added
 
 - Advanced **Show seam grid** overlay (dashed tile edges) for seamless gutter/wrap QA. Session-only; omitted from SVG/PNG/ZIP export.
 - Brand Kit **logo corner** chips (TL / TR / BL / BR) persist on the kit, drive the live preview, and write `logoCorner` into the pack manifest.
-- Local Mac mini quality gate (**R0**): Playwright `webServer` reuses Portly on `:3004` or starts an ephemeral Vite; `scripts/local-ci.sh` + launchd template + `.githooks/pre-push`; `npm run smoke` covers all 47 unit files.
+- Local Mac mini quality gate (**R0**): Playwright `webServer` reuses Portly on `:3004` or starts an ephemeral Vite; `scripts/local-ci.sh` + launchd template + `.githooks/pre-push`; `npm run smoke` covers all 53 unit files.
 - Phosphor / ItsHover icon packs load **on demand** (**R2.1**): catalog open, Animated icon mode, or a generate whose `enabledPatterns` references `phosphor-*` / `itshover-*`. Boot `DEFAULT_CONFIG` keeps the 376 Phosphor IDs without pulling SVG payloads.
 - **R2.2** `patternSet` (`pack` + `exclude` + `extra`): share URLs store a pack reference instead of 376 flat IDs. Schema **v9**; v8 hashes and localStorage still load.
 - **R2.3b** live preview keeps one `<svg>` node during Play / scrub; frames patch clip / opacity / transform. Exports still serialize a full settled string.

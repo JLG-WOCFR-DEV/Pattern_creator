@@ -50,7 +50,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 ## Evidence on Hand
 
 - Application fonctionnelle et tests dans `src/`.
-- Roadmap d'exécution dans `ROADMAP_AGENT_EFFORT.md`.
+- Roadmap d'exécution dans `ROADMAP_V1.3.md` (opérationnelle) et `ROADMAP_AGENT_EFFORT.md` (historique).
 - Audit UX dans `.impeccable/critique/2026-08-09T12-10-07Z__src-app-app-tsx.md`.
 - Aucun logo, témoignage, client, benchmark externe ou identité de marque définitive n'est fourni ; ces éléments ne doivent pas être fabriqués.
 
@@ -61,6 +61,14 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 3. Rendre chaque résultat reproductible, exportable et récupérable.
 4. Garder la puissance avancée contextuelle plutôt qu'omniprésente.
 5. Préférer les conventions familières et accessibles aux effets de style gratuits.
+
+## Known limits (1.3.0)
+
+- Qualité = locale Mac mini (`npm run local-ci`) ; pas de GitHub Actions.
+- Launchd nightly et `core.hooksPath` restent une activation humaine.
+- Baselines `e2e/__screenshots__/` à rejouer sur le même Chrome/GPU que le nightly (`npm run screenshots`).
+- Preview Play utilise un DOM SVG stable ; revue visuelle jank / coutures / ItsHover encore utile.
+- GIF, Motion Director scene-to-scene, i18n, et backend restent hors périmètre.
 
 ## Accessibility & Inclusion
 

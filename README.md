@@ -39,21 +39,22 @@ The development server is Vite. Agents working in this repository must manage pe
 
 ## Commands
 
-| Command                  | Purpose                                                            |
-| ------------------------ | ------------------------------------------------------------------ |
-| `npm run dev`            | Start the Vite development server                                  |
-| `npm run build`          | Type-check and build `dist/`                                       |
-| `npm test`               | Run the Vitest suite once                                          |
-| `npm run lint`           | Run Oxlint diagnostics                                             |
-| `npm run format:check`   | Verify dprint formatting                                           |
-| `npm run check`          | Build, test, lint, and format-check                                |
-| `npm run smoke`          | Fast unit invariants (48 files: motion, export, schema, generator, lazy packs) |
-| `npm run smoke:e2e`      | Playwright browser smoke (self-starts Vite if `:3004` is free)     |
-| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                 |
-| `npm run smoke:all`      | Unit smoke + Playwright e2e                                        |
-| `npm run check:release`  | Full check + smoke:all (release gate)                              |
-| `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`               |
-| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                   |
+| Command                  | Purpose                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `npm run dev`            | Start the Vite development server                                              |
+| `npm run build`          | Type-check and build `dist/`                                                   |
+| `npm test`               | Run the Vitest suite once                                                      |
+| `npm run lint`           | Run Oxlint diagnostics                                                         |
+| `npm run format:check`   | Verify dprint formatting                                                       |
+| `npm run check`          | Build, test, lint, and format-check                                            |
+| `npm run smoke`          | Fast unit invariants (53 files: motion, export, schema, generator, lazy packs) |
+| `npm run smoke:e2e`      | Playwright browser smoke (self-starts Vite if `:3004` is free)                 |
+| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                             |
+| `npm run smoke:all`      | Unit smoke + Playwright e2e                                                    |
+| `npm run screenshots`    | R5.2 canvas pixel gate (not part of smoke:e2e)                                 |
+| `npm run check:release`  | Full check + smoke:all (release gate)                                          |
+| `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`                           |
+| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                               |
 
 Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
 
@@ -61,18 +62,18 @@ Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
 
 Shortcuts are ignored while an input, button, link, slider, or editable element has focus.
 
-| Shortcut                      | Action                         |
-| ----------------------------- | ------------------------------ |
-| `Space`                       | Play or pause the preview      |
-| `R`                           | Generate a random seed         |
-| `G`                           | Regenerate the current seed    |
-| `P`                           | Cycle the palette              |
-| `E`                           | Export SVG                     |
-| `C`                           | Open the pattern catalog       |
-| `V`                           | Open saved snapshots           |
-| `1`, `2`, `3`                 | Create, Assets, Palettes modes |
-| `Ctrl/Cmd+Z`                  | Undo                           |
-| `Ctrl/Cmd+Y` or `Cmd+Shift+Z` | Redo                           |
+| Shortcut                      | Action                          |
+| ----------------------------- | ------------------------------- |
+| `Space`                       | Play or pause the preview       |
+| `R`                           | Generate a random seed          |
+| `G`                           | Regenerate the current seed     |
+| `P`                           | Cycle the palette               |
+| `E`                           | Export SVG                      |
+| `C`                           | Open the pattern catalog        |
+| `V`                           | Open saved snapshots            |
+| `1`, `2`, `3`, `4` / `B`      | Create, Assets, Palettes, Brand |
+| `Ctrl/Cmd+Z`                  | Undo                            |
+| `Ctrl/Cmd+Y` or `Cmd+Shift+Z` | Redo                            |
 
 `prefers-reduced-motion` disables automatic preview playback and slideshow motion. Explicit animated exports remain unchanged.
 
@@ -86,7 +87,7 @@ Brand Kit can download a versioned JSON format-series manifest (logo source excl
 
 ## Configuration and migrations
 
-Generator data is wrapped as `{ version, config }`. The current schema is version 8 (`backgroundMaterial`, `maskOverlay`, per-layer opacity/blend, `seamless.mode`). Reads accept legacy unwrapped data and older version wrappers, merge missing fields from defaults, clamp unsafe numeric values, upgrade known-slow factory motion timings, and discard malformed branches. Share URLs support an optional `?view=1` chrome-free preview.
+Generator data is wrapped as `{ version, config }`. The current schema is version 9 (`patternSet` pack + exclude + extra). Version 8 hashes and `pattern-creator-config:v8` localStorage still load. Reads accept legacy unwrapped data and older version wrappers, merge missing fields from defaults, clamp unsafe numeric values, upgrade known-slow factory motion timings, reject future schemas, and discard malformed branches. Share URLs support an optional `?view=1` chrome-free preview and omit default-equal fields.
 
 Brand Kits use a separate local version-1 store. Imported SVG logos are limited to 50 KB, sanitized on import and reload, omitted from shared URLs and manifests, previewed on the live canvas for the session, and stamped as a corner mark on brand pack rasters.
 
@@ -140,7 +141,7 @@ Quality is **local only** — there is no GitHub Actions workflow (cost decision
 | Mechanism             | What it runs                                            | When                                   |
 | --------------------- | ------------------------------------------------------- | -------------------------------------- |
 | `npm run check`       | build + unit tests + oxlint + dprint                    | Pre-push (optional hook)               |
-| `npm run smoke:all`   | 48 unit files + Playwright desktop/768/390              | After check, or via local-ci           |
+| `npm run smoke:all`   | 53 unit files + Playwright desktop/768/390              | After check, or via local-ci           |
 | `scripts/local-ci.sh` | check then smoke:all; writes `output/local-ci/<stamp>/` | Nightly launchd, or `npm run local-ci` |
 
 **Pre-push (human, once per clone):** do not let an agent set this.
@@ -162,4 +163,4 @@ launchctl load ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
 
 Schedule: 03:30 local time. Reports: `output/local-ci/`. Node must be on PATH for `bash -lc`.
 
-The current release is `1.2.2`.
+The current release is `1.3.0`.

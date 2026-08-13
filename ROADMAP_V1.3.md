@@ -1094,10 +1094,10 @@ Raccourcis : `1` Create, `2` Assets, `3` Palettes. `BrandKit` est rendu **dans**
 
 **Acceptation :**
 
-- [ ] 4 items dans `nav[aria-label="Workspace mode"]`.
-- [ ] Brand Kit ZIP toujours au-dessus du pli (régression 1.2.2).
-- [ ] Palettes sans section Brand dupliquée.
-- [ ] Shortcuts tests mis à jour.
+- [x] 4 items dans `nav[aria-label="Workspace mode"]`.
+- [x] Brand Kit ZIP toujours au-dessus du pli (régression 1.2.2).
+- [x] Palettes sans section Brand dupliquée.
+- [x] Shortcuts tests mis à jour.
 
 **Commandes de vérification :**
 
@@ -1137,11 +1137,11 @@ npm run matrix:v1.2   # si chemins Brand cassés, corriger helpers
 
 **Acceptation :**
 
-- [ ] Aucun `window.alert` dans `src/app`.
-- [ ] Looks : flèche droite change `aria-selected` / look appliqué (e2e desktop).
-- [ ] Grep `fontSize: '10px'` limité au décoratif non textuel (ou justifié).
-- [ ] Chips compact ≥ 44 px de haut (computed style e2e 390).
-- [ ] Hints R/G distinguent seed vs regen.
+- [x] Aucun `window.alert` dans `src/app`.
+- [x] Looks : flèche droite change `aria-selected` / look appliqué (e2e desktop).
+- [x] Grep `fontSize: '10px'` limité au décoratif non textuel (ou justifié).
+- [x] Chips compact ≥ 44 px de haut (computed style e2e 390).
+- [x] Hints R/G distinguent seed vs regen.
 
 **Commandes de vérification :**
 
@@ -1173,9 +1173,9 @@ npx vitest run src/__tests__/app-shortcuts.test.ts
 
 **Acceptation :**
 
-- [ ] Soft Dawn → primaire PNG (vérifier preset `soft-dawn`).
-- [ ] Tile → primaire WebP **si** seamless enabled (sinon fallback documenté).
-- [ ] e2e download toujours possible.
+- [x] Soft Dawn → primaire PNG (vérifier preset `soft-dawn`).
+- [x] Tile → primaire WebP **si** seamless enabled (sinon fallback documenté).
+- [x] e2e download toujours possible.
 
 **Commandes de vérification :**
 
@@ -1370,7 +1370,7 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 | ---------- | ------------------------------------------------------- |
 | Gate       | `scripts/local-ci.sh` vert nightly Mac mini             |
 | CI GitHub  | **absente** (décision)                                  |
-| Smoke      | 47 fichiers unit                                        |
+| Smoke      | 53 fichiers unit                                        |
 | E2E        | smoke desktop/768/390 + 3–5 screenshots optionnels      |
 | Schema     | v8 lu ; v9 si patternSet ; futures rejetées             |
 | Boundaries | `app/` non importé depuis brand-kit/renderers/generator |
@@ -1378,13 +1378,13 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 ### 12.3 Definition of Done `1.3.0`
 
 - [x] R0 complète (Playwright autonome, local-ci, smoke 47, hygiène) — launchd non chargé (install manuelle Mac mini)
-- [ ] R1 complète (migrate, quota, gallery, share)
-- [ ] R2.1 + R2.2 livrés ; R2.3a spec + R2.3b impl **ou** R2.3b explicitement reporté dans known limits avec spec déjà mergée
-- [ ] R3.1 + R3.2 livrés (R3.3 helper minimum)
-- [ ] R4.1–R4.5 livrés (R4.4 = H.4)
-- [ ] R5.2 au moins 3 screenshots **ou** known limit « baselines Mac mini pending »
-- [ ] CHANGELOG `1.3.0` + PRODUCT known limits
-- [ ] `npm run check:release` vert en local (via local-ci)
+- [x] R1 complète (migrate, quota, gallery, share)
+- [x] R2.1 + R2.2 livrés ; R2.3a spec + R2.3b impl **ou** R2.3b explicitement reporté dans known limits avec spec déjà mergée
+- [x] R3.1 + R3.2 livrés (R3.3 helper minimum)
+- [x] R4.1–R4.5 livrés (R4.4 = H.4)
+- [x] R5.2 au moins 3 screenshots **ou** known limit « baselines Mac mini pending »
+- [x] CHANGELOG `1.3.0` + PRODUCT known limits
+- [x] `npm run check:release` vert en local (check + smoke:all ; 53 unit + 44 e2e)
 
 ---
 
@@ -1479,21 +1479,21 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 
 ## 18. Suivi d’avancement
 
-| Phase           | Statut     | Notes                                                                                                                        |
-| --------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| R0 Gate locale  | **livré**  | Playwright autonome, local-ci + plist (non chargé), smoke 47, hygiène ESLint ; launchd à installer à la main sur le Mac mini |
+| Phase           | Statut     | Notes                                                                                                                                                                                                              |
+| --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R0 Gate locale  | **livré**  | Playwright autonome, local-ci + plist (non chargé), smoke 53, hygiène ESLint ; launchd à installer à la main sur le Mac mini                                                                                       |
 | R1 Données      | **livré**  | Migrations v8, `safeStorageSet` + toasts quota, galerie normalisée / thumbs, share URL nulle si trop grande. Tests R1 verts ; 3 échecs smoke (`animated-icon-motion`, `settled-export`) hors périmètre — packs R2. |
-| R2 Perf         | **livré**  | R2.1 lazy packs ; R2.2 `patternSet` v9 ; R2.3a spec + R2.3b preview DOM stable (revue humaine en fin de V1.3) |
-| R3 Architecture | **livré**  | R3.1 boundaries ; R3.2 contextes sidebar ; R3.3 `appendClassName` unique                                                    |
-| R4 UX           | **livré**  | R4.1 deux étages ; R4.2 seamless Create ; R4.3 Brand 4ᵉ mode ; R4.4 a11y H.4 ; R4.5 export look                               |
-| R5 Tests        | **livré**  | R5.1 helpers purs ; R5.2 4 screenshots canvas (revue humaine des PNG encore utile)                                           |
-| G Motion v2     | hors scope |                                                                                                                              |
+| R2 Perf         | **livré**  | R2.1 lazy packs ; R2.2 `patternSet` v9 ; R2.3a spec + R2.3b preview DOM stable (revue humaine en fin de V1.3)                                                                                                      |
+| R3 Architecture | **livré**  | R3.1 boundaries ; R3.2 contextes sidebar ; R3.3 `appendClassName` unique                                                                                                                                           |
+| R4 UX           | **livré**  | R4.1 deux étages ; R4.2 seamless Create ; R4.3 Brand 4ᵉ mode ; R4.4 a11y H.4 ; R4.5 export look                                                                                                                    |
+| R5 Tests        | **livré**  | R5.1 helpers purs ; R5.2 4 screenshots canvas (revue humaine des PNG encore utile)                                                                                                                                 |
+| G Motion v2     | hors scope |                                                                                                                                                                                                                    |
 
 ---
 
 ## 19. Prochaine action concrète recommandée
 
-**V1.3 lots R0–R5 livrés.** Reliquat : revue humaine des baselines `e2e/__screenshots__/` et de la preview DOM (R2.3b).
+**1.3.0 cut.** Reliquat humain : glance `e2e/__screenshots__/`, revue jank preview R2.3b, install launchd + `core.hooksPath` sur le Mac mini.
 
 ---
 
