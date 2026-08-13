@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Native color pickers no longer receive 8-digit look shadow hex (`#00000026`), which spammed console warnings on every Play frame.
+
 ## 1.3.0 — 2026-08-13
 
 ### Added

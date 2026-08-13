@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { panelStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
@@ -10,7 +11,7 @@ import { TemplateManager } from '../TemplateManager.js';
 import { useWorkspaceConfig } from './workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
-export function AdvancedControls({
+export const AdvancedControls = memo(function AdvancedControls({
   mode,
   onOpenCatalog,
   setMode,
@@ -60,4 +61,4 @@ export function AdvancedControls({
       </div>
     </details>
   );
-}
+});

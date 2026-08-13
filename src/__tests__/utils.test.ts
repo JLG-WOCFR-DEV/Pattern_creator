@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { applyColorInputValue, toColorInputValue } from '../utils/color-input.js';
 import { generateId } from '../utils/ids.js';
 import { formatContrast } from '../utils/contrast.js';
 
@@ -26,6 +27,21 @@ describe('generateId', () => {
     const b = generateId();
     expect(a).not.toBe(b);
     expect(a.length).toBe(8);
+  });
+});
+
+describe('color input hex', () => {
+  it('strips alpha so native color inputs stay valid', () => {
+    expect(toColorInputValue('#00000026')).toBe('#000000');
+    expect(toColorInputValue('#ffffff22')).toBe('#ffffff');
+    expect(toColorInputValue('#0ea5e933')).toBe('#0ea5e9');
+    expect(toColorInputValue('#abc')).toBe('#aabbcc');
+    expect(toColorInputValue('not-a-color')).toBe('#000000');
+  });
+
+  it('keeps existing alpha when the picker returns rgb', () => {
+    expect(applyColorInputValue('#ff0000', '#00000026')).toBe('#ff000026');
+    expect(applyColorInputValue('#00ff00', '#00ff00')).toBe('#00ff00');
   });
 });
 

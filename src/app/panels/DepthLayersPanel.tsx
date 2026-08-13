@@ -7,6 +7,7 @@ import { workspaceStyles } from '../../styles/workspace.stylex';
 import { ART_DIRECTION_PRESETS } from '../../palettes/art-direction.js';
 import type { GeneratorConfig, GradientSpec, PaletteSpec } from '../../generator/types.js';
 import { getPalette } from '../../palettes/palette-manager.js';
+import { applyColorInputValue, toColorInputValue } from '../../utils/color-input.js';
 import { resolveGradientColor } from '../../utils/gradient-roles.js';
 import {
   GRADIENT_ANGLE_PRESETS,
@@ -444,8 +445,13 @@ export function DepthLayersPanel({
                   <input
                     type="color"
                     aria-label="Block shadow color"
-                    value={config.visualDepth.blockShadow.color}
-                    onChange={(e) => updateBlockShadow('color', e.target.value)}
+                    value={toColorInputValue(config.visualDepth.blockShadow.color)}
+                    onChange={(e) =>
+                      updateBlockShadow(
+                        'color',
+                        applyColorInputValue(e.target.value, config.visualDepth.blockShadow.color),
+                      )
+                    }
                     style={{
                       width: 32,
                       height: 24,
@@ -507,8 +513,13 @@ export function DepthLayersPanel({
                   <input
                     type="color"
                     aria-label="Text shadow color"
-                    value={config.visualDepth.textShadow.color}
-                    onChange={(e) => updateTextShadow('color', e.target.value)}
+                    value={toColorInputValue(config.visualDepth.textShadow.color)}
+                    onChange={(e) =>
+                      updateTextShadow(
+                        'color',
+                        applyColorInputValue(e.target.value, config.visualDepth.textShadow.color),
+                      )
+                    }
                     style={{
                       width: 32,
                       height: 24,
