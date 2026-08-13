@@ -1,7 +1,8 @@
 import type { GeneratorConfig } from '../generator/types.js';
+import { inferPatternSetFromEnabled, normalizePatternSet, resolvePatternSet } from './pattern-set.js';
 
-/** v8: seamless.mode gutter|wrap. Soft-migrates from v5–v7. */
-export const CONFIG_SCHEMA_VERSION = 8;
+/** v9: patternSet pack+exclude+extra. Soft-migrates from v5–v8. */
+export const CONFIG_SCHEMA_VERSION = 9;
 
 const BLEND_MODE_OPTIONS = [
   'normal',
@@ -103,7 +104,17 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   candidate.grid.rowHeights = candidate.grid.rowHeights
     ?.slice(0, candidate.grid.rows)
     .map((height) => clamp(height, 20, 400));
-  candidate.enabledPatterns = [...new Set(candidate.enabledPatterns.filter(Boolean))].slice(0, 5_000);
+  const rawHadPatternSet = isRecord(value.patternSet);
+  const rawEnabled = Array.isArray(value.enabledPatterns) ? value.enabledPatterns : null;
+  const defaultPatternSet = defaults.patternSet ?? inferPatternSetFromEnabled(defaults.enabledPatterns);
+  if (!rawHadPatternSet && rawEnabled) {
+    candidate.patternSet = inferPatternSetFromEnabled(
+      rawEnabled.filter((id): id is string => typeof id === 'string' && Boolean(id)),
+    );
+  } else {
+    candidate.patternSet = normalizePatternSet(candidate.patternSet, defaultPatternSet);
+  }
+  candidate.enabledPatterns = resolvePatternSet(candidate.patternSet).slice(0, 5_000);
   candidate.cellBackground.opacity = clamp(candidate.cellBackground.opacity, 0, 1);
   candidate.cellAnimation.randomProbability = clamp(candidate.cellAnimation.randomProbability, 0, 1);
   candidate.cellAnimation.durationMs = clamp(candidate.cellAnimation.durationMs, 100, 10_000);
@@ -228,12 +239,127 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   return candidate;
 }
 
+export type ConfigMigrateResult =
+  | { ok: true; config: unknown; version: number }
+  | { ok: false; reason: 'future-schema' | 'invalid' };
+
+/**
+ * Explicit 1→9 hops. Soft-merge in `normalizeConfig` still fills missing branches;
+ * these steps document the shape changes and apply the few mechanical upgrades.
+ *
+ * - v1–v4: envelope / storage-key era; payload shape unchanged.
+ * - v5→v6: `backgroundMaterial` + `maskOverlay` absent → defaults at normalize.
+ * - v6→v7: layer opacity / blendMode absent → defaults at normalize.
+ * - v7→v8: `seamless.mode` (`gutter` | `wrap`); missing mode → `gutter`.
+ * - v8→v9: `patternSet` (`pack` + `exclude` + `extra`); flat `enabledPatterns` inferred.
+ */
+const MIGRATIONS: Record<number, (config: unknown) => unknown> = {
+  1: identityMigration,
+  2: identityMigration,
+  3: identityMigration,
+  4: identityMigration,
+  5: identityMigration,
+  6: identityMigration,
+  7: migrate7to8,
+  8: migrate8to9,
+};
+
+function identityMigration(config: unknown): unknown {
+  return config;
+}
+
+function migrate7to8(config: unknown): unknown {
+  if (!isRecord(config)) return config;
+  const seamless = isRecord(config.seamless) ? config.seamless : null;
+  if (!seamless || typeof seamless.mode === 'string') return config;
+  return { ...config, seamless: { ...seamless, mode: 'gutter' } };
+}
+
+function migrate8to9(config: unknown): unknown {
+  if (!isRecord(config)) return config;
+  if (isRecord(config.patternSet) && typeof config.patternSet.pack === 'string') return config;
+  const enabled = Array.isArray(config.enabledPatterns) ? config.enabledPatterns : [];
+  return {
+    ...config,
+    patternSet: inferPatternSetFromEnabled(enabled.filter((id): id is string => typeof id === 'string' && Boolean(id))),
+  };
+}
+
+function readEnvelope(value: unknown): { version: number; config: unknown } | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.version === 'number' && 'config' in value) {
+    return { version: value.version, config: value.config };
+  }
+  // Legacy flat payload (no envelope) — treat as v1 and soft-migrate.
+  return { version: 1, config: value };
+}
+
+/** Walk known versions toward `CONFIG_SCHEMA_VERSION`. Future versions are rejected. */
+export function migrate(value: unknown): ConfigMigrateResult {
+  const envelope = readEnvelope(value);
+  if (!envelope) return { ok: false, reason: 'invalid' };
+  if (!Number.isInteger(envelope.version) || envelope.version < 1) return { ok: false, reason: 'invalid' };
+  if (envelope.version > CONFIG_SCHEMA_VERSION) return { ok: false, reason: 'future-schema' };
+
+  let version = envelope.version;
+  let config = envelope.config;
+  while (version < CONFIG_SCHEMA_VERSION) {
+    const step = MIGRATIONS[version];
+    if (!step) return { ok: false, reason: 'invalid' };
+    config = step(config);
+    version += 1;
+  }
+  return { ok: true, config, version };
+}
+
+/**
+ * Unwrap a versioned envelope. Future schemas return `null` (do not treat as current).
+ * Legacy flat objects pass through for `migrate` / `normalizeConfig`.
+ */
 export function unwrapConfig(value: unknown): unknown {
   if (!isRecord(value)) return value;
-  if (typeof value.version === 'number' && 'config' in value) return value.config;
+  if (typeof value.version === 'number' && 'config' in value) {
+    const result = migrate(value);
+    return result.ok ? result.config : null;
+  }
   return value;
 }
 
-export function wrapConfig(config: GeneratorConfig): StoredConfig {
+export function wrapConfig<T>(config: T): { version: number; config: T } {
   return { version: CONFIG_SCHEMA_VERSION, config };
+}
+
+function deepEqual(left: unknown, right: unknown): boolean {
+  return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function omitEqualDefaults(value: unknown, defaults: unknown): unknown {
+  if (typeof defaults === 'number' || typeof defaults === 'string' || typeof defaults === 'boolean') {
+    return Object.is(value, defaults) ? undefined : value;
+  }
+  if (Array.isArray(defaults)) {
+    if (!Array.isArray(value)) return value;
+    return deepEqual(value, defaults) ? undefined : value;
+  }
+  if (isRecord(defaults)) {
+    if (!isRecord(value)) return value;
+    const result: Record<string, unknown> = {};
+    for (const key of Object.keys(defaults)) {
+      const compact = omitEqualDefaults(value[key], defaults[key]);
+      if (compact !== undefined) result[key] = compact;
+    }
+    return Object.keys(result).length > 0 ? result : undefined;
+  }
+  return Object.is(value, defaults) ? undefined : value;
+}
+
+/** Drop fields that already match `defaults` so share URLs stay small (R1.4 / R2.2). */
+export function compactConfig(config: GeneratorConfig, defaults: GeneratorConfig): Record<string, unknown> {
+  const compact = omitEqualDefaults(config, defaults);
+  if (!isRecord(compact)) return {};
+  // Flat pool is derived from patternSet — omit it when the two forms agree.
+  if (config.patternSet && deepEqual(config.enabledPatterns, resolvePatternSet(config.patternSet))) {
+    delete compact.enabledPatterns;
+  }
+  return compact;
 }

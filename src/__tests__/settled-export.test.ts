@@ -1,12 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, DEFAULT_ENABLED_PATTERNS } from '../app/app-config.js';
 import { applyIconMode } from '../app/icon-mode.js';
-import { renderSettledExportSvg } from '../app/hooks/useExportActions.js';
+import { ensureItsHoverPatternsRegistered } from '../app/icon-pack-runtime.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 import { generateScene } from '../generator/generateScene.js';
 import { createAnimationState } from '../renderers/animation/animation-state.js';
 import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
 
 describe('settled static export', () => {
+  beforeAll(async () => {
+    await ensureItsHoverPatternsRegistered();
+  });
   it('exports the fully placed composition even if the live preview is mid-reveal', () => {
     const config = applyIconMode(DEFAULT_CONFIG, 'animated', DEFAULT_ENABLED_PATTERNS);
     config.grid.cols = 6;

@@ -5,9 +5,14 @@ import { buttonStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import { exportVariantsAsPng } from '../batch-export.js';
 import { createComparisonVariants } from '../comparison-variants.js';
+import { useWorkspaceConfig } from './workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
-export function CompareContextPanel({ config, onCloseComparator, onStatusMessage }: WorkspaceSidebarProps) {
+export function CompareContextPanel({
+  onCloseComparator,
+  onStatusMessage,
+}: Pick<WorkspaceSidebarProps, 'onCloseComparator' | 'onStatusMessage'>) {
+  const { config } = useWorkspaceConfig();
   const [exporting, setExporting] = useState(false);
 
   const handleExportAllPng = async () => {

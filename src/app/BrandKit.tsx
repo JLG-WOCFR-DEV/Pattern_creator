@@ -15,7 +15,8 @@ import {
   saveBrandKit,
   setBrandRoleColor,
 } from '../brand-kit/persistence.js';
-import type { BrandFormatId, BrandKit, BrandSemanticRole } from '../brand-kit/types.js';
+import type { BrandFormatId, BrandKit, BrandSemanticRole, LogoCorner } from '../brand-kit/types.js';
+import { persistFailureMessage } from '../utils/safe-storage.js';
 import { brandKitStyles, buttonStyles, inputStyles, panelStyles } from '../styles/components.stylex';
 import { FormSelect } from './components/FormSelect.js';
 
@@ -72,26 +73,36 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
   const selectedKit = kits.find((kit) => kit.id === selectedId) ?? null;
 
   useEffect(() => {
-    setBrandPreviewLogo(selectedKit?.logo);
+    setBrandPreviewLogo(selectedKit?.logo, selectedKit?.logoCorner ?? 'br');
   }, [selectedKit]);
 
   const audit = useMemo(() => (selectedKit ? auditBrandContrast(selectedKit.colors) : []), [selectedKit]);
   const selectedFormats = useMemo(() => new Set(selectedKit?.formats ?? []), [selectedKit?.formats]);
 
-  const saveKit = (next: BrandKit) => {
-    saveBrandKit(next);
-    setKits((current) => [...current.filter((kit) => kit.id !== next.id), next]);
-    setSelectedId(next.id);
+  const saveKit = (next: BrandKit): boolean => {
+    try {
+      const result = saveBrandKit(next);
+      if (!result.ok) {
+        setStatus(persistFailureMessage(result.reason));
+        return false;
+      }
+      setKits((current) => [...current.filter((kit) => kit.id !== next.id), next]);
+      setSelectedId(next.id);
+      return true;
+    } catch {
+      setStatus('Brand kit could not be saved.');
+      return false;
+    }
   };
 
   const handleCreate = () => {
     const kit = createBrandKit(palette);
-    saveKit(kit);
+    if (!saveKit(kit)) return;
     setStatus('Brand kit created from the selected palette.');
   };
 
   const updateKit = (next: BrandKit) => {
-    saveKit(next);
+    if (!saveKit(next)) return;
     setStatus('Brand kit saved locally.');
   };
 
@@ -113,7 +124,10 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
     setExportingPack(true);
     setStatus('Exporting brand pack PNGs…');
     try {
-      const result = await exportBrandPackPngs(sceneConfig, selectedKit, { formatIds: formats });
+      const result = await exportBrandPackPngs(sceneConfig, selectedKit, {
+        formatIds: formats,
+        logoPlacement: { corner: selectedKit.logoCorner },
+      });
       if (result.failed.length === 0) {
         setStatus(
           `Brand pack ZIP exported (${result.exported} PNG + pack manifest with ${result.manifest.files.length} file entries).`,
@@ -221,6 +235,31 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
               </Button>
             )}
           </div>
+          {selectedKit.logo && (
+            <div role="group" aria-label="Logo corner" {...stylex.props(brandKitStyles.cornerRow)}>
+              {(
+                [
+                  ['tl', 'Top left'],
+                  ['tr', 'Top right'],
+                  ['bl', 'Bottom left'],
+                  ['br', 'Bottom right'],
+                ] as const
+              ).map(([corner, label]) => (
+                <button
+                  key={corner}
+                  type="button"
+                  aria-pressed={selectedKit.logoCorner === corner}
+                  onClick={() => updateKit({ ...selectedKit, logoCorner: corner as LogoCorner })}
+                  {...stylex.props(
+                    brandKitStyles.cornerChip,
+                    selectedKit.logoCorner === corner && brandKitStyles.cornerChipActive,
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           <div {...stylex.props(brandKitStyles.formatList)}>
             {getBrandFormats(['hero', 'social', 'story', 'square']).map((format) => {
               const selected = selectedFormats.has(format.id);
@@ -253,7 +292,11 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
             <Button
               {...stylex.props(buttonStyles.base)}
               onClick={() => {
-                deleteBrandKit(selectedKit.id);
+                const result = deleteBrandKit(selectedKit.id);
+                if (!result.ok) {
+                  setStatus(persistFailureMessage(result.reason));
+                  return;
+                }
                 setKits((current) => current.filter((kit) => kit.id !== selectedKit.id));
                 setSelectedId('');
                 setStatus('Brand kit deleted from local storage.');

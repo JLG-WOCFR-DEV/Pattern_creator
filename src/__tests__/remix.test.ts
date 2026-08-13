@@ -28,9 +28,20 @@ describe('remixConfig', () => {
   it('remix patterns preserves at least some patterns and may change seed', () => {
     const source = structuredClone(DEFAULT_CONFIG);
     source.enabledPatterns = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    source.patternSet = { pack: 'custom', exclude: [], extra: source.enabledPatterns };
     const next = remixConfig(source, 'patterns', 'pattern-entropy');
     expect(next.enabledPatterns.length).toBeGreaterThanOrEqual(4);
     expect(next.enabledPatterns.every((id) => source.enabledPatterns.includes(id))).toBe(true);
+    expect(next.patternSet?.pack).toBe('custom');
+  });
+
+  it('remix of the default Phosphor pack stores excludes instead of 300+ IDs', () => {
+    const next = remixConfig(DEFAULT_CONFIG, 'patterns', 'pattern-entropy');
+    expect(next.patternSet?.pack).toBe('phosphor-system');
+    expect(next.patternSet?.exclude.length ?? 0).toBeGreaterThan(0);
+    expect(next.patternSet?.exclude.length ?? 0).toBeLessThan(80);
+    expect(next.enabledPatterns.length).toBeGreaterThan(300);
+    expect(new Set(next.enabledPatterns).size).toBe(next.enabledPatterns.length);
   });
 
   it('remix motion changes motion seed and recipe deterministically', () => {

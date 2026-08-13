@@ -8,13 +8,14 @@ import {
   renderAnimatedSvg,
   renderAnimationFrames,
 } from '../../renderers/animation/animated-svg.js';
-import { createAnimationState } from '../../renderers/animation/animation-state.js';
 import { canExportWebM, recordAnimationWebM } from '../../renderers/animation/webm.js';
-import { renderSceneToSvg } from '../../renderers/svg/SvgRenderer.js';
 import { isRasterBlob, type RasterMimeType } from '../../export/raster.js';
+import { DEFAULT_CONFIG } from '../app-config.js';
 import { encodeConfigToUrl } from '../../templates/url-share.js';
-import { staticExportProgress } from '../playback-policy.js';
+import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
 import type { ConfigState } from './useConfigState.js';
+
+export { renderSettledExportSvg };
 
 type Notify = React.Dispatch<React.SetStateAction<string>>;
 
@@ -57,20 +58,6 @@ async function rasterizeSvg(svg: string, mimeType: RasterMimeType): Promise<Blob
   return new Promise((resolve) => {
     canvas.toBlob(resolve, mimeType, mimeType === 'image/webp' ? 0.92 : undefined);
   });
-}
-
-/** Fully placed composition for static downloads (never a mid-scrub preview frame). */
-export function renderSettledExportSvg(scene: SceneSpec, config: GeneratorConfig): string {
-  return renderSceneToSvg(
-    scene,
-    createAnimationState(config, staticExportProgress(), {
-      iconCssMotionEnabled: config.iconMode === 'animated',
-    }),
-    {
-      seamless: config.seamless.enabled,
-      seamlessMode: config.seamless.mode ?? 'gutter',
-    },
-  );
 }
 
 export function useExportActions(
@@ -206,7 +193,11 @@ svg { max-width: 100%; max-height: 100vh; }
 
   const handleShare = useCallback(async () => {
     // Share links open the chrome-free preview; recipients can enter the editor from there.
-    const url = encodeConfigToUrl(configRef.current, { shareView: true });
+    const url = encodeConfigToUrl(configRef.current, { shareView: true, defaults: DEFAULT_CONFIG });
+    if (!url) {
+      notify('Share URL is too large — could not copy. Export JSON instead.');
+      return;
+    }
     try {
       await navigator.clipboard.writeText(url);
       notify('Share URL copied to clipboard.');

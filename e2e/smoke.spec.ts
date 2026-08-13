@@ -139,6 +139,36 @@ test.describe('Pattern Creator smoke', () => {
     await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-seamless-wrap="1"')).toBe(true);
   });
 
+  test('Tile look exposes Seamless controls in Create without opening Advanced', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByRole('group', { name: 'Seamless' })).toHaveCount(0);
+
+    await page.getByRole('option', { name: 'Tile', exact: true }).click();
+    const seamless = page.getByRole('group', { name: 'Seamless' });
+    await expect(seamless).toBeVisible();
+    await expect(seamless.getByRole('button', { name: 'Seamless tile' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(seamless.getByRole('button', { name: '3×3 preview' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('id="seamless-tile"')).toBe(true);
+
+    await seamless.getByRole('button', { name: '3×3 preview' }).click();
+    await expect(seamless.getByRole('button', { name: '3×3 preview' })).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('id="seamless-tile"')).toBe(false);
+
+    await page.getByRole('option', { name: 'Dawn', exact: true }).click();
+    await expect(page.getByRole('group', { name: 'Seamless' })).toHaveCount(0);
+  });
+
+  test('Advanced seam grid overlays preview only', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('option', { name: 'Tile', exact: true }).click();
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-seamless-wrap="1"')).toBe(true);
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-seam-grid')).toBe(false);
+
+    await page.getByText('Advanced controls', { exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Show seam grid' }).click();
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-seam-grid="1"')).toBe(true);
+  });
+
   test('Material chip Noise adds a deterministic underlay without a look', async ({ page }) => {
     await openApp(page);
 
@@ -159,15 +189,23 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Animated', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Animated', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-    // Jump to a mid-reveal scrub frame while idle — still placing, so no decorative CSS.
+    const iconCssEnabled = async () =>
+      page.evaluate(() => {
+        const style = document.querySelector('.svg-container svg style[data-preview-icon-css="1"]');
+        if (!style) return false;
+        return style.getAttribute('media') !== 'not all';
+      });
+
+    // Jump to a mid-reveal scrub frame while idle — still placing, so CSS is gated.
     await setScrubber(page, 0.2);
-    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(false);
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
+    await expect.poll(iconCssEnabled).toBe(false);
 
     // Fully placed and idle — decorative CSS may run.
     await setScrubber(page, 1);
-    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
+    await expect.poll(iconCssEnabled).toBe(true);
 
-    // During playback, live SVG rewrites each frame — CSS motion must stay off.
+    // During playback, playback-policy still keeps decorative CSS off.
     await playButton(page).click();
     await expect(pauseButton(page)).toBeVisible();
     await expect
@@ -176,14 +214,44 @@ test.describe('Pattern Creator smoke', () => {
         return label !== '100%';
       })
       .toBe(true);
-    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(false);
+    await expect.poll(iconCssEnabled).toBe(false);
 
     // Wait for placement to finish.
     await expect
       .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
       .toBe(true);
     await expect(playButton(page)).toBeVisible({ timeout: 5_000 });
-    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
+    await expect.poll(iconCssEnabled).toBe(true);
+  });
+
+  test('Play patches the same preview <svg> node', async ({ page }) => {
+    await openApp(page);
+    const container = page.locator('.svg-container');
+    await expect(canvasSvg(page)).toBeVisible();
+    await expect.poll(async () => page.locator('.svg-container [data-block-id]').count()).toBeGreaterThan(8);
+    const mountsBefore = await container.getAttribute('data-preview-mounts');
+
+    await page.evaluate(() => {
+      (window as Window & { __previewSvg?: Element | null }).__previewSvg =
+        document.querySelector('.svg-container svg');
+    });
+
+    await playButton(page).click();
+    await expect(pauseButton(page)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const label = await scrubber(page).getAttribute('aria-valuetext');
+        return label !== '100%';
+      })
+      .toBe(true);
+
+    await expect(container).toHaveAttribute('data-preview-mounts', mountsBefore ?? '');
+    const sameNode = await page.evaluate(
+      () =>
+        document.querySelector('.svg-container svg') === (window as Window & { __previewSvg?: Element }).__previewSvg,
+    );
+    expect(sameNode).toBe(true);
+    await expect(canvasSvg(page)).toBeVisible();
   });
 
   test('scrubbing exits slideshow mode', async ({ page }) => {
@@ -513,8 +581,12 @@ test.describe('Pattern Creator smoke', () => {
     const text = await page.evaluate(async () => navigator.clipboard.readText());
     expect(text).toMatch(/^https?:\/\//);
     expect(text).toContain('#');
-    // Round-trip: base64 payload is non-empty after the hash.
-    expect(text.split('#')[1]?.length ?? 0).toBeGreaterThan(20);
+    const hash = text.split('#')[1] ?? '';
+    expect(hash.length).toBeGreaterThan(20);
+    // v9 patternSet: a live share must stay compact (the old 376-ID list blew past 12k).
+    expect(hash.length).toBeLessThan(4_000);
+    const payload = JSON.parse(decodeURIComponent(atob(hash))) as { config?: { enabledPatterns?: unknown } };
+    expect(payload.config?.enabledPatterns).toBeUndefined();
   });
 
   test('Variation Lab choose loads the selected variant seed into Create', async ({ page }) => {

@@ -11,7 +11,12 @@ function modeLabel(mode: (typeof MODES)[number]) {
   return 'Palettes';
 }
 
-export function ModeToggle({ mode, setMode, setTheme, theme }: WorkspaceSidebarProps) {
+export function ModeToggle({
+  mode,
+  setMode,
+  setTheme,
+  theme,
+}: Pick<WorkspaceSidebarProps, 'mode' | 'setMode' | 'setTheme' | 'theme'>) {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
 
   return (

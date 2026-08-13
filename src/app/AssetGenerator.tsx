@@ -6,6 +6,7 @@ import type { VectorAssetDefinition, AssetWeight, RevealDirection } from '../ass
 import { getPalette } from '../palettes/palette-manager.js';
 import { primitiveToSvg } from '../renderers/svg/SvgRenderer.js';
 import { assetStyles, buttonStyles, inputStyles, panelStyles } from '../styles/components.stylex';
+import { appendClassName } from './append-class-name.js';
 import { FormSelect } from './components/FormSelect.js';
 import { FormSlider } from './components/FormSlider.js';
 
@@ -36,10 +37,6 @@ function downloadSvg(svg: string, filename: string): void {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
-}
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
 }
 
 export function AssetGenerator({ paletteId }: AssetGeneratorProps) {

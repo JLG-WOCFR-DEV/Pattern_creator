@@ -1,6 +1,8 @@
 # Roadmap agent / effort — Pattern Creator
 
-Cette roadmap remplace `ROADMAP.md` comme plan d'exécution. La baseline historique du 8 août 2026 est conservée plus bas ; la section V2 ci-dessous est désormais la source de vérité opérationnelle.
+Cette roadmap remplace `ROADMAP.md` comme plan d'exécution historique. **`ROADMAP_V1.3.md` est désormais la source de vérité opérationnelle** (même mécanisme : un seul document d’exécution à jour ; celui-ci conserve l’historique). La baseline du 8 août 2026 et le sprint V2 sont conservés plus bas.
+
+La matrice Terra / Luna / Sol ci-dessous est **historique**. L’allocation V1.3 (agents Grok 4.6, lots XS–M en autonomie, lots L en spec-then-impl, gate locale Mac mini **sans** CI GitHub Actions) vit dans `ROADMAP_V1.3.md`.
 
 ## État au 11 août 2026
 

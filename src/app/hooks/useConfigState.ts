@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GeneratorConfig, SceneSpec } from '../../generator/types.js';
 import { generateScene } from '../../generator/generateScene.js';
 import { applyUsagePreset } from '../usage-presets.js';
+import { generateSceneWithPacks, iconPacksReadyForConfig, ensureIconPacksForConfig } from '../icon-pack-runtime.js';
 import { loadConfig, saveConfig } from '../../templates/config-persistence.js';
 import { clearUrlHash, decodeConfigFromUrl } from '../../templates/url-share.js';
 import { createConfigEditTransaction, requiresSceneRegeneration } from '../config-edit-transaction.js';
@@ -22,12 +23,14 @@ export interface ConfigState {
 }
 
 export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
-  const [config, setConfig] = useState<GeneratorConfig>(
-    () =>
+  const [config, setConfig] = useState<GeneratorConfig>(() => {
+    const initial =
       decodeConfigFromUrl(defaultConfig) ??
       loadConfig(defaultConfig) ??
-      applyUsagePreset(defaultConfig, 'soft-dawn').config,
-  );
+      applyUsagePreset(defaultConfig, 'soft-dawn').config;
+    void ensureIconPacksForConfig(initial);
+    return initial;
+  });
   const [scene, setScene] = useState<SceneSpec>(() => generateScene(config));
   const [history, setHistory] = useState<GeneratorConfig[]>([]);
   const [future, setFuture] = useState<GeneratorConfig[]>([]);
@@ -35,7 +38,15 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const historyRef = useRef(history);
   const futureRef = useRef(future);
   const sceneTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const sceneGenRef = useRef(0);
   const [configEdit] = useState(createConfigEditTransaction);
+
+  const applyGeneratedScene = useCallback((next: GeneratorConfig) => {
+    const token = ++sceneGenRef.current;
+    void generateSceneWithPacks(next).then((generated) => {
+      if (token === sceneGenRef.current) setScene(generated);
+    });
+  }, []);
 
   useEffect(() => {
     configRef.current = config;
@@ -52,6 +63,11 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     return () => clearTimeout(sceneTimerRef.current);
   }, []);
 
+  useEffect(() => {
+    if (iconPacksReadyForConfig(configRef.current)) return;
+    applyGeneratedScene(configRef.current);
+  }, [applyGeneratedScene]);
+
   const commitConfig = useCallback(
     (next: GeneratorConfig) => {
       const previous = configRef.current;
@@ -64,10 +80,10 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
       setConfig(next);
       if (requiresSceneRegeneration(previous, next)) {
         clearTimeout(sceneTimerRef.current);
-        sceneTimerRef.current = setTimeout(() => setScene(generateScene(next)), 16);
+        sceneTimerRef.current = setTimeout(() => applyGeneratedScene(next), 16);
       }
     },
-    [configEdit],
+    [applyGeneratedScene, configEdit],
   );
 
   const beginConfigEdit = useCallback(() => {
@@ -89,8 +105,8 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     configRef.current = baseline;
     setConfig(baseline);
     saveConfig(baseline);
-    setScene(generateScene(baseline));
-  }, [configEdit]);
+    applyGeneratedScene(baseline);
+  }, [applyGeneratedScene, configEdit]);
 
   const undo = useCallback(() => {
     const items = historyRef.current;
@@ -102,8 +118,8 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     configRef.current = previous;
     setConfig(previous);
     saveConfig(previous);
-    setScene(generateScene(previous));
-  }, []);
+    applyGeneratedScene(previous);
+  }, [applyGeneratedScene]);
 
   const redo = useCallback(() => {
     const items = futureRef.current;
@@ -115,8 +131,8 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     configRef.current = next;
     setConfig(next);
     saveConfig(next);
-    setScene(generateScene(next));
-  }, []);
+    applyGeneratedScene(next);
+  }, [applyGeneratedScene]);
 
   return {
     beginConfigEdit,

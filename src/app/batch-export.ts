@@ -1,7 +1,8 @@
 import type { GeneratorConfig } from '../generator/types.js';
 import { generateScene } from '../generator/generateScene.js';
+import { ensureIconPacksForConfig } from './icon-pack-runtime.js';
 import { isRasterBlob } from '../export/raster.js';
-import { renderSettledExportSvg } from './hooks/useExportActions.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 
 export type BatchExportItem = {
   config: GeneratorConfig;
@@ -68,6 +69,7 @@ export async function exportVariantsAsPng(
     const item = items[index]!;
     options.onProgress?.(index + 1, items.length, item.label);
     try {
+      await ensureIconPacksForConfig(item.config);
       const scene = generateScene(item.config);
       const svg = renderSettledExportSvg(scene, item.config);
       const blob = await rasterizePng(svg);

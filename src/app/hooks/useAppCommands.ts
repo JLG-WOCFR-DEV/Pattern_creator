@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { GeneratorConfig } from '../../generator/types.js';
-import { generateScene } from '../../generator/generateScene.js';
+import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 import { getAllPalettes } from '../../palettes/palette-manager.js';
 import type { GallerySnapshot } from '../../templates/gallery-manager.js';
 import type { ConfigTemplate } from '../../templates/template-manager.js';
@@ -28,7 +28,7 @@ export function useAppCommands({
   setStatusMessage,
 }: AppCommandOptions) {
   const regenerate = useCallback(() => {
-    setScene(generateScene(configRef.current));
+    void generateSceneWithPacks(configRef.current).then(setScene);
     handleTransition();
   }, [configRef, handleTransition, setScene]);
 

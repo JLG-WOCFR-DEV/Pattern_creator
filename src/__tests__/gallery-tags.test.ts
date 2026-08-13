@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '../app/app-config.js';
 import { applyUsagePreset } from '../app/usage-presets.js';
-import { GALLERY_TAGS, inferGalleryTags, normalizeGalleryTags } from '../app/gallery-tags.js';
+import { GALLERY_TAGS, inferGalleryTags, normalizeGalleryTags } from '../templates/gallery-tags.js';
 
 describe('gallery tags', () => {
   it('exposes the six filter tags', () => {

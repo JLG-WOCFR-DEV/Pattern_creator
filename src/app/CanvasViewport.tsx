@@ -1,27 +1,75 @@
 import { Button } from '@base-ui/react/button';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
+import type { SceneSpec } from '../generator/types.js';
+import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
+import { applyPreviewFrame, applySeamGridOverlay, mountPreviewSvg } from '../renderers/svg/preview-mount.js';
 import { appStyles } from '../styles/components.stylex';
+import { appendClassName } from './append-class-name.js';
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.25;
 
 interface CanvasViewportProps {
+  animState: AnimationState;
   ariaLabel: string;
   canRedo: boolean;
   canUndo: boolean;
+  mountKey: string;
   onRedo: () => void;
   onUndo: () => void;
+  scene: SceneSpec;
+  seamGrid: { enabled: boolean; repeats: number; tileHeight: number; tileWidth: number };
   svg: string;
 }
 
 type CanvasIconName = 'redo' | 'undo' | 'zoom-in' | 'zoom-out';
 
-export function CanvasViewport({ ariaLabel, canRedo, canUndo, onRedo, onUndo, svg }: CanvasViewportProps) {
+export function CanvasViewport({
+  animState,
+  ariaLabel,
+  canRedo,
+  canUndo,
+  mountKey,
+  onRedo,
+  onUndo,
+  scene,
+  seamGrid,
+  svg,
+}: CanvasViewportProps) {
   const [zoom, setZoom] = useState(1);
+  const [mounts, setMounts] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const lastKeyRef = useRef('');
   const percentage = Math.round(zoom * 100);
   const svgContainerProps = appendClassName(stylex.props(appStyles.svgContainer), 'svg-container');
+
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const remount = lastKeyRef.current !== mountKey || !svgRef.current;
+    if (remount) {
+      svgRef.current = mountPreviewSvg(container, svg);
+      lastKeyRef.current = mountKey;
+      setMounts((count) => count + 1);
+    }
+
+    let root = svgRef.current;
+    if (!root) return;
+    const result = applyPreviewFrame(root, scene, animState);
+    const hasWrappers = Boolean(root.querySelector('[data-block-id]'));
+    if (!hasWrappers && result.missing > 0 && result.patched === 0) {
+      root = mountPreviewSvg(container, svg);
+      svgRef.current = root;
+      lastKeyRef.current = mountKey;
+      setMounts((count) => count + 1);
+      applyPreviewFrame(root, scene, animState);
+    }
+    applySeamGridOverlay(root, seamGrid.enabled, seamGrid.tileWidth, seamGrid.tileHeight, seamGrid.repeats);
+  }, [animState, mountKey, scene, seamGrid, svg]);
 
   const changeZoom = (delta: number) => {
     setZoom((current) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, current + delta)));
@@ -30,11 +78,12 @@ export function CanvasViewport({ ariaLabel, canRedo, canUndo, onRedo, onUndo, sv
   return (
     <>
       <div
+        ref={containerRef}
         {...svgContainerProps}
         style={{ transform: `scale(${zoom})` }}
         role="img"
         aria-label={ariaLabel}
-        dangerouslySetInnerHTML={{ __html: svg }}
+        data-preview-mounts={mounts}
       />
       <div role="toolbar" aria-label="Canvas controls" {...stylex.props(appStyles.canvasToolbar)}>
         <CanvasIconButton label="Undo" title="Undo (Ctrl+Z)" icon="undo" onClick={onUndo} disabled={!canUndo} />
@@ -132,8 +181,4 @@ function CanvasIcon({ name }: { name: CanvasIconName }) {
       )}
     </svg>
   );
-}
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
 }

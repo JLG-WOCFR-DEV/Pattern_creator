@@ -7,6 +7,7 @@ const SCENE_GENERATION_KEYS = [
   'paletteId',
   'artDirectionPresetId',
   'enabledPatterns',
+  'patternSet',
   'cellBackground',
   'density',
   'text',

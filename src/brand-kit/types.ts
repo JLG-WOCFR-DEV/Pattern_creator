@@ -18,6 +18,8 @@ export type BrandLogo = {
   viewBox: string;
 };
 
+export type LogoCorner = 'tl' | 'tr' | 'bl' | 'br';
+
 export type BrandFormatId = 'hero' | 'social' | 'story' | 'square';
 
 export type BrandFormat = {
@@ -36,6 +38,8 @@ export type BrandKit = {
   colors: Record<BrandSemanticRole, string>;
   lockedRoles: ColorRole[];
   logo?: BrandLogo;
+  /** Corner mark when a logo is present. Default bottom-right. Not in share URLs. */
+  logoCorner: LogoCorner;
   formats: BrandFormatId[];
   updatedAt: number;
 };

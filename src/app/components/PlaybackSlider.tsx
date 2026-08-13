@@ -1,10 +1,7 @@
 import { Slider } from '@base-ui/react/slider';
 import * as stylex from '@stylexjs/stylex';
 import { formControlStyles } from '../../styles/components.stylex';
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
-}
+import { appendClassName } from '../append-class-name.js';
 
 function asNumber(raw: number | readonly number[]): number | undefined {
   const value = typeof raw === 'number' ? raw : raw[0];

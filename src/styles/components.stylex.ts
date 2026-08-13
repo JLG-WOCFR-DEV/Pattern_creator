@@ -2333,6 +2333,48 @@ export const brandKitStyles = stylex.create({
     paddingLeft: '4px',
   },
   fileInput: { display: 'none' },
+  cornerRow: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+    gap: '6px',
+    '@media (max-width: 560px)': {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    },
+  },
+  cornerChip: {
+    minHeight: '36px',
+    paddingTop: '6px',
+    paddingRight: '6px',
+    paddingBottom: '6px',
+    paddingLeft: '6px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: tokens.border,
+    borderRadius: tokens.radiusSm,
+    backgroundColor: tokens.surface,
+    color: tokens.textDim,
+    cursor: 'pointer',
+    fontFamily: tokens.fontSans,
+    fontSize: '11px',
+    fontWeight: 500,
+    ':hover': {
+      color: tokens.text,
+      borderColor: tokens.accentDim,
+    },
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
+    },
+  },
+  cornerChipActive: {
+    backgroundColor: tokens.accent,
+    borderColor: tokens.accent,
+    color: tokens.bg,
+    fontWeight: 600,
+    ':hover': {
+      color: tokens.bg,
+      borderColor: tokens.accent,
+    },
+  },
   auditList: {
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',

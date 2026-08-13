@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
 import { generateScene } from '../generator/generateScene.js';
+import { ensureIconPacksForConfig, iconPacksReadyForConfig } from './icon-pack-runtime.js';
 import { createAnimationState } from '../renderers/animation/animation-state.js';
 import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
 import { buttonStyles, formControlStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
+import { appendClassName } from './append-class-name.js';
 import { PlaybackSlider } from './components/PlaybackSlider.js';
 import { exportVariantsAsPng } from './batch-export.js';
 import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
@@ -181,14 +183,26 @@ function AnimatedComparison(props: Omit<ComparisonGridProps, 'progress'>) {
 }
 
 function ComparisonGrid({ config, mode, onChoose, progress }: ComparisonGridProps) {
+  const [packReady, setPackReady] = useState(() => iconPacksReadyForConfig(config));
+  useEffect(() => {
+    let cancelled = false;
+    void ensureIconPacksForConfig(config).then(() => {
+      if (!cancelled) setPackReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [config]);
+
   const variants = useMemo(() => {
+    if (!packReady) return [];
     const scenes = new Map<string, SceneSpec>();
     return createComparisonVariants(config, mode).map((variant) => {
       const scene = scenes.get(variant.config.seed) ?? generateScene(variant.config);
       scenes.set(variant.config.seed, scene);
       return { ...variant, scene };
     });
-  }, [config, mode]);
+  }, [config, mode, packReady]);
   const renderedVariants = useMemo(
     () =>
       variants.map((variant) => ({
@@ -227,8 +241,4 @@ function ComparisonGrid({ config, mode, onChoose, progress }: ComparisonGridProp
       ))}
     </div>
   );
-}
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
 }

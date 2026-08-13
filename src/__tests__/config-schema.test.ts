@@ -1,6 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { DEFAULT_ENABLED_PATTERNS } from '../app/app-config.js';
 import type { GeneratorConfig } from '../generator/types.js';
-import { normalizeConfig, unwrapConfig, wrapConfig } from '../templates/config-schema.js';
+import {
+  CONFIG_STORAGE_KEY,
+  LEGACY_CONFIG_STORAGE_KEYS,
+  loadConfig,
+  saveConfig,
+} from '../templates/config-persistence.js';
+import {
+  CONFIG_SCHEMA_VERSION,
+  compactConfig,
+  migrate,
+  normalizeConfig,
+  unwrapConfig,
+  wrapConfig,
+} from '../templates/config-schema.js';
 
 const defaults = {
   seed: 'default',
@@ -18,6 +32,7 @@ const defaults = {
   },
   paletteId: 'mono',
   artDirectionPresetId: 'default',
+  patternSet: { pack: 'custom', exclude: [], extra: ['a'] },
   enabledPatterns: ['a'],
   cellBackground: { enabled: true, colorRole: 'panelBg', opacity: 1 },
   cellAnimation: {
@@ -124,7 +139,59 @@ describe('normalizeConfig', () => {
   });
 
   it('round-trips the versioned envelope', () => {
-    expect(normalizeConfig(unwrapConfig(wrapConfig(defaults)), defaults)).toEqual(defaults);
+    const envelope = wrapConfig(defaults);
+    expect(envelope).toEqual({ version: CONFIG_SCHEMA_VERSION, config: defaults });
+    expect(normalizeConfig(unwrapConfig(envelope), defaults)).toEqual(defaults);
+  });
+
+  it('accepts a legacy flat payload without a version envelope', () => {
+    const result = migrate({ seed: 'legacy-flat', grid: { cols: 8 } });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.version).toBe(CONFIG_SCHEMA_VERSION);
+    const normalized = normalizeConfig(result.config, defaults);
+    expect(normalized?.seed).toBe('legacy-flat');
+    expect(normalized?.grid.cols).toBe(8);
+    expect(normalized?.seamless.mode).toBe('gutter');
+  });
+
+  it('migrates a v8 flat enabledPatterns list into patternSet', () => {
+    const v8 = {
+      version: 8,
+      config: { ...defaults, enabledPatterns: ['phosphor-airplay', 'phosphor-alarm'], patternSet: undefined },
+    };
+    delete (v8.config as { patternSet?: unknown }).patternSet;
+    const result = migrate(v8);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.version).toBe(CONFIG_SCHEMA_VERSION);
+    const normalized = normalizeConfig(result.config, defaults);
+    expect(normalized?.patternSet?.pack).toBe('custom');
+    expect(normalized?.enabledPatterns).toEqual(['phosphor-airplay', 'phosphor-alarm']);
+  });
+
+  it('keeps a v8 full Phosphor list as pack + empty exclude', () => {
+    const result = migrate({
+      version: 8,
+      config: { enabledPatterns: DEFAULT_ENABLED_PATTERNS },
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const normalized = normalizeConfig(result.config, defaults);
+    expect(normalized?.patternSet).toEqual({ pack: 'phosphor-system', exclude: [], extra: [] });
+    expect(new Set(normalized?.enabledPatterns)).toEqual(new Set(DEFAULT_ENABLED_PATTERNS));
+  });
+
+  it('rejects a future schema version instead of merging it', () => {
+    const future = { version: 99, config: { seed: 'from-the-future', grid: { cols: 12 } } };
+    expect(migrate(future)).toEqual({ ok: false, reason: 'future-schema' });
+    expect(unwrapConfig(future)).toBeNull();
+    expect(normalizeConfig(unwrapConfig(future), defaults)).toBeNull();
+  });
+
+  it('returns null for corrupt non-object payloads after unwrap', () => {
+    expect(normalizeConfig(unwrapConfig('{"broken"'), defaults)).toBeNull();
+    expect(migrate(null).ok).toBe(false);
   });
 
   it('migrates configurations saved before the seamless mode existed', () => {
@@ -217,5 +284,93 @@ describe('normalizeConfig', () => {
     expect(result?.cellAnimation.staggerMs).toBe(40);
     expect(result?.animation.durationMs).toBe(2000);
     expect(result?.motion.loop.durationMs).toBe(8000);
+  });
+});
+
+describe('config persistence keys', () => {
+  class MemoryStorage {
+    private values = new Map<string, string>();
+    getItem(key: string) {
+      return this.values.get(key) ?? null;
+    }
+    setItem(key: string, value: string) {
+      this.values.set(key, value);
+    }
+    removeItem(key: string) {
+      this.values.delete(key);
+    }
+    clear() {
+      this.values.clear();
+    }
+  }
+
+  const storage = new MemoryStorage();
+
+  afterEach(() => {
+    storage.clear();
+  });
+
+  function installStorage() {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+  }
+
+  it('reads a v8 envelope stored under the legacy v3 key and writes :v8', () => {
+    installStorage();
+    storage.setItem(LEGACY_CONFIG_STORAGE_KEYS[0], JSON.stringify(wrapConfig({ ...defaults, seed: 'from-v3' })));
+
+    const loaded = loadConfig(defaults);
+    expect(loaded?.seed).toBe('from-v3');
+    expect(storage.getItem(CONFIG_STORAGE_KEY)).toBeNull();
+
+    const written = saveConfig(loaded ?? defaults);
+    expect(written.ok).toBe(true);
+    expect(storage.getItem(CONFIG_STORAGE_KEY)).toContain(`"version":${CONFIG_SCHEMA_VERSION}`);
+    expect(JSON.parse(storage.getItem(CONFIG_STORAGE_KEY) ?? '{}')).toMatchObject({
+      version: CONFIG_SCHEMA_VERSION,
+      config: { seed: 'from-v3' },
+    });
+  });
+
+  it('does not overwrite a future-schema payload on the current key', () => {
+    installStorage();
+    const future = JSON.stringify({ version: 99, config: { seed: 'keep-future' } });
+    storage.setItem(CONFIG_STORAGE_KEY, future);
+
+    expect(loadConfig(defaults)).toBeNull();
+    expect(saveConfig(defaults)).toEqual({ ok: false, reason: 'future-schema' });
+    expect(storage.getItem(CONFIG_STORAGE_KEY)).toBe(future);
+  });
+
+  it('returns null for corrupt JSON and missing fields still normalize from a valid envelope', () => {
+    installStorage();
+    storage.setItem(CONFIG_STORAGE_KEY, '{not-json');
+    expect(loadConfig(defaults)).toBeNull();
+
+    storage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ version: 5, config: { seed: 'partial' } }));
+    const loaded = loadConfig(defaults);
+    expect(loaded?.seed).toBe('partial');
+    expect(loaded?.backgroundMaterial).toEqual(defaults.backgroundMaterial);
+    expect(loaded?.maskOverlay).toEqual(defaults.maskOverlay);
+    expect(loaded?.seamless.mode).toBe('gutter');
+  });
+});
+
+describe('compactConfig', () => {
+  it('omits fields that already match defaults', () => {
+    const compact = compactConfig({ ...defaults, seed: 'only-seed' }, defaults);
+    expect(compact).toEqual({ seed: 'only-seed' });
+  });
+
+  it('omits the derived enabledPatterns list when patternSet is present', () => {
+    const compact = compactConfig(
+      {
+        ...defaults,
+        patternSet: { pack: 'custom', exclude: [], extra: ['a', 'b'] },
+        enabledPatterns: ['a', 'b'],
+      },
+      defaults,
+    );
+    expect(compact.enabledPatterns).toBeUndefined();
+    expect(compact.patternSet).toEqual({ extra: ['a', 'b'] });
   });
 });

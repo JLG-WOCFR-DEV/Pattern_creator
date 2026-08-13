@@ -29,8 +29,8 @@ export type AnimationState = {
   animatedIconTrigger?: GeneratorConfig['animatedIconTrigger'];
   animatedIconPause?: number;
   /**
-   * Decorative CSS icon motion (ItsHover). Off while icons are still placing / the
-   * canvas is scrubbing, because the live preview rewrites the SVG each frame.
+   * Decorative CSS icon motion (ItsHover). Off while icons are still placing /
+   * during Play (playback-policy). Preview patches attributes; it does not rewrite CSS.
    */
   iconCssMotionEnabled?: boolean;
   phosphorWeight?: GeneratorConfig['phosphorWeight'];
@@ -55,6 +55,20 @@ export type SvgRenderOptions = {
    * inlined in one HTML document (Variation Lab), otherwise clipPaths collide.
    */
   idPrefix?: string;
+  /**
+   * Live preview mount only. Adds `data-block-id` so R2.3b can patch wrap stamps
+   * without changing settled export markup.
+   */
+  previewDom?: boolean;
+};
+
+export type PreviewBlockPatch = {
+  blockId: string;
+  clip: { x: number; y: number; width: number; height: number };
+  opacity: number;
+  wrapperTransform: string | null;
+  innerTransform: string;
+  drawOffset: number | null;
 };
 
 const PHOSPHOR_WEIGHT_STYLES: Record<PhosphorWeight, { useStroke: boolean; useFill: boolean; strokeWidth: number }> = {
@@ -94,7 +108,7 @@ function sanitizeCssIdent(value: string): string {
   return value.replaceAll(/[^a-zA-Z0-9_-]/gu, '-');
 }
 
-function isIconCssMotionEnabled(animState: AnimationState): boolean {
+export function isIconCssMotionEnabled(animState: AnimationState): boolean {
   if (animState.iconMode !== 'animated') return false;
   if (animState.iconCssMotionEnabled === false) return false;
   if (animState.iconCssMotionEnabled === true) return true;
@@ -137,6 +151,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
   const motionLoops = new Map<string, LoopMotion>();
   const layersById = new Map(scene.layers.map((layer) => [layer.id, layer]));
   const prefix = options.idPrefix ?? '';
+  const previewDom = options.previewDom === true;
   const refId = (name: string) => `${prefix}${name}`;
   if (animState?.motion) {
     for (const block of blocks) {
@@ -187,7 +202,9 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
   );
 
   parts.push(`<defs>`);
-  if (animState && isIconCssMotionEnabled(animState)) {
+  const emitIconCss =
+    animState && (isIconCssMotionEnabled(animState) || (previewDom && animState.iconMode === 'animated'));
+  if (emitIconCss) {
     const cssParts: string[] = [GROUP_ANIM_CSS];
     const emittedKeyframes = new Set<string>();
     const trigger = animState.animatedIconTrigger ?? 'once';
@@ -258,7 +275,9 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
     }
 
     if (cssParts.length > 1) {
-      parts.push(`<style>\n${cssParts.join('\n')}\n</style>`);
+      const previewAttr = previewDom ? ' data-preview-icon-css="1"' : '';
+      const media = previewDom && !isIconCssMotionEnabled(animState) ? ' media="not all"' : '';
+      parts.push(`<style${previewAttr}${media}>\n${cssParts.join('\n')}\n</style>`);
     }
   }
   parts.push(
@@ -274,31 +293,10 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
     const motionReveal = motionReveals.get(block.id);
     const clipId = refId(`clip-${block.id}`);
 
-    if (motionReveal) {
-      const revealRect = motionReveal.clip;
-      parts.push(
-        `<clipPath id="${clipId}"><rect x="${rect.x + revealRect.x}" y="${rect.y + revealRect.y}" width="${revealRect.width}" height="${revealRect.height}" /></clipPath>`,
-      );
-    } else if (block.patternId === 'cell-background' && animState && animState.cellAnimation.enabled) {
-      const shouldAnimate = shouldAnimateCell(block.col, block.row, animState, scene.seed);
-
-      if (shouldAnimate) {
-        const cellProgress = getCellProgress(block.col, block.row, grid, animState, scene.seed);
-        const revealDirection = resolveRevealDirection(block, animState, scene.seed);
-        const revealRect = getRevealRect(revealDirection, cellProgress, rect.width, rect.height);
-        parts.push(
-          `<clipPath id="${clipId}"><rect x="${rect.x + revealRect.x}" y="${rect.y + revealRect.y}" width="${revealRect.width}" height="${revealRect.height}" /></clipPath>`,
-        );
-      } else {
-        parts.push(
-          `<clipPath id="${clipId}"><rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" /></clipPath>`,
-        );
-      }
-    } else {
-      parts.push(
-        `<clipPath id="${clipId}"><rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" /></clipPath>`,
-      );
-    }
+    const clip = clipRectForBlock(block, rect, scene, animState, motionReveal);
+    parts.push(
+      `<clipPath id="${clipId}"><rect x="${clip.x}" y="${clip.y}" width="${clip.width}" height="${clip.height}" /></clipPath>`,
+    );
   }
   parts.push(
     `<filter id="${refId('text-glow-4')}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="4" /></filter>`,
@@ -397,6 +395,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         motionLoops.get(block.id),
         animState?.motion?.loop.mode,
         prefix,
+        previewDom,
       ),
     );
   }
@@ -428,6 +427,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         motionLoops.get(block.id),
         animState?.motion?.loop.mode,
         prefix,
+        previewDom,
       );
       parts.push(
         wrapMargin > 0
@@ -650,6 +650,116 @@ function renderGridOverlay(
   return `<g id="${idPrefix}grid-overlay">\n${lines.join('\n')}\n</g>`;
 }
 
+function layoutAndLoopTransform(
+  block: PatternBlockSpec,
+  rect: { x: number; y: number; width: number; height: number },
+  motionLoop?: LoopMotion,
+): string {
+  const transforms: string[] = [];
+  transforms.push(`translate(${rect.x}, ${rect.y})`);
+  if (motionLoop && motionLoop.transform !== 'translate(0, 0)') {
+    transforms.push(motionLoop.transform);
+  }
+
+  if (block.rotation !== 0) {
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    transforms.push(`rotate(${block.rotation}, ${cx}, ${cy})`);
+  }
+
+  if (block.flipX || block.flipY) {
+    const sx = block.flipX ? -1 : 1;
+    const sy = block.flipY ? -1 : 1;
+    const tx = block.flipX ? rect.width : 0;
+    const ty = block.flipY ? rect.height : 0;
+    transforms.push(`translate(${tx}, ${ty}) scale(${sx}, ${sy})`);
+  }
+
+  return transforms.join(' ');
+}
+
+function revealWrapperTransform(
+  rect: { x: number; y: number; width: number; height: number },
+  motionReveal?: MotionRevealState,
+): string | null {
+  if (!motionReveal || (motionReveal.scale === 1 && motionReveal.translateX === 0 && motionReveal.translateY === 0)) {
+    return null;
+  }
+  return `translate(${rect.x + rect.width / 2} ${rect.y + rect.height / 2}) translate(${motionReveal.translateX} ${motionReveal.translateY}) scale(${motionReveal.scale}) translate(${-rect.x - rect.width / 2} ${-rect.y - rect.height / 2})`;
+}
+
+function clipRectForBlock(
+  block: PatternBlockSpec,
+  rect: { x: number; y: number; width: number; height: number },
+  scene: SceneSpec,
+  animState: AnimationState | undefined,
+  motionReveal?: MotionRevealState,
+): { x: number; y: number; width: number; height: number } {
+  if (motionReveal) {
+    const revealRect = motionReveal.clip;
+    return {
+      x: rect.x + revealRect.x,
+      y: rect.y + revealRect.y,
+      width: revealRect.width,
+      height: revealRect.height,
+    };
+  }
+  if (block.patternId === 'cell-background' && animState && animState.cellAnimation.enabled) {
+    const shouldAnimate = shouldAnimateCell(block.col, block.row, animState, scene.seed);
+    if (shouldAnimate) {
+      const cellProgress = getCellProgress(block.col, block.row, scene.grid, animState, scene.seed);
+      const revealDirection = resolveRevealDirection(block, animState, scene.seed);
+      const revealRect = getRevealRect(revealDirection, cellProgress, rect.width, rect.height);
+      return {
+        x: rect.x + revealRect.x,
+        y: rect.y + revealRect.y,
+        width: revealRect.width,
+        height: revealRect.height,
+      };
+    }
+  }
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+}
+
+export function computePreviewBlockPatches(scene: SceneSpec, animState: AnimationState): PreviewBlockPatch[] {
+  const cellRects = computeCellRects(scene.grid);
+  const layersById = new Map(scene.layers.map((layer) => [layer.id, layer]));
+  const patches: PreviewBlockPatch[] = [];
+
+  for (const block of scene.blocks) {
+    const rect = getBlockRect(cellRects, block.col, block.row, block.colSpan, block.rowSpan, scene.grid);
+    const motionReveal = animState.motion
+      ? resolveMotionReveal({
+          block,
+          grid: scene.grid,
+          rect,
+          progress: animState.progress,
+          motion: animState.motion,
+        })
+      : undefined;
+    const layer = layersById.get(block.layerId);
+    const motionLoop = animState.motion
+      ? computeLoopMotion(animState.motion.loop, animState.loopProgress ?? animState.progress, {
+          seed: animState.motion.seed,
+          block,
+          layer: layer ?? { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 },
+          rect,
+        })
+      : undefined;
+
+    patches.push({
+      blockId: block.id,
+      clip: clipRectForBlock(block, rect, scene, animState, motionReveal),
+      opacity: (motionReveal?.opacity ?? 1) * (motionLoop?.opacity ?? 1),
+      wrapperTransform: revealWrapperTransform(rect, motionReveal),
+      innerTransform: layoutAndLoopTransform(block, rect, motionLoop),
+      drawOffset: motionReveal?.fillMode === 'draw' && motionReveal.drawOffset > 0 ? motionReveal.drawOffset : null,
+    });
+  }
+
+  return patches;
+}
+
 function renderBlock(
   block: PatternBlockSpec,
   cellRects: ReturnType<typeof computeCellRects>,
@@ -662,6 +772,7 @@ function renderBlock(
   motionLoop?: LoopMotion,
   motionLoopMode?: GeneratorConfig['motion']['loop']['mode'],
   idPrefix = '',
+  previewDom = false,
 ): string {
   const rect = getBlockRect(cellRects, block.col, block.row, block.colSpan, block.rowSpan, grid);
   const patternDef = getPatternDefinition(block.patternId);
@@ -703,27 +814,7 @@ function renderBlock(
     });
   }
 
-  const transforms: string[] = [];
-  transforms.push(`translate(${rect.x}, ${rect.y})`);
-  if (motionLoop && motionLoop.transform !== 'translate(0, 0)') {
-    transforms.push(motionLoop.transform);
-  }
-
-  if (block.rotation !== 0) {
-    const cx = rect.width / 2;
-    const cy = rect.height / 2;
-    transforms.push(`rotate(${block.rotation}, ${cx}, ${cy})`);
-  }
-
-  if (block.flipX || block.flipY) {
-    const sx = block.flipX ? -1 : 1;
-    const sy = block.flipY ? -1 : 1;
-    const tx = block.flipX ? rect.width : 0;
-    const ty = block.flipY ? rect.height : 0;
-    transforms.push(`translate(${tx}, ${ty}) scale(${sx}, ${sy})`);
-  }
-
-  const blockTransform = transforms.join(' ');
+  const blockTransform = layoutAndLoopTransform(block, rect, motionLoop);
   let primsSvg = adjusted.map(primitiveToSvg).join('\n');
 
   const dataAttr = patternDef?.cssAnimation ? ` data-icon-id="${patternDef.cssAnimation.iconId}"` : '';
@@ -743,10 +834,8 @@ function renderBlock(
   }
 
   const shadowAttr = visualDepth?.blockShadow.enabled ? ` filter="url(#${idPrefix}block-shadow)"` : '';
-  const motionTransform =
-    motionReveal && (motionReveal.scale !== 1 || motionReveal.translateX !== 0 || motionReveal.translateY !== 0)
-      ? ` transform="translate(${rect.x + rect.width / 2} ${rect.y + rect.height / 2}) translate(${motionReveal.translateX} ${motionReveal.translateY}) scale(${motionReveal.scale}) translate(${-rect.x - rect.width / 2} ${-rect.y - rect.height / 2})"`
-      : '';
+  const wrapperTransform = revealWrapperTransform(rect, motionReveal);
+  const motionTransform = wrapperTransform ? ` transform="${wrapperTransform}"` : '';
   const combinedOpacity = (motionReveal?.opacity ?? 1) * (motionLoop?.opacity ?? 1);
   const motionOpacity = combinedOpacity !== 1 ? ` opacity="${combinedOpacity}"` : '';
   const drawAttrs =
@@ -756,7 +845,8 @@ function renderBlock(
   const motionAttrs = motionReveal
     ? ` data-motion-recipe="${motionReveal.recipe}" data-motion-fill="${motionReveal.fillMode}"${motionLoopMode ? ` data-motion-loop="${motionLoopMode}"` : ''}${motionOpacity}${motionTransform}${drawAttrs}`
     : '';
-  let blockSvg = `<g clip-path="url(#${idPrefix}clip-${block.id})"${motionAttrs}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${dataAttr}${shadowAttr}>\n${primsSvg}\n`;
+  const blockIdAttr = previewDom ? ` data-block-id="${block.id}"` : '';
+  let blockSvg = `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${dataAttr}${shadowAttr}>\n${primsSvg}\n`;
 
   if (block.overlayPatternId) {
     const overlayDef = getPatternDefinition(block.overlayPatternId);

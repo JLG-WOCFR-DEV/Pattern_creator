@@ -1,6 +1,6 @@
-import type { BrandLogo } from './types.js';
+import type { BrandLogo, LogoCorner } from './types.js';
 
-export type LogoCorner = 'tl' | 'tr' | 'bl' | 'br';
+export type { LogoCorner };
 
 export type LogoPlacement = {
   /** Corner mark position. Default: bottom-right. */

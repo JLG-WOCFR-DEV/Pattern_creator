@@ -1,58 +1,71 @@
 import type { ComponentProps, Dispatch, SetStateAction } from 'react';
-import type { GeneratorConfig, MotionLoopMode, PaletteSpec } from '../../generator/types.js';
+import type { GeneratorConfig, MotionLoopMode } from '../../generator/types.js';
 import type { ConfigState } from '../hooks/useConfigState.js';
 import type { ConfigHandlers } from '../panels/config-types.js';
 import type { TemplateManager } from '../TemplateManager.js';
 import type { AppMode, MobileView } from '../workspace-types.js';
 
-export interface WorkspaceSidebarProps {
-  animationProgress: number;
+export type WorkspacePlaybackControls = {
+  isPlaying: boolean;
+  isRepeating: boolean;
+  isSlideshow: boolean;
+  onPlay: () => void;
+  onLoopModeChange: (mode: MotionLoopMode) => void;
+  onReplay: () => void;
+  onRepeat: () => void;
+  onSlideshow: () => void;
+  onTransition: () => void;
+};
+
+export type WorkspaceConfigValue = {
   canvasPreset: string;
   config: GeneratorConfig;
   configRef: ConfigState['configRef'];
   handlers: ConfigHandlers;
-  mobileView: MobileView;
-  mode: AppMode;
+  onLoadTemplate: ComponentProps<typeof TemplateManager>['onLoad'];
+  onRandomSeed: () => void;
+  onRegenerate: () => void;
+  setCanvasPreset: Dispatch<SetStateAction<string>>;
+  setShowSeamGrid: Dispatch<SetStateAction<boolean>>;
+  showSeamGrid: boolean;
+};
+
+export type WorkspacePlaybackValue = {
+  animationProgress: number;
+  onScrubProgress: (progress: number) => void;
+  playback: WorkspacePlaybackControls;
+  setAnimationProgress: Dispatch<SetStateAction<number>>;
+  setIsPlaying: Dispatch<SetStateAction<boolean>>;
+  stopPlayback: () => void;
+};
+
+export type WorkspaceExportsValue = {
+  hasAnimatedExport: boolean;
   onCopyCss: () => void;
   onCopySvg: () => void;
-  onExportCss: () => void;
   onExportAnimatedSvg: () => void;
+  onExportCss: () => void;
   onExportJson: () => void;
   onExportPdf: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;
   onExportWebM: () => void;
   onExportWebP: () => void;
-  hasAnimatedExport: boolean;
-  onLoadTemplate: ComponentProps<typeof TemplateManager>['onLoad'];
+  onShare: () => void;
+};
+
+/** Shell chrome only — config / playback / exports live in targeted contexts. */
+export type WorkspaceSidebarProps = {
   compareOpen: boolean;
+  mobileView: MobileView;
+  mode: AppMode;
   onCloseComparator: () => void;
   onOpenCatalog: () => void;
   onOpenComparator: () => void;
   onOpenGallery: () => void;
-  onStatusMessage?: (message: string) => void;
-  playback: {
-    isPlaying: boolean;
-    isRepeating: boolean;
-    isSlideshow: boolean;
-    onPlay: () => void;
-    onLoopModeChange: (mode: MotionLoopMode) => void;
-    onReplay: () => void;
-    onRepeat: () => void;
-    onSlideshow: () => void;
-    onTransition: () => void;
-  };
-  onRandomSeed: () => void;
-  onRegenerate: () => void;
-  onShare: () => void;
   onShowPreview: () => void;
-  palettes: PaletteSpec[];
-  setAnimationProgress: Dispatch<SetStateAction<number>>;
-  setCanvasPreset: Dispatch<SetStateAction<string>>;
-  setIsPlaying: Dispatch<SetStateAction<boolean>>;
+  onStatusMessage?: (message: string) => void;
   setMode: Dispatch<SetStateAction<AppMode>>;
   setTheme: Dispatch<SetStateAction<'dark' | 'light'>>;
-  onScrubProgress: (progress: number) => void;
-  stopPlayback: () => void;
   theme: 'dark' | 'light';
-}
+};

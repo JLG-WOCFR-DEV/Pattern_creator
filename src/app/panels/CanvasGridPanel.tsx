@@ -17,6 +17,8 @@ interface CanvasGridPanelProps {
   handlers: ConfigHandlers;
   handleRandomSeed: () => void;
   showCanvasGrid?: boolean;
+  showSeamGrid?: boolean;
+  setShowSeamGrid?: (value: boolean) => void;
 }
 
 function createAxisItems(count: number, axis: 'column' | 'row') {
@@ -36,6 +38,8 @@ export function CanvasGridPanel({
   handlers,
   handleRandomSeed,
   showCanvasGrid = true,
+  showSeamGrid = false,
+  setShowSeamGrid,
 }: CanvasGridPanelProps) {
   const { updateConfig, updateGrid, commitConfig } = handlers;
 
@@ -96,6 +100,11 @@ export function CanvasGridPanel({
                   label="Show 3×3 repeat preview"
                   value={config.seamless.preview}
                   onChange={(preview) => updateConfig('seamless', { ...config.seamless, preview })}
+                />
+                <CheckboxInput
+                  label="Show seam grid"
+                  value={showSeamGrid}
+                  onChange={(value) => setShowSeamGrid?.(value)}
                 />
               </>
             )}

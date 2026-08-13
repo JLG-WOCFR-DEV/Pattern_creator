@@ -22,8 +22,10 @@ import {
   formControlStyles,
 } from '../styles/components.stylex';
 import { FormSelect } from './components/FormSelect.js';
-// PatternCatalog is lazy-loaded, keeping the large Lucide pack off the startup path.
+// PatternCatalog is lazy-loaded, keeping Lucide / Phosphor SVG packs off the startup path.
 import '../assets/lucide-icons.js';
+import '../assets/phosphor-icons.js';
+import { ensureItsHoverPatternsRegistered, ensurePhosphorPatternsRegistered } from './icon-pack-runtime.js';
 
 type PatternSource = 'built-in' | 'custom' | 'packs' | 'animated';
 
@@ -126,6 +128,12 @@ export function PatternCatalog({
   }, [open, importRefresh]);
 
   const handleImported = useCallback(() => setImportRefresh((c) => c + 1), []);
+
+  useEffect(() => {
+    if (!open) return;
+    void ensurePhosphorPatternsRegistered();
+    void ensureItsHoverPatternsRegistered();
+  }, [open]);
 
   const handleSourceChange = useCallback((src: PatternSource) => {
     setActiveSource(src);

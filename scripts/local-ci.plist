@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template LaunchAgent for the Pattern Creator nightly gate (R0.2).
+  Do not launchctl load from an implementation agent.
+
+  On the Mac mini:
+  1. Replace /ABSOLUTE/PATH/TO/Pattern_creator below (WorkingDirectory + script path).
+  2. cp scripts/local-ci.plist ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
+  3. launchctl load ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
+
+  Runs at 03:30 local time. Node must be on PATH for a login shell (`bash -lc`).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.pattern-creator.local-ci</string>
+  <key>WorkingDirectory</key>
+  <string>/ABSOLUTE/PATH/TO/Pattern_creator</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-lc</string>
+    <string>/ABSOLUTE/PATH/TO/Pattern_creator/scripts/local-ci.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>3</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/tmp/pattern-creator-local-ci.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/pattern-creator-local-ci.err.log</string>
+</dict>
+</plist>

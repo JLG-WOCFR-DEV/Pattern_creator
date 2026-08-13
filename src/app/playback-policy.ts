@@ -11,8 +11,8 @@ export function iconsArePlaced(progress: number, continuousLoop: boolean): boole
 }
 
 /**
- * Decorative ItsHover CSS must not run while the canvas rewrites the SVG each
- * frame (play / slideshow), or while icons are still revealing into place.
+ * Decorative ItsHover CSS must not run during play / slideshow, or while
+ * icons are still revealing into place.
  */
 export function shouldEnableIconCssMotion(input: {
   iconMode: GeneratorConfig['iconMode'];
@@ -31,10 +31,4 @@ export function scrubShouldCancelModes(): { cancelSlideshow: true; cancelTransit
   return { cancelSlideshow: true, cancelTransition: true, cancelPlaying: true };
 }
 
-/**
- * Static exports (SVG/PNG/WebP/PDF) should always capture the fully placed
- * composition, never a mid-reveal scrub frame.
- */
-export function staticExportProgress(): number {
-  return 1;
-}
+export { staticExportProgress } from '../renderers/svg/settled-export.js';

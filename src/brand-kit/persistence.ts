@@ -1,5 +1,6 @@
 import type { ColorRole, PaletteSpec } from '../generator/types.js';
-import { BRAND_KIT_VERSION, type BrandKit, type BrandSemanticRole } from './types.js';
+import { reportPersistFailure, safeStorageSet, type StorageWriteResult } from '../utils/safe-storage.js';
+import { BRAND_KIT_VERSION, type BrandKit, type BrandSemanticRole, type LogoCorner } from './types.js';
 import { BRAND_FORMATS } from './formats.js';
 import { sanitizeBrandLogo } from './logo.js';
 
@@ -83,6 +84,10 @@ function normalizeBrandKit(value: unknown): BrandKit | null {
       logo = undefined;
     }
   }
+  const logoCorner: LogoCorner =
+    value.logoCorner === 'tl' || value.logoCorner === 'tr' || value.logoCorner === 'bl' || value.logoCorner === 'br'
+      ? value.logoCorner
+      : 'br';
   const formats = Array.isArray(value.formats)
     ? [
         ...new Set(
@@ -102,6 +107,7 @@ function normalizeBrandKit(value: unknown): BrandKit | null {
     colors,
     lockedRoles: Array.isArray(value.lockedRoles) ? [...new Set(value.lockedRoles.filter(isColorRole))] : [],
     ...(logo ? { logo } : {}),
+    logoCorner,
     formats,
     updatedAt: typeof value.updatedAt === 'number' && Number.isFinite(value.updatedAt) ? value.updatedAt : 0,
   };
@@ -118,6 +124,7 @@ export function createBrandKit(palette: PaletteSpec): BrandKit {
       BRAND_ROLE_NAMES.map((role) => [role, palette.colors[DEFAULT_BINDINGS[role]]]),
     ) as Record<BrandSemanticRole, string>,
     lockedRoles: ['accentA', 'accentB', 'accentC', 'canvasBg', 'panelBg', 'foreground'],
+    logoCorner: 'br',
     formats: ['hero', 'social', 'story', 'square'],
     updatedAt: Date.now(),
   };
@@ -137,15 +144,19 @@ export function loadBrandKits(): BrandKit[] {
   }
 }
 
-export function saveBrandKit(kit: BrandKit): void {
+export function saveBrandKit(kit: BrandKit): StorageWriteResult {
   const normalized = normalizeBrandKit({ ...kit, updatedAt: Date.now() });
   if (!normalized) throw new Error('Invalid brand kit.');
   const kits = loadBrandKits().filter((existing) => existing.id !== normalized.id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...kits, normalized]));
+  const result = safeStorageSet(STORAGE_KEY, JSON.stringify([...kits, normalized]));
+  if (!result.ok) reportPersistFailure(result);
+  return result;
 }
 
-export function deleteBrandKit(id: string): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(loadBrandKits().filter((kit) => kit.id !== id)));
+export function deleteBrandKit(id: string): StorageWriteResult {
+  const result = safeStorageSet(STORAGE_KEY, JSON.stringify(loadBrandKits().filter((kit) => kit.id !== id)));
+  if (!result.ok) reportPersistFailure(result);
+  return result;
 }
 
 export function setBrandRoleColor(kit: BrandKit, role: BrandSemanticRole, color: string): BrandKit {

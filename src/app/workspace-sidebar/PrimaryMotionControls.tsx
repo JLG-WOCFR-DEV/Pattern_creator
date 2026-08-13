@@ -4,17 +4,11 @@ import { formControlStyles } from '../../styles/components.stylex';
 import { MotionEssentials } from '../panels/MotionPanel.js';
 import { MOTION_PHASE_ITEMS, motionPhaseHelp, resolveMotionPhase, type MotionPhase } from '../motion-phase.js';
 import { workspaceStyles } from '../../styles/workspace.stylex';
-import type { WorkspaceSidebarProps } from './types.js';
+import { useWorkspaceConfig, useWorkspacePlayback } from './workspace-contexts.js';
 
-export function PrimaryMotionControls({
-  animationProgress,
-  config,
-  handlers,
-  playback,
-  setAnimationProgress,
-  setIsPlaying,
-  stopPlayback,
-}: WorkspaceSidebarProps) {
+export function PrimaryMotionControls() {
+  const { config, handlers } = useWorkspaceConfig();
+  const { animationProgress, playback, setAnimationProgress, setIsPlaying, stopPlayback } = useWorkspacePlayback();
   const phase = resolveMotionPhase(config, animationProgress);
 
   const jumpToPhase = (target: MotionPhase) => {

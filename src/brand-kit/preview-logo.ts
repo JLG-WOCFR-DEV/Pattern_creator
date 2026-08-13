@@ -1,17 +1,26 @@
-import type { BrandLogo } from './types.js';
+import type { BrandLogo, LogoCorner } from './types.js';
 
-type Listener = (logo: BrandLogo | null) => void;
+export type BrandPreviewMark = {
+  logo: BrandLogo;
+  corner: LogoCorner;
+};
 
-let current: BrandLogo | null = null;
+type Listener = (preview: BrandPreviewMark | null) => void;
+
+let current: BrandPreviewMark | null = null;
 const listeners = new Set<Listener>();
 
-/** Session preview of the active kit logo. Not persisted in share URLs. */
-export function setBrandPreviewLogo(logo: BrandLogo | null | undefined): void {
-  current = logo ?? null;
+function emit(): void {
   for (const listener of listeners) listener(current);
 }
 
-export function getBrandPreviewLogo(): BrandLogo | null {
+/** Session preview of the active kit logo. Not persisted in share URLs. */
+export function setBrandPreviewLogo(logo: BrandLogo | null | undefined, corner: LogoCorner = 'br'): void {
+  current = logo ? { logo, corner } : null;
+  emit();
+}
+
+export function getBrandPreviewLogo(): BrandPreviewMark | null {
   return current;
 }
 

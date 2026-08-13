@@ -225,6 +225,15 @@ export type SceneSpec = {
 export type AnimatedIconTrigger = 'hover' | 'once' | 'auto';
 export type PhosphorWeight = 'thin' | 'light' | 'regular' | 'bold' | 'fill';
 
+export type PatternPackId = 'phosphor-system' | 'itshover' | 'custom';
+
+/** Compact pack form (schema v9). `enabledPatterns` is the derived runtime pool. */
+export type PatternSet = {
+  pack: PatternPackId;
+  exclude: string[];
+  extra: string[];
+};
+
 export type GeneratorConfig = {
   seed: string;
   iconMode: 'simple' | 'animated';
@@ -234,6 +243,7 @@ export type GeneratorConfig = {
   paletteId: string;
   artDirectionPresetId: string;
   enabledPatterns: string[];
+  patternSet?: PatternSet;
   cellBackground: {
     enabled: boolean;
     colorRole: ColorRole;

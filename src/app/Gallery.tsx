@@ -3,7 +3,8 @@ import * as stylex from '@stylexjs/stylex';
 import { Dialog } from '@base-ui/react/dialog';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig } from '../generator/types.js';
-import { GALLERY_TAGS, type GalleryTag } from './gallery-tags.js';
+import { DEFAULT_CONFIG } from './app-config.js';
+import { GALLERY_TAGS, type GalleryTag } from '../templates/gallery-tags.js';
 import {
   loadGallery,
   saveSnapshot,
@@ -11,6 +12,7 @@ import {
   restoreSnapshot,
   type GallerySnapshot,
 } from '../templates/gallery-manager.js';
+import { persistFailureMessage } from '../utils/safe-storage.js';
 import { catalogStyles, galleryStyles, buttonStyles, templateStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 
@@ -32,18 +34,20 @@ const TAG_LABELS: Record<GalleryTag, string> = {
 };
 
 export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryProps) {
-  const [snapshots, setSnapshots] = useState(() => loadGallery());
+  const [snapshots, setSnapshots] = useState(() => loadGallery(DEFAULT_CONFIG));
   const [saveName, setSaveName] = useState('');
   const [showSave, setShowSave] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<GallerySnapshot | null>(null);
   const [filterTag, setFilterTag] = useState<GalleryTag | 'all'>('all');
+  const [saveError, setSaveError] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    setSnapshots(loadGallery());
+    setSnapshots(loadGallery(DEFAULT_CONFIG));
     setShowSave(false);
     setSaveName('');
     setFilterTag('all');
+    setSaveError('');
   }, [open]);
 
   useEffect(() => {
@@ -59,25 +63,39 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
 
   const handleSave = () => {
     const name = saveName.trim() || `Pattern ${snapshots.length + 1}`;
-    const saved = saveSnapshot(name, config, svgOutput);
+    const saved = saveSnapshot(name, config, svgOutput, DEFAULT_CONFIG);
+    setSnapshots(loadGallery(DEFAULT_CONFIG));
+    if (!saved) {
+      setSaveError('Gallery storage is full — could not save. Remove snapshots or brand kits.');
+      return;
+    }
     setSaveName('');
     setShowSave(false);
-    setSnapshots(loadGallery());
-    if (!saved) return;
+    setSaveError('');
     setPendingDelete(null);
   };
 
   const handleDelete = (id: string) => {
-    const removed = deleteSnapshot(id);
-    setSnapshots(loadGallery());
-    if (removed) setPendingDelete(removed);
+    const removed = deleteSnapshot(id, DEFAULT_CONFIG);
+    setSnapshots(loadGallery(DEFAULT_CONFIG));
+    if (!removed) {
+      setSaveError(persistFailureMessage('quota'));
+      return;
+    }
+    setPendingDelete(removed);
+    setSaveError('');
   };
 
   const handleUndoDelete = () => {
     if (!pendingDelete) return;
-    restoreSnapshot(pendingDelete);
+    const restored = restoreSnapshot(pendingDelete, DEFAULT_CONFIG);
+    if (!restored) {
+      setSaveError('Gallery storage is full — could not save. Remove snapshots or brand kits.');
+      return;
+    }
     setPendingDelete(null);
-    setSnapshots(loadGallery());
+    setSaveError('');
+    setSnapshots(loadGallery(DEFAULT_CONFIG));
   };
 
   return (
@@ -148,6 +166,12 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
                     {TAG_LABELS[tag]}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {saveError && (
+              <div role="status" aria-live="polite" {...stylex.props(workspaceStyles.undoBanner)}>
+                <span>{saveError}</span>
               </div>
             )}
 

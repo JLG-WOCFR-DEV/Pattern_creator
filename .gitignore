@@ -15,6 +15,7 @@ temp-lint.txt
 .playwright-cli/
 test-results/
 playwright-report/
+output/local-ci/
 blob-report/
 playwright/.cache/
 

@@ -16,6 +16,7 @@ import {
   nearestAnglePreset,
 } from '../gradient-editor.js';
 import { applyIconMode } from '../icon-mode.js';
+import { applyEnabledPatternIds } from '../../templates/pattern-set.js';
 import type { ConfigHandlers } from './config-types.js';
 
 interface DepthLayersPanelProps {
@@ -328,7 +329,7 @@ function DepthActions({ configRef, handlers, setCatalogOpen }: DepthLayersPanelP
       <Button
         {...stylex.props(buttonStyles.warningBtn)}
         title="Disable all patterns to start fresh"
-        onClick={() => handlers.commitConfig({ ...configRef.current, enabledPatterns: [] })}
+        onClick={() => handlers.commitConfig(applyEnabledPatternIds(configRef.current, []))}
       >
         Reset
       </Button>

@@ -4,7 +4,7 @@ import { getCanvasForBrandFormat } from './formats.js';
 import type { BrandFormatId, BrandKit, BrandPackFileEntry, BrandPackManifest } from './types.js';
 import { BRAND_PACK_MANIFEST_KIND, BRAND_PACK_MANIFEST_VERSION } from './types.js';
 import { injectBrandLogoMark, type LogoPlacement } from './logo-placement.js';
-import { renderSettledExportSvg } from '../app/hooks/useExportActions.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 import { isRasterBlob } from '../export/raster.js';
 import { zipBlob } from '../export/zip.js';
 

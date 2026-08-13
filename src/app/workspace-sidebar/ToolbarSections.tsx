@@ -1,11 +1,16 @@
+import { memo } from 'react';
 import { Button } from '@base-ui/react/button';
 import { Menu } from '@base-ui/react/menu';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, menuStyles, scrubberStyles, toolbarStyles } from '../../styles/components.stylex';
 import { PlaybackSlider } from '../components/PlaybackSlider.js';
+import { useWorkspaceConfig, useWorkspaceExports, useWorkspacePlayback } from './workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
-export function CommandToolbar({ onOpenCatalog, onOpenGallery }: WorkspaceSidebarProps) {
+export function CommandToolbar({
+  onOpenCatalog,
+  onOpenGallery,
+}: Pick<WorkspaceSidebarProps, 'onOpenCatalog' | 'onOpenGallery'>) {
   return (
     <section aria-labelledby="workspace-actions-title" {...stylex.props(toolbarStyles.section)}>
       <span id="workspace-actions-title" {...stylex.props(toolbarStyles.sectionTitle)}>
@@ -23,7 +28,8 @@ export function CommandToolbar({ onOpenCatalog, onOpenGallery }: WorkspaceSideba
   );
 }
 
-export function PlaybackControls({ animationProgress, onScrubProgress, playback }: WorkspaceSidebarProps) {
+export function PlaybackControls() {
+  const { animationProgress, onScrubProgress, playback } = useWorkspacePlayback();
   return (
     <section aria-labelledby="preview-controls-title" {...stylex.props(toolbarStyles.section)}>
       <span id="preview-controls-title" {...stylex.props(toolbarStyles.sectionTitle)}>
@@ -61,22 +67,22 @@ export function PlaybackControls({ animationProgress, onScrubProgress, playback 
   );
 }
 
-export function ExportToolbar({
-  config,
-  flush,
-  hasAnimatedExport,
-  onCopyCss,
-  onCopySvg,
-  onExportCss,
-  onExportAnimatedSvg,
-  onExportJson,
-  onExportPdf,
-  onExportPng,
-  onExportSvg,
-  onExportWebM,
-  onExportWebP,
-  onShare,
-}: WorkspaceSidebarProps & { flush?: boolean }) {
+export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: boolean }) {
+  const { config } = useWorkspaceConfig();
+  const {
+    hasAnimatedExport,
+    onCopyCss,
+    onCopySvg,
+    onExportCss,
+    onExportAnimatedSvg,
+    onExportJson,
+    onExportPdf,
+    onExportPng,
+    onExportSvg,
+    onExportWebM,
+    onExportWebP,
+    onShare,
+  } = useWorkspaceExports();
   return (
     <section
       aria-labelledby="export-section-title"
@@ -145,4 +151,4 @@ export function ExportToolbar({
       </div>
     </section>
   );
-}
+});

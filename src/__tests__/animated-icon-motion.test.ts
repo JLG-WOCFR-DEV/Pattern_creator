@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, DEFAULT_ENABLED_PATTERNS } from '../app/app-config.js';
 import { applyIconMode } from '../app/icon-mode.js';
+import { ensureItsHoverPatternsRegistered } from '../app/icon-pack-runtime.js';
 import { generateScene } from '../generator/generateScene.js';
 import { createAnimationState } from '../renderers/animation/animation-state.js';
 import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
@@ -8,6 +9,10 @@ import { getPatternDefinition } from '../patterns/index.js';
 import { ITSHOVER_ICONS } from '../assets/itshover-icons.js';
 
 describe('animated icon motion', () => {
+  beforeAll(async () => {
+    await ensureItsHoverPatternsRegistered();
+  });
+
   const animatedConfig = applyIconMode(DEFAULT_CONFIG, 'animated', DEFAULT_ENABLED_PATTERNS);
 
   it('registers per-path ItsHover motions when available', () => {

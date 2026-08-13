@@ -578,6 +578,27 @@ export const workspaceStyles = stylex.create({
     color: tokens.text,
     fontSize: '13px',
   },
+  craft: {
+    marginTop: '2px',
+  },
+  craftSummary: {
+    minHeight: '44px',
+    display: 'flex',
+    alignItems: 'center',
+    color: tokens.text,
+    cursor: 'pointer',
+    fontSize: '13px',
+    fontWeight: 600,
+    letterSpacing: '-0.01em',
+    listStyle: 'none',
+  },
+  craftBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '14px',
+    paddingTop: '8px',
+    paddingBottom: '4px',
+  },
   advanced: {
     borderBottomWidth: '1px',
     borderBottomStyle: 'solid',

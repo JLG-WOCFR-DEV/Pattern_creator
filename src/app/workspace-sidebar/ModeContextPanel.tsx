@@ -4,7 +4,7 @@ import { buttonStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import type { WorkspaceSidebarProps } from './types.js';
 
-export function ModeContextPanel({ mode, setMode }: WorkspaceSidebarProps) {
+export function ModeContextPanel({ mode, setMode }: Pick<WorkspaceSidebarProps, 'mode' | 'setMode'>) {
   if (mode === 'live') return null;
 
   const isAssets = mode === 'asset-generator';

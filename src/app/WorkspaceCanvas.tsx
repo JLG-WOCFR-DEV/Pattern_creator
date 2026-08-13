@@ -1,15 +1,13 @@
 import { lazy, Suspense } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
+import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
 import { appStyles, assetGeneratorContainerStyles, paletteEditorContainerStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
+import { appendClassName } from './append-class-name.js';
 import { CanvasViewport } from './CanvasViewport.js';
 import { VariantComparator } from './VariantComparator.js';
 import type { AppMode, MobileView } from './workspace-types.js';
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
-}
 
 const AssetGenerator = lazy(() => import('./AssetGenerator.js').then((module) => ({ default: module.AssetGenerator })));
 const PaletteEditor = lazy(() => import('./PaletteEditor.js').then((module) => ({ default: module.PaletteEditor })));
@@ -31,6 +29,9 @@ interface WorkspaceCanvasProps {
   onSelectPalette: (id: string) => void;
   onUndo: () => void;
   scene: SceneSpec;
+  previewAnimState: AnimationState;
+  previewMountKey: string;
+  seamGrid: { enabled: boolean; repeats: number; tileHeight: number; tileWidth: number };
   seamlessPreviewSvg: string;
 }
 
@@ -51,6 +52,9 @@ export function WorkspaceCanvas({
   onStatusMessage,
   onUndo,
   scene,
+  previewAnimState,
+  previewMountKey,
+  seamGrid,
   seamlessPreviewSvg,
 }: WorkspaceCanvasProps) {
   return (
@@ -60,11 +64,15 @@ export function WorkspaceCanvas({
     >
       {mode === 'live' && !compareOpen && (
         <CanvasViewport
+          animState={previewAnimState}
           ariaLabel={`Generated ${config.canvas.width} by ${config.canvas.height} pattern with ${scene.blocks.length} elements`}
           canRedo={canRedo}
           canUndo={canUndo}
+          mountKey={previewMountKey}
           onRedo={onRedo}
           onUndo={onUndo}
+          scene={scene}
+          seamGrid={seamGrid}
           svg={seamlessPreviewSvg}
         />
       )}

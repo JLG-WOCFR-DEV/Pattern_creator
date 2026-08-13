@@ -23,6 +23,30 @@ ${uses}
 </svg>`;
 }
 
+/**
+ * Diagnostic overlay of tile seams. Preview-only — never call this on export SVG.
+ * `repeats` is 3 for the 3×3 sheet and 1 for a single tile (border only).
+ */
+export function overlaySeamGrid(svg: string, tileWidth: number, tileHeight: number, repeats = 1): string {
+  if (tileWidth <= 0 || tileHeight <= 0 || repeats < 1) return svg;
+  const closeIdx = svg.lastIndexOf('</svg>');
+  if (closeIdx === -1) return svg;
+
+  const count = Math.floor(repeats);
+  const lines: string[] = [
+    `<rect x="0.5" y="0.5" width="${tileWidth * count - 1}" height="${tileHeight * count - 1}" />`,
+  ];
+  for (let i = 1; i < count; i++) {
+    const x = i * tileWidth;
+    const y = i * tileHeight;
+    lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${tileHeight * count}" />`);
+    lines.push(`<line x1="0" y1="${y}" x2="${tileWidth * count}" y2="${y}" />`);
+  }
+
+  const overlay = `<g data-seam-grid="1" pointer-events="none" fill="none" stroke="#e11d48" stroke-width="1" stroke-dasharray="5 4" opacity="0.9">${lines.join('')}</g>`;
+  return `${svg.slice(0, closeIdx)}${overlay}\n${svg.slice(closeIdx)}`;
+}
+
 export function createSeamlessCssSnippet(options: {
   backgroundColor: string;
   height: number;

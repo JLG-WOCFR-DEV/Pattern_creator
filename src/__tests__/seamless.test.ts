@@ -3,7 +3,7 @@ import { DEFAULT_CONFIG } from '../app/app-config.js';
 import { generateScene } from '../generator/generateScene.js';
 import { getCanvasSize } from '../generator/grid.js';
 import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
-import { createSeamlessCssSnippet, renderSeamlessPreviewSvg } from '../renderers/svg/seamless.js';
+import { createSeamlessCssSnippet, overlaySeamGrid, renderSeamlessPreviewSvg } from '../renderers/svg/seamless.js';
 
 describe('seamless rendering', () => {
   it('builds a tile with a protected, uniform border on all four edges (gutter)', () => {
@@ -54,6 +54,16 @@ describe('seamless rendering', () => {
     expect(preview.match(/<use href="#seamless-tile"/gu)).toHaveLength(9);
     expect(preview).toContain(`viewBox="0 0 ${size.width * 3} ${size.height * 3}"`);
     expect(preview).toContain(`x="${size.width * 2}" y="${size.height * 2}"`);
+  });
+
+  it('adds a preview-only seam grid without rewriting the source tile', () => {
+    const tile = '<svg viewBox="0 0 100 80" width="100" height="80"><rect width="100" height="80" fill="#fff"/></svg>';
+    const sheet = overlaySeamGrid(tile, 100, 80, 3);
+    expect(sheet).toContain('data-seam-grid="1"');
+    expect(sheet.match(/<line /gu)).toHaveLength(4);
+    expect(overlaySeamGrid(tile, 100, 80, 1)).toContain('data-seam-grid="1"');
+    expect(overlaySeamGrid(tile, 100, 80, 1)).not.toContain('<line ');
+    expect(renderSeamlessPreviewSvg(tile, 100, 80)).not.toContain('data-seam-grid');
   });
 
   it('creates a CSS background rule that references the matching SVG tile dimensions', () => {

@@ -10,6 +10,7 @@ import {
   setBrandRoleColor,
 } from '../brand-kit/persistence.js';
 import type { PaletteSpec } from '../generator/types.js';
+import { persistFailureMessage, safeStorageSet } from '../utils/safe-storage.js';
 
 const palette: PaletteSpec = {
   id: 'test-palette',
@@ -69,6 +70,16 @@ describe('brand kit persistence', () => {
     expect(result).toHaveLength(1);
     expect(result[0]?.version).toBe(1);
     expect(result[0]?.roleBindings.primary).toBe('accentA');
+    expect(result[0]?.logoCorner).toBe('br');
+  });
+
+  it('normalizes missing or invalid logo corners to bottom-right', () => {
+    const kit = createBrandKit(palette);
+    expect(kit.logoCorner).toBe('br');
+    saveBrandKit({ ...kit, logoCorner: 'tl' });
+    expect(loadBrandKits()[0]?.logoCorner).toBe('tl');
+    storage.setItem('pattern-creator-brand-kits:v1', JSON.stringify([{ ...kit, logoCorner: 'nope' }]));
+    expect(loadBrandKits()[0]?.logoCorner).toBe('br');
   });
 
   it('repairs malformed stored colors and discards an unsafe stored logo', () => {
@@ -138,5 +149,61 @@ describe('brand kit logo and formats', () => {
     });
     expect(manifest.kit.logoName).toBe('mark');
     expect(JSON.stringify(manifest)).not.toContain('<svg');
+  });
+});
+
+describe('safeStorageSet', () => {
+  it('returns ok when setItem succeeds', () => {
+    expect(safeStorageSet('pattern-creator-test', '1')).toEqual({ ok: true });
+  });
+
+  it('maps QuotaExceededError without throwing', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: () => null,
+        setItem: () => {
+          const error = new Error('The quota has been exceeded.');
+          error.name = 'QuotaExceededError';
+          throw error;
+        },
+      },
+    });
+    expect(safeStorageSet('pattern-creator-test', '1')).toEqual({ ok: false, reason: 'quota' });
+    expect(persistFailureMessage('quota')).toMatch(/could not/i);
+  });
+
+  it('maps SecurityError to blocked', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: () => null,
+        setItem: () => {
+          const error = new Error('blocked');
+          error.name = 'SecurityError';
+          throw error;
+        },
+      },
+    });
+    expect(safeStorageSet('pattern-creator-test', '1')).toEqual({ ok: false, reason: 'blocked' });
+  });
+});
+
+describe('brand kit quota', () => {
+  it('does not throw when localStorage is full', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: {
+        getItem: () => '[]',
+        setItem: () => {
+          const error = new Error('The quota has been exceeded.');
+          error.name = 'QuotaExceededError';
+          throw error;
+        },
+      },
+    });
+    const kit = createBrandKit(palette);
+    expect(() => saveBrandKit(kit)).not.toThrow();
+    expect(saveBrandKit(kit)).toEqual({ ok: false, reason: 'quota' });
   });
 });

@@ -12,6 +12,14 @@ export default defineConfig({
   reporter: [['list']],
   timeout: 45_000,
   expect: { timeout: 10_000 },
+  // Ephemeral Vite for this process only. Reuses Portly (or any healthy listener)
+  // on :3004; never a persistent dev server (see AGENTS.md).
+  webServer: {
+    command: 'npm run dev -- --host 127.0.0.1 --port 3004 --strictPort',
+    url: 'http://127.0.0.1:3004',
+    reuseExistingServer: true,
+    timeout: 120_000,
+  },
   use: {
     baseURL,
     trace: 'on-first-retry',

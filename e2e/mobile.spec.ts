@@ -89,6 +89,34 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '40%');
   });
 
+  test('Craft stays collapsed so Look, Generate, and Export sit above the tab bar', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    const craft = page.locator('summary').filter({ hasText: 'Craft' });
+    await expect(craft).toBeVisible();
+    await expect(craft).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('group', { name: 'Atmosphere' })).toBeHidden();
+
+    const generate = page.getByRole('button', { name: 'Generate' });
+    const exportSvg = page.getByRole('button', { name: 'Export SVG' });
+    const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
+    await expect(generate).toBeVisible();
+    await expect(exportSvg).toBeVisible();
+
+    const generateBox = await generate.boundingBox();
+    const exportBox = await exportSvg.boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(generateBox).toBeTruthy();
+    expect(exportBox).toBeTruthy();
+    expect(navBox).toBeTruthy();
+    expect(generateBox!.y + generateBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
+    expect(exportBox!.y + exportBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
+
+    await craft.click();
+    await expect(craft).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('group', { name: 'Atmosphere' })).toBeVisible();
+  });
+
   test('More formats sits fully above the mobile tab bar', async ({ page }) => {
     await openApp(page, { mobile: true });
 

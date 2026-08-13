@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, DEFAULT_ENABLED_PATTERNS } from '../app/app-config.js';
 import { applyIconMode, enabledPatternsForIconMode } from '../app/icon-mode.js';
-import { ITSHOVER_ICONS } from '../assets/itshover-icons.js';
+import { ITSHOVER_IDS } from '../assets/itshover-ids.js';
 
 describe('icon mode', () => {
   it('switches between static phosphor and animated icon sets', () => {
     const animated = applyIconMode(DEFAULT_CONFIG, 'animated', DEFAULT_ENABLED_PATTERNS);
     expect(animated.iconMode).toBe('animated');
-    expect(animated.enabledPatterns).toEqual(ITSHOVER_ICONS.map((icon) => icon.id));
+    expect(animated.patternSet).toEqual({ pack: 'itshover', exclude: [], extra: [] });
+    expect(animated.enabledPatterns).toEqual([...ITSHOVER_IDS]);
 
     const simple = applyIconMode(animated, 'simple', DEFAULT_ENABLED_PATTERNS);
     expect(simple.iconMode).toBe('simple');
+    expect(simple.patternSet).toEqual({ pack: 'phosphor-system', exclude: [], extra: [] });
     expect(simple.enabledPatterns).toEqual([...DEFAULT_ENABLED_PATTERNS]);
   });
 
@@ -20,6 +22,6 @@ describe('icon mode', () => {
 
   it('lists the enabled patterns for each mode', () => {
     expect(enabledPatternsForIconMode('simple', DEFAULT_ENABLED_PATTERNS)).toEqual([...DEFAULT_ENABLED_PATTERNS]);
-    expect(enabledPatternsForIconMode('animated', DEFAULT_ENABLED_PATTERNS)).toHaveLength(ITSHOVER_ICONS.length);
+    expect(enabledPatternsForIconMode('animated', DEFAULT_ENABLED_PATTERNS)).toEqual([...ITSHOVER_IDS]);
   });
 });

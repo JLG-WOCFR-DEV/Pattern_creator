@@ -1,17 +1,9 @@
 import type { GeneratorConfig } from '../generator/types.js';
-import { loadPhosphorIcons } from '../assets/phosphor-icons.js';
-import { ITSHOVER_ICONS } from '../assets/itshover-icons.js';
-import { createAnimatedPattern, createPhosphorPattern } from '../patterns/custom-patterns.js';
-import { registerCustomPatterns } from '../patterns/index.js';
+import { PHOSPHOR_SYSTEM_IDS } from '../assets/phosphor-system-ids.js';
+import { DEFAULT_PATTERN_SET, resolvePatternSet } from '../templates/pattern-set.js';
 
-const defaultCategoryIcons = loadPhosphorIcons().filter((icon) => icon.categories?.includes('system') ?? false);
-
-export const DEFAULT_ENABLED_PATTERNS = defaultCategoryIcons.map((icon) => icon.id);
-
-registerCustomPatterns([
-  ...defaultCategoryIcons.map((icon) => createPhosphorPattern(icon)),
-  ...ITSHOVER_ICONS.map((icon) => createAnimatedPattern(icon)),
-]);
+/** Phosphor system IDs only — SVG payloads load on catalog / icon mode / first generate that needs them. */
+export const DEFAULT_ENABLED_PATTERNS = [...PHOSPHOR_SYSTEM_IDS];
 
 export const DEFAULT_CONFIG: GeneratorConfig = {
   seed: 'pattern-001',
@@ -27,7 +19,8 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
   },
   paletteId: 'monochrome',
   artDirectionPresetId: 'graphic-realism-terminal',
-  enabledPatterns: DEFAULT_ENABLED_PATTERNS,
+  patternSet: DEFAULT_PATTERN_SET,
+  enabledPatterns: resolvePatternSet(DEFAULT_PATTERN_SET),
   phosphorWeight: 'regular',
   cellBackground: { enabled: true, colorRole: 'panelBg', opacity: 1 },
   cellAnimation: {

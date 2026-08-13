@@ -1,4 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
+import { appendClassName } from './append-class-name.js';
 import { appStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { ConfigEditProvider } from './components/ConfigEditContext.js';
@@ -10,36 +11,47 @@ import { PrimaryMotionControls } from './workspace-sidebar/PrimaryMotionControls
 import { QuickStart } from './workspace-sidebar/QuickStart.js';
 import { ShortcutHints } from './workspace-sidebar/ShortcutHints.js';
 import { CommandToolbar, PlaybackControls } from './workspace-sidebar/ToolbarSections.js';
+import { useWorkspaceConfig } from './workspace-sidebar/workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
 
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
-}
-
-export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
+export function WorkspaceSidebar({
+  compareOpen,
+  mobileView,
+  mode,
+  onCloseComparator,
+  onOpenCatalog,
+  onOpenComparator,
+  onOpenGallery,
+  onShowPreview,
+  onStatusMessage,
+  setMode,
+  setTheme,
+  theme,
+}: WorkspaceSidebarProps) {
+  const { handlers } = useWorkspaceConfig();
   const sidebarProps = appendClassName(
-    stylex.props(appStyles.sidebar, props.mobileView === 'preview' && workspaceStyles.mobileHidden),
+    stylex.props(appStyles.sidebar, mobileView === 'preview' && workspaceStyles.mobileHidden),
     'sidebar',
   );
 
   return (
     <aside {...sidebarProps} aria-label="Pattern controls">
-      <ModeToggle {...props} />
-      {props.mode === 'live' && props.compareOpen ? (
-        <CompareContextPanel {...props} />
-      ) : props.mode === 'live' ? (
+      <ModeToggle mode={mode} setMode={setMode} setTheme={setTheme} theme={theme} />
+      {mode === 'live' && compareOpen ? (
+        <CompareContextPanel onCloseComparator={onCloseComparator} onStatusMessage={onStatusMessage} />
+      ) : mode === 'live' ? (
         <>
-          <QuickStart {...props} />
-          <CommandToolbar {...props} />
-          <PlaybackControls {...props} />
-          <ConfigEditProvider lifecycle={props.handlers.configEdit}>
-            <PrimaryMotionControls {...props} />
-            <AdvancedControls {...props} />
+          <QuickStart onOpenComparator={onOpenComparator} onShowPreview={onShowPreview} />
+          <CommandToolbar onOpenCatalog={onOpenCatalog} onOpenGallery={onOpenGallery} />
+          <PlaybackControls />
+          <ConfigEditProvider lifecycle={handlers.configEdit}>
+            <PrimaryMotionControls />
+            <AdvancedControls mode={mode} onOpenCatalog={onOpenCatalog} setMode={setMode} />
           </ConfigEditProvider>
           <ShortcutHints />
         </>
       ) : (
-        <ModeContextPanel {...props} />
+        <ModeContextPanel mode={mode} setMode={setMode} />
       )}
     </aside>
   );

@@ -28,7 +28,7 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 
 ## Requirements and setup
 
-Node.js 24 and npm are the reference environment used for the release candidate.
+Node.js **22.12+** is required (Vite 8). Node 24 is the reference environment used for the release candidate; the Mac mini may run 26.x.
 
 ```bash
 npm ci
@@ -39,20 +39,21 @@ The development server is Vite. Agents working in this repository must manage pe
 
 ## Commands
 
-| Command                  | Purpose                                            |
-| ------------------------ | -------------------------------------------------- |
-| `npm run dev`            | Start the Vite development server                  |
-| `npm run build`          | Type-check and build `dist/`                       |
-| `npm test`               | Run the Vitest suite once                          |
-| `npm run lint`           | Run Oxlint diagnostics                             |
-| `npm run format:check`   | Verify dprint formatting                           |
-| `npm run check`          | Build, test, lint, and format-check                |
-| `npm run smoke`          | Fast unit invariants (motion, export, schema)      |
-| `npm run smoke:e2e`      | Playwright browser smoke (needs a running app)     |
-| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/` |
-| `npm run smoke:all`      | Unit smoke + Playwright e2e                        |
-| `npm run check:release`  | Full check + smoke:all (release gate)              |
-| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets   |
+| Command                  | Purpose                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| `npm run dev`            | Start the Vite development server                                  |
+| `npm run build`          | Type-check and build `dist/`                                       |
+| `npm test`               | Run the Vitest suite once                                          |
+| `npm run lint`           | Run Oxlint diagnostics                                             |
+| `npm run format:check`   | Verify dprint formatting                                           |
+| `npm run check`          | Build, test, lint, and format-check                                |
+| `npm run smoke`          | Fast unit invariants (48 files: motion, export, schema, generator, lazy packs) |
+| `npm run smoke:e2e`      | Playwright browser smoke (self-starts Vite if `:3004` is free)     |
+| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                 |
+| `npm run smoke:all`      | Unit smoke + Playwright e2e                                        |
+| `npm run check:release`  | Full check + smoke:all (release gate)                              |
+| `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`               |
+| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                   |
 
 Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
 
@@ -118,7 +119,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 ## Release procedure
 
 1. Run `npm ci` from a clean dependency install.
-2. Run `npm audit`, then `npm run check:release` with the app reachable at `PLAYWRIGHT_BASE_URL` (default `http://127.0.0.1:3004`).
+2. Run `npm audit`, then `npm run check:release` (or `npm run local-ci`). Playwright reuses Portly on `:3004` or starts an ephemeral Vite; override with `PLAYWRIGHT_BASE_URL`.
 3. Run `npm run matrix:v1.2` and review `output/playwright/v1.2/index.html` (Create/Dawn default, Sunset, Seamless wrap, Variation Lab, Brand Kit × light/dark desktop, plus 768 preview, 390 controls, and canvas crops).
 4. Rebuild `dist/` and smoke-test keyboard focus and reduced motion.
 5. Verify cold-load catalog chunks, static/seamless/animated exports, share URL reload, and Brand Kit local persistence.
@@ -126,9 +127,39 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 ### Playwright e2e notes
 
+- E2E is autonomous: `webServer` starts an ephemeral Vite on `127.0.0.1:3004` when nothing listens, and **reuses Portly** (or any healthy listener) when `:3004` is already up. Portly remains the way to run a persistent interactive server (`AGENTS.md`).
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `tablet-768`, `mobile-390`, `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`).
 - Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/JSON/Animated SVG downloads, mobile/tablet nav and overflow, visual matrix captures.
+
+## Local quality gate (Mac mini)
+
+Quality is **local only** — there is no GitHub Actions workflow (cost decision). The Mac mini (or any laptop) is the gate.
+
+| Mechanism             | What it runs                                            | When                                   |
+| --------------------- | ------------------------------------------------------- | -------------------------------------- |
+| `npm run check`       | build + unit tests + oxlint + dprint                    | Pre-push (optional hook)               |
+| `npm run smoke:all`   | 48 unit files + Playwright desktop/768/390              | After check, or via local-ci           |
+| `scripts/local-ci.sh` | check then smoke:all; writes `output/local-ci/<stamp>/` | Nightly launchd, or `npm run local-ci` |
+
+**Pre-push (human, once per clone):** do not let an agent set this.
+
+```bash
+git config core.hooksPath .githooks
+```
+
+The hook runs `npm run check` only (no Playwright).
+
+**Nightly launchd (human, Mac mini only):** the repo ships a template; it is **not** loaded automatically.
+
+```bash
+# 1. Edit WorkingDirectory + ProgramArguments in a copy of scripts/local-ci.plist
+#    (replace /ABSOLUTE/PATH/TO/Pattern_creator).
+cp scripts/local-ci.plist ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
+launchctl load ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
+```
+
+Schedule: 03:30 local time. Reports: `output/local-ci/`. Node must be on PATH for `bash -lc`.
 
 The current release is `1.2.2`.

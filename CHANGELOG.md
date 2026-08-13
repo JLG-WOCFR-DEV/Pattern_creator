@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Added
+
+- Advanced **Show seam grid** overlay (dashed tile edges) for seamless gutter/wrap QA. Session-only; omitted from SVG/PNG/ZIP export.
+- Brand Kit **logo corner** chips (TL / TR / BL / BR) persist on the kit, drive the live preview, and write `logoCorner` into the pack manifest.
+- Local Mac mini quality gate (**R0**): Playwright `webServer` reuses Portly on `:3004` or starts an ephemeral Vite; `scripts/local-ci.sh` + launchd template + `.githooks/pre-push`; `npm run smoke` covers all 47 unit files.
+- Phosphor / ItsHover icon packs load **on demand** (**R2.1**): catalog open, Animated icon mode, or a generate whose `enabledPatterns` references `phosphor-*` / `itshover-*`. Boot `DEFAULT_CONFIG` keeps the 376 Phosphor IDs without pulling SVG payloads.
+- **R2.2** `patternSet` (`pack` + `exclude` + `extra`): share URLs store a pack reference instead of 376 flat IDs. Schema **v9**; v8 hashes and localStorage still load.
+- **R2.3b** live preview keeps one `<svg>` node during Play / scrub; frames patch clip / opacity / transform. Exports still serialize a full settled string.
+- **R3.1** domain modules no longer import `app/`: settled export lives in `renderers/svg`, gallery tags in `templates/`.
+- **R3.2** Create sidebar reads config / playback / exports from three targeted contexts instead of a ~50-prop bag.
+- **R3.3** shared `appendClassName` helper (e2e class hooks unchanged).
+- **R4.1** Create splits into Look / Generate / Export and a **Craft** disclosure (collapsed by default under 800px).
+- **R4.2** Tile / Mint (and any enabled seamless config) expose **Seamless tile** + **3×3 preview** on Create, without opening Advanced.
+- **R1** local-data robustness: explicit schema migrations (`migrate` 1→8), `safeStorageSet` with quota toasts, compressed gallery thumbs, honest share URLs (`null` instead of the current page).
+
+### Changed
+
+- `lint:all` is a check only (oxlint `--deny-warnings`, no `--fix`). Dead ESLint stack removed; `@webgpu/types` dropped. `engines.node` is `>=22.12.0`.
+- Config persistence key is `pattern-creator-config:v8` (legacy `:v3` / `:v2` / `:v1` still read). Future envelopes are rejected and never overwritten.
+- Share URLs omit fields that match defaults, omit a derived `enabledPatterns` list when `patternSet` agrees, and refuse hashes longer than 12 000 characters.
+
+### Fixed
+
+- `unwrapConfig` no longer treats a future `version` as current schema.
+- `saveBrandKit` / `saveConfig` / gallery saves surface `QuotaExceededError` instead of failing silently or crashing.
+- Gallery reloads snapshots through `normalizeConfig`.
+- `encodeConfigToUrl` no longer returns `window.location.href` on failure.
+
 ## 1.2.2 — 2026-08-13
 
 ### Changed
@@ -61,7 +89,7 @@
 ### Known limitations
 
 - WebM depends on browser codec and canvas recording support and runs in real time.
-- Brand pack logo mark previews on the live canvas for the session only; placement is fixed defaults (BR, ~12% short side) unless callers pass options. Logo SVG is never in share URLs.
+- Brand pack logo mark previews on the live canvas for the session only; size/padding stay fixed defaults (~12% short side). Logo SVG is never in share URLs.
 - Seamless **wrap** dual-stamps edge primitives; complex blend stacks may still need visual QA on export.
 - Native `type=color` remains for free hex editing in palette/depth/text panels.
 - Visual matrix is capture-only (no pixel-diff gate). Review `output/playwright/v1.2/index.html` for regressions.

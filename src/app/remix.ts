@@ -1,5 +1,6 @@
 import type { GeneratorConfig, MotionConfig } from '../generator/types.js';
 import { createRng } from '../generator/prng.js';
+import { applyEnabledPatternIds, resolveEnabledPatterns } from '../templates/pattern-set.js';
 
 export type RemixKind = 'seed' | 'density' | 'patterns' | 'motion';
 
@@ -60,7 +61,7 @@ export function remixConfig(
   }
 
   if (kind === 'patterns') {
-    const enabled = [...config.enabledPatterns];
+    const enabled = resolveEnabledPatterns(config);
     if (enabled.length === 0) return config;
     // Fisher–Yates shuffle of the enabled set, then optionally drop up to 15%.
     for (let i = enabled.length - 1; i > 0; i--) {
@@ -69,7 +70,7 @@ export function remixConfig(
     }
     const drop = Math.min(Math.floor(enabled.length * 0.15), Math.max(0, enabled.length - 4));
     const nextEnabled = drop > 0 ? enabled.slice(0, enabled.length - drop) : enabled;
-    return { ...config, enabledPatterns: nextEnabled, seed: randomSeedFromRng(rng) };
+    return { ...applyEnabledPatternIds(config, nextEnabled), seed: randomSeedFromRng(rng) };
   }
 
   // motion
