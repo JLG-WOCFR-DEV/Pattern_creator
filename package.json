@@ -1,7 +1,7 @@
 {
   "name": "pattern-creator",
   "private": true,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "scripts": {
     "prepare-assets": "node scripts/copy-phosphor.mjs && node scripts/extract-phosphor-categories.mjs && node scripts/copy-lucide-icons.mjs && dprint fmt scripts/copy-lucide-icons.mjs src/assets/phosphor-system.json src/assets/phosphor-categories.json src/assets/lucide-tags.json src/assets/lucide-icons.ts src/assets/lucide-loader-manifest.ts src/assets/lucide-groups/*.ts",

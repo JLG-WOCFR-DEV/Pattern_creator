@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.2 — 2026-08-13
+
 ### Changed
 
 - Brand Kit puts **Export brand pack ZIP** on the heading action row so the title and ZIP share the first viewport; pack formats sit immediately below.

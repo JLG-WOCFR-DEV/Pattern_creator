@@ -131,4 +131,4 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 - Projects: `desktop`, `tablet-768`, `mobile-390`, `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`).
 - Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/JSON/Animated SVG downloads, mobile/tablet nav and overflow, visual matrix captures.
 
-The current release is `1.2.1`.
+The current release is `1.2.2`.
