@@ -58,6 +58,7 @@ const BASE_CONFIG: GeneratorConfig = {
   animation: { mode: 'none', durationMs: 1500, staggerMs: 80, easing: 'easeOutCubic' },
   motion: {
     seed: 'motion-test',
+    placement: 'reveal',
     reveal: { recipe: 'cell-fill', fillMode: 'clip', intensity: 0.65 },
     loop: { mode: 'none', intensity: 0.25, durationMs: 6000 },
     transition: { mode: 'grid-reseed' },

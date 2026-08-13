@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import type { GeneratorConfig, GradientStop } from '../../generator/types.js';
 import { togglePatternInConfig } from '../../templates/pattern-set.js';
+import { normalizeGradientStops } from '../../utils/gradient-stops.js';
 import type { ConfigHandlers } from '../panels/config-types.js';
 import type { ConfigState } from './useConfigState.js';
 import type { ConfigEditLifecycle } from '../config-edit-transaction.js';
@@ -79,14 +80,32 @@ export function useConfigHandlers(
       const visualDepth = configRef.current.visualDepth;
       const gradientOverlay = visualDepth.gradientOverlay;
       const stops: GradientStop[] = [...gradientOverlay.spec.stops];
-      stops[index] = { ...(stops[index] ?? { color: '#ffffff', offset: 0 }), [key]: value };
+      stops[index] = { ...(stops[index] ?? { color: 'accentA', offset: 0 }), [key]: value };
       commitConfig({
         ...configRef.current,
         visualDepth: {
           ...visualDepth,
           gradientOverlay: {
             ...gradientOverlay,
-            spec: { ...gradientOverlay.spec, stops: stops as [GradientStop, GradientStop, ...GradientStop[]] },
+            spec: { ...gradientOverlay.spec, stops: normalizeGradientStops(stops) },
+          },
+        },
+      });
+    },
+    [commitConfig, configRef],
+  );
+
+  const setGradientStops = useCallback(
+    (stops: GradientStop[]) => {
+      const visualDepth = configRef.current.visualDepth;
+      const gradientOverlay = visualDepth.gradientOverlay;
+      commitConfig({
+        ...configRef.current,
+        visualDepth: {
+          ...visualDepth,
+          gradientOverlay: {
+            ...gradientOverlay,
+            spec: { ...gradientOverlay.spec, stops: normalizeGradientStops(stops) },
           },
         },
       });
@@ -131,6 +150,7 @@ export function useConfigHandlers(
       updateCellBackground: (key, value) => updateNested('cellBackground', key, value),
       updateConfig,
       updateDensity: (key, value) => updateNested('density', key, value),
+      setGradientStops,
       updateGradientOverlay,
       updateGradientSpec,
       updateGradientStop,
@@ -144,6 +164,7 @@ export function useConfigHandlers(
       commitConfig,
       configEdit,
       updateConfig,
+      setGradientStops,
       updateGradientOverlay,
       updateGradientSpec,
       updateGradientStop,

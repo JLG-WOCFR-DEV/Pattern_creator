@@ -31,6 +31,7 @@ export interface ConfigHandlers {
   updateGradientOverlay: (key: string, value: unknown) => void;
   updateGradientSpec: (key: string, value: unknown) => void;
   updateGradientStop: (index: number, key: string, value: unknown) => void;
+  setGradientStops: (stops: GradientStop[]) => void;
   updateBlockShadow: (key: string, value: unknown) => void;
   updateTextShadow: (key: string, value: unknown) => void;
   updateLayer: (layerId: string, key: string, value: unknown) => void;

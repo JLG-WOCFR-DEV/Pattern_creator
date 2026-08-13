@@ -16,7 +16,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
 
     // openApp leaves us on Controls for Generate.
     await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Static', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Still', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
 
     await showMobilePreview(page);
@@ -52,7 +52,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
   test('Animated icon timing holds on mobile Controls scrub', async ({ page }) => {
     await openApp(page, { mobile: true });
 
-    await page.getByRole('button', { name: 'Animated', exact: true }).click();
+    await page.getByRole('button', { name: 'Live', exact: true }).click();
 
     const iconCssEnabled = async () =>
       page.evaluate(() => {

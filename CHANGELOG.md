@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Create splits **Pack** (Still / Live icons) from **Appear** (Instant / Stagger). Instant places the grid at once; Stagger still uses the Motion reveal recipe. Looks keep the user's Appear choice.
+- Gradient overlay uses a Figma-style ramp: drag stops on the bar, click to add a color, + / − to add or remove (2–6 stops).
+
 ### Fixed
 
 - Native color pickers no longer receive 8-digit look shadow hex (`#00000026`), which spammed console warnings on every Play frame.

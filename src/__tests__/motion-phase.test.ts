@@ -23,6 +23,9 @@ describe('motion phase IA', () => {
     expect(motionPhaseHelp('reveal')).not.toMatch(/continuous/i);
     expect(motionPhaseHelp('loop')).toMatch(/Continuous/i);
     expect(motionPhaseHelp('hold')).toMatch(/Keep moving/i);
+    const instant = structuredClone(DEFAULT_CONFIG);
+    instant.motion.placement = 'instant';
+    expect(motionPhaseHelp('hold', instant)).toMatch(/Instant/i);
 
     expect(motionPhaseFocus('reveal')).toBe('reveal');
     expect(motionPhaseFocus('loop')).toBe('loop');

@@ -5,6 +5,7 @@ import {
   gradientCssPreview,
   nearestAnglePreset,
 } from '../app/gradient-editor.js';
+import { MAX_GRADIENT_STOPS, addGradientStop, largestGapOffset, removeGradientStop } from '../utils/gradient-stops.js';
 import type { GradientSpec, PaletteSpec } from '../generator/types.js';
 
 const palette: PaletteSpec = {
@@ -60,5 +61,22 @@ describe('gradient editor craft helpers', () => {
     expect(GRADIENT_ANGLE_PRESETS).toContain(90);
     expect(GRADIENT_STOP_CHIP_ROLES.map((r) => r.value)).toContain('accentA');
     expect(GRADIENT_STOP_CHIP_ROLES.map((r) => r.value)).toContain('transparent');
+  });
+
+  it('adds and removes stops while keeping at least two and at most six', () => {
+    const two = [
+      { color: 'accentA', offset: 0 },
+      { color: 'transparent', offset: 1 },
+    ];
+    expect(removeGradientStop(two, 0)).toEqual(two);
+    const three = addGradientStop(two, 0.4, 'accentB');
+    expect(three).toHaveLength(3);
+    expect(three.some((stop) => stop.color === 'accentB' && stop.offset === 0.4)).toBe(true);
+    expect(removeGradientStop(three, 1)).toHaveLength(2);
+    expect(largestGapOffset(two)).toBeCloseTo(0.5);
+
+    let many = two;
+    for (let i = 0; i < 8; i++) many = addGradientStop(many);
+    expect(many).toHaveLength(MAX_GRADIENT_STOPS);
   });
 });

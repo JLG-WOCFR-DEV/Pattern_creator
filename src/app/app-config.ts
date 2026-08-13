@@ -77,6 +77,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
   animation: { mode: 'launch', durationMs: 900, staggerMs: 28, easing: 'easeOutCubic' },
   motion: {
     seed: 'motion-001',
+    placement: 'reveal',
     reveal: { recipe: 'cell-fill', fillMode: 'clip', intensity: 0.65 },
     loop: { mode: 'none', intensity: 0.25, durationMs: 4000 },
     transition: { mode: 'grid-reseed' },

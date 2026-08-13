@@ -81,6 +81,7 @@ const defaults = {
   animation: { mode: 'launch', durationMs: 1500, staggerMs: 80, easing: 'easeOutCubic' },
   motion: {
     seed: 'motion-default',
+    placement: 'reveal',
     reveal: { recipe: 'cell-fill', fillMode: 'clip', intensity: 0.65 },
     loop: { mode: 'none', intensity: 0.25, durationMs: 6000 },
     transition: { mode: 'grid-reseed' },

@@ -334,6 +334,11 @@ export const workspaceStyles = stylex.create({
     borderTopStyle: 'solid',
     borderTopColor: tokens.border,
   },
+  createAxes: {
+    display: 'grid',
+    gridTemplateColumns: '1fr 1fr',
+    gap: '10px',
+  },
   quickRow: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',

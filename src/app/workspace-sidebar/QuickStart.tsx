@@ -10,6 +10,7 @@ import { DEFAULT_ENABLED_PATTERNS } from '../app-config.js';
 import { FormSelect } from '../components/FormSelect.js';
 import { FormSlider } from '../components/FormSlider.js';
 import { applyIconMode, type IconMode } from '../icon-mode.js';
+import { applyPlacement } from '../placement.js';
 import { copyLookPack, downloadLookPack } from '../look-export.js';
 import { captureLookDepth, flattenLook, isLookFlat, restoreLookDepth, type LookDepthSnapshot } from '../look-flat.js';
 import { applyMaterial, findMaterialKindId, MATERIAL_RECIPES, type MaterialRecipeId } from '../materials.js';
@@ -124,6 +125,15 @@ export function QuickStart({
     handlers.commitConfig(applyIconMode(config, iconMode, DEFAULT_ENABLED_PATTERNS));
   };
 
+  const setPlacement = (placement: 'instant' | 'reveal') => {
+    const next = applyPlacement(config, placement);
+    if (next === config) return;
+    stopPlayback();
+    setAnimationProgress(placement === 'instant' ? 1 : 0);
+    handlers.commitConfig(next);
+    if (placement === 'reveal') onShowPreview();
+  };
+
   const setAtmosphere = (id: AtmosphereId) => {
     handlers.commitConfig(applyAtmosphere(config, id));
   };
@@ -235,31 +245,60 @@ export function QuickStart({
         </div>
       )}
 
-      <div {...stylex.props(workspaceStyles.iconModeField)}>
-        <span id="icon-mode-label">Icons</span>
-        <div role="group" aria-labelledby="icon-mode-label" {...stylex.props(workspaceStyles.iconModeToggle)}>
-          <Button
-            {...stylex.props(
-              workspaceStyles.iconModeButton,
-              config.iconMode === 'simple' && workspaceStyles.iconModeButtonActive,
-            )}
-            aria-pressed={config.iconMode === 'simple'}
-            onClick={() => setIconMode('simple')}
-            title="Static Phosphor system icons"
-          >
-            Static
-          </Button>
-          <Button
-            {...stylex.props(
-              workspaceStyles.iconModeButton,
-              config.iconMode === 'animated' && workspaceStyles.iconModeButtonActive,
-            )}
-            aria-pressed={config.iconMode === 'animated'}
-            onClick={() => setIconMode('animated')}
-            title="ItsHover animated pack — icons animate after they finish placing"
-          >
-            Animated
-          </Button>
+      <div {...stylex.props(workspaceStyles.createAxes)}>
+        <div {...stylex.props(workspaceStyles.iconModeField)}>
+          <span id="icon-mode-label">Pack</span>
+          <div role="group" aria-labelledby="icon-mode-label" {...stylex.props(workspaceStyles.iconModeToggle)}>
+            <Button
+              {...stylex.props(
+                workspaceStyles.iconModeButton,
+                config.iconMode === 'simple' && workspaceStyles.iconModeButtonActive,
+              )}
+              aria-pressed={config.iconMode === 'simple'}
+              onClick={() => setIconMode('simple')}
+              title="Phosphor icons. They stay still once placed."
+            >
+              Still
+            </Button>
+            <Button
+              {...stylex.props(
+                workspaceStyles.iconModeButton,
+                config.iconMode === 'animated' && workspaceStyles.iconModeButtonActive,
+              )}
+              aria-pressed={config.iconMode === 'animated'}
+              onClick={() => setIconMode('animated')}
+              title="ItsHover icons. They can wiggle after they are placed — not how they appear."
+            >
+              Live
+            </Button>
+          </div>
+        </div>
+        <div {...stylex.props(workspaceStyles.iconModeField)}>
+          <span id="placement-label">Appear</span>
+          <div role="group" aria-labelledby="placement-label" {...stylex.props(workspaceStyles.iconModeToggle)}>
+            <Button
+              {...stylex.props(
+                workspaceStyles.iconModeButton,
+                config.motion.placement === 'instant' && workspaceStyles.iconModeButtonActive,
+              )}
+              aria-pressed={config.motion.placement === 'instant'}
+              onClick={() => setPlacement('instant')}
+              title="The whole grid appears at once. Independent of Still / Live."
+            >
+              Instant
+            </Button>
+            <Button
+              {...stylex.props(
+                workspaceStyles.iconModeButton,
+                config.motion.placement === 'reveal' && workspaceStyles.iconModeButtonActive,
+              )}
+              aria-pressed={config.motion.placement === 'reveal'}
+              onClick={() => setPlacement('reveal')}
+              title="Cells appear in sequence using the Motion recipe."
+            >
+              Stagger
+            </Button>
+          </div>
         </div>
       </div>
 

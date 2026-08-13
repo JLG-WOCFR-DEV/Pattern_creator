@@ -80,8 +80,13 @@ export type TransitionMode =
 export type MotionFillMode = 'clip' | 'fade' | 'scale' | 'draw' | 'mixed';
 export type MotionLoopMode = 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax';
 
+/** How the grid appears. Independent of icon pack (static Phosphor vs ItsHover). */
+export type MotionPlacement = 'instant' | 'reveal';
+
 export type MotionConfig = {
   seed: string;
+  /** Instant places every cell at once. Reveal plays the entrance recipe. */
+  placement: MotionPlacement;
   reveal: {
     recipe: RevealMode;
     fillMode: MotionFillMode;

@@ -35,6 +35,8 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Les fonctionnalités existantes, les formats de configuration et les URLs partagées ne doivent pas être cassés par la refonte visuelle.
 - Le mode seamless fournit un aperçu 3×3 ainsi que des exports SVG, PNG, WebP et CSS ; bordures en mode `gutter` (1.0) ou `wrap` (dual-stamp).
 - Looks Create : matériaux de fond, masks/frames, atmosphère, remix de seed, historique de seeds, import/export de look pack, share `?view=1`.
+- Create sépare le pack d’icônes (Still Phosphor / Live ItsHover) de l’apparition (Instant / Stagger). L’entrée Motion ne s’applique que si Appear = Stagger.
+- L’overlay dégradé s’édite sur une rampe de stops (ajout / suppression / glisser), pas une liste de champs.
 - Les exports animés disponibles sont le SVG autonome et le WebM navigateur ; le GIF est volontairement exclu.
 - Le Brand Kit local gère les rôles de couleurs, les logos SVG (preview session + marque coin TL/TR/BL/BR sur pack), les audits de contraste, les manifestes de formats et l’export ZIP multi-PNG + sidecar JSON, sans gonfler les URLs partagées.
 - Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select, Preview / Lab scrubbers) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.

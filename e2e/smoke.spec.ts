@@ -18,13 +18,32 @@ test.describe('Pattern Creator smoke', () => {
   test('boots Create workspace with primary controls', async ({ page }) => {
     await openApp(page);
 
-    await expect(page.getByRole('button', { name: 'Static', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Animated', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Still', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Live', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Instant', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toBeVisible();
     await expect(playButton(page)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export PNG' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Motion timeline' })).toBeVisible();
+  });
+
+  test('Appear Instant skips entrance; Stagger plays it', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: 'Instant', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Instant', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await playButton(page).click();
+    await expect(playButton(page)).toBeVisible();
+    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+
+    await page.getByRole('button', { name: 'Stagger', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await playButton(page).click();
+    await expect.poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) !== '100%').toBe(true);
   });
 
   test('Look listbox arrows apply the next look', async ({ page }) => {
@@ -202,8 +221,8 @@ test.describe('Pattern Creator smoke', () => {
   test('animated icons do not run CSS motion mid-reveal, only when idle and placed', async ({ page }) => {
     await openApp(page);
 
-    await page.getByRole('button', { name: 'Animated', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Animated', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Live', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Live', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
     const iconCssEnabled = async () =>
       page.evaluate(() => {

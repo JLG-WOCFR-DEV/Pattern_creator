@@ -4,6 +4,7 @@ import { formControlStyles } from '../../styles/components.stylex';
 import { MotionEssentials } from '../panels/MotionPanel.js';
 import { MOTION_PHASE_ITEMS, motionPhaseHelp, resolveMotionPhase, type MotionPhase } from '../motion-phase.js';
 import { workspaceStyles } from '../../styles/workspace.stylex';
+import { applyPlacement, isInstantPlacement } from '../placement.js';
 import { useWorkspaceConfig, useWorkspacePlayback } from './workspace-contexts.js';
 
 export function PrimaryMotionControls() {
@@ -13,6 +14,9 @@ export function PrimaryMotionControls() {
 
   const jumpToPhase = (target: MotionPhase) => {
     if (target === 'reveal') {
+      if (isInstantPlacement(config)) {
+        handlers.commitConfig(applyPlacement(config, 'reveal'));
+      }
       stopPlayback();
       setAnimationProgress(0);
       setIsPlaying(true);
@@ -36,7 +40,10 @@ export function PrimaryMotionControls() {
   };
 
   return (
-    <Section title="Motion" hint="Timeline jumps to a phase; recipe is entrance-only, Keep moving is continuous">
+    <Section
+      title="Motion"
+      hint="Appear (Instant / Stagger) is above. Recipe is stagger-only; Keep moving is continuous."
+    >
       <div role="group" aria-label="Motion timeline" {...stylex.props(workspaceStyles.motionTimeline)}>
         {MOTION_PHASE_ITEMS.map((item) => (
           <button
@@ -56,7 +63,7 @@ export function PrimaryMotionControls() {
         ))}
       </div>
       <p {...stylex.props(formControlStyles.phaseHelp)} role="status">
-        {motionPhaseHelp(phase)}
+        {motionPhaseHelp(phase, config)}
       </p>
       <MotionEssentials
         config={config}

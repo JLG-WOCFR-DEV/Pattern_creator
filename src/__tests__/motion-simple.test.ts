@@ -4,6 +4,7 @@ import { loopModeForKeepMoving } from '../app/panels/motion-simple.js';
 
 const motion: MotionConfig = {
   seed: 'motion-test',
+  placement: 'reveal',
   reveal: { recipe: 'cell-fill', fillMode: 'clip', intensity: 0.65 },
   loop: { mode: 'none', intensity: 0.4, durationMs: 4000 },
   transition: { mode: 'grid-reseed' },

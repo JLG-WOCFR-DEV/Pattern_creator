@@ -5,17 +5,11 @@ import { NumberInput, SelectInput, CheckboxInput } from '../components/Inputs.js
 import { buttonStyles, catalogStyles, formControlStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import { ART_DIRECTION_PRESETS } from '../../palettes/art-direction.js';
-import type { GeneratorConfig, GradientSpec, PaletteSpec } from '../../generator/types.js';
+import type { GeneratorConfig } from '../../generator/types.js';
 import { getPalette } from '../../palettes/palette-manager.js';
 import { applyColorInputValue, toColorInputValue } from '../../utils/color-input.js';
-import { resolveGradientColor } from '../../utils/gradient-roles.js';
-import {
-  GRADIENT_ANGLE_PRESETS,
-  GRADIENT_STOP_CHIP_ROLES,
-  GRADIENT_STOP_SELECT_OPTIONS,
-  gradientCssPreview,
-  nearestAnglePreset,
-} from '../gradient-editor.js';
+import { GradientRamp } from '../components/GradientRamp.js';
+import { GRADIENT_ANGLE_PRESETS, nearestAnglePreset } from '../gradient-editor.js';
 import { applyIconMode } from '../icon-mode.js';
 import { applyEnabledPatternIds } from '../../templates/pattern-set.js';
 import type { ConfigHandlers } from './config-types.js';
@@ -44,15 +38,15 @@ function ArtDirectionSection({ config, handlers }: Pick<DepthLayersPanelProps, '
 function IconModeSection({ config, configRef, defaultEnabledPatterns, handlers }: DepthLayersPanelProps) {
   return (
     <Section
-      title="Icon Mode"
-      hint="Static = Phosphor pack. Animated = ItsHover pack; decorative motion starts only after placement."
+      title="Icon pack"
+      hint="Still = Phosphor. Live = ItsHover, which only moves after the grid is placed. Appear (Instant / Stagger) is on Create."
     >
       <SelectInput
-        label="Style"
+        label="Pack"
         value={config.iconMode}
         options={[
-          { value: 'simple', label: 'Static (Phosphor)' },
-          { value: 'animated', label: 'Animated (ItsHover)' },
+          { value: 'simple', label: 'Still (Phosphor)' },
+          { value: 'animated', label: 'Live (ItsHover)' },
         ]}
         onChange={(value) => {
           handlers.commitConfig(
@@ -105,91 +99,28 @@ function IconModeSection({ config, configRef, defaultEnabledPatterns, handlers }
   );
 }
 
-function GradientStopEditor({
-  stopIndex,
-  stop,
-  palette,
-  updateGradientStop,
-}: {
-  stopIndex: number;
-  stop: GradientSpec['stops'][number];
-  palette: PaletteSpec;
-  updateGradientStop: ConfigHandlers['updateGradientStop'];
-}) {
-  return (
-    <div {...stylex.props(stopIndex > 0 && workspaceStyles.gradientStopBlock)}>
-      <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Stop {stopIndex + 1}</span>
-      <div
-        role="group"
-        aria-label={`Stop ${stopIndex + 1} palette role`}
-        {...stylex.props(formControlStyles.gradientChipRow)}
-      >
-        {GRADIENT_STOP_CHIP_ROLES.map((role) => {
-          const active = stop.color === role.value;
-          const swatch =
-            role.value === 'transparent'
-              ? 'repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 50% / 8px 8px'
-              : resolveGradientColor(role.value, palette);
-          return (
-            <button
-              key={role.value}
-              type="button"
-              aria-pressed={active}
-              title={role.value}
-              onClick={() => updateGradientStop(stopIndex, 'color', role.value)}
-              {...stylex.props(formControlStyles.gradientChip, active && formControlStyles.gradientChipActive)}
-            >
-              <span
-                aria-hidden
-                {...stylex.props(formControlStyles.gradientChipSwatch)}
-                style={{ background: swatch }}
-              />
-              {role.label}
-            </button>
-          );
-        })}
-      </div>
-      <SelectInput
-        label="Role"
-        value={stop.color}
-        options={[...GRADIENT_STOP_SELECT_OPTIONS]}
-        onChange={(v) => updateGradientStop(stopIndex, 'color', v)}
-      />
-      <NumberInput
-        label="Offset"
-        value={stop.offset}
-        min={0}
-        max={1}
-        step={0.05}
-        onChange={(v) => updateGradientStop(stopIndex, 'offset', v)}
-      />
-    </div>
-  );
-}
-
 function GradientOverlayEditor({
   config,
   updateGradientOverlay,
   updateGradientSpec,
-  updateGradientStop,
+  setGradientStops,
 }: {
   config: GeneratorConfig;
   updateGradientOverlay: ConfigHandlers['updateGradientOverlay'];
   updateGradientSpec: ConfigHandlers['updateGradientSpec'];
-  updateGradientStop: ConfigHandlers['updateGradientStop'];
+  setGradientStops: ConfigHandlers['setGradientStops'];
 }) {
   const palette = getPalette(config.paletteId);
   const spec = config.visualDepth.gradientOverlay.spec;
-  const preview = gradientCssPreview(spec, palette);
   const activeAngle = nearestAnglePreset(spec.angle);
 
   return (
     <>
-      <div
-        aria-hidden
-        title="Gradient preview"
-        {...stylex.props(formControlStyles.gradientPreview)}
-        style={{ backgroundImage: preview, opacity: config.visualDepth.gradientOverlay.opacity }}
+      <GradientRamp
+        spec={spec}
+        palette={palette}
+        opacity={config.visualDepth.gradientOverlay.opacity}
+        onChangeStops={setGradientStops}
       />
       <SelectInput
         label="Type"
@@ -237,15 +168,6 @@ function GradientOverlayEditor({
         step={0.05}
         onChange={(v) => updateGradientOverlay('opacity', v)}
       />
-      {spec.stops.map((stop, i) => (
-        <GradientStopEditor
-          key={`${stop.color}-${stop.offset}-${i}`}
-          stopIndex={i}
-          stop={stop}
-          palette={palette}
-          updateGradientStop={updateGradientStop}
-        />
-      ))}
     </>
   );
 }
@@ -349,7 +271,7 @@ export function DepthLayersPanel({
     updateVisualDepth,
     updateGradientOverlay,
     updateGradientSpec,
-    updateGradientStop,
+    setGradientStops,
     updateBlockShadow,
     updateTextShadow,
   } = handlers;
@@ -376,7 +298,7 @@ export function DepthLayersPanel({
             config={config}
             updateGradientOverlay={updateGradientOverlay}
             updateGradientSpec={updateGradientSpec}
-            updateGradientStop={updateGradientStop}
+            setGradientStops={setGradientStops}
           />
         )}
         <div {...stylex.props(workspaceStyles.depthDivider)}>

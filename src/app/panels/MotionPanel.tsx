@@ -15,6 +15,7 @@ import { synchronizeLoopMode } from '../motion-authoring.js';
 import { motionPhaseFocus, type MotionPhase } from '../motion-phase.js';
 import type { ConfigHandlers } from './config-types.js';
 import { FILL_OPTIONS, LOOP_OPTIONS, REVEAL_OPTIONS, TRANSITION_OPTIONS } from './motion-options.js';
+import { isInstantPlacement } from '../placement.js';
 import { loopModeForKeepMoving } from './motion-simple.js';
 
 type MotionTab = 'reveal' | 'loop' | 'transition';
@@ -238,6 +239,7 @@ export function MotionEssentials({
   const updateReveal = (next: Partial<MotionConfig['reveal']>) =>
     updateMotion({ ...config.motion, reveal: { ...config.motion.reveal, ...next } });
   const keepMoving = config.motion.loop.mode !== 'none';
+  const instant = isInstantPlacement(config);
   const setLoopMode = (mode: MotionLoopMode) => commitLoopMode({ config, handlers, onLoopModeChange }, mode);
   const focus = phase ? motionPhaseFocus(phase) : null;
 
@@ -245,24 +247,32 @@ export function MotionEssentials({
     <div aria-label="Motion essentials" {...stylex.props(motionStyles.essentials)}>
       <div {...stylex.props(formControlStyles.phaseGroup, focus === 'reveal' && formControlStyles.phaseGroupActive)}>
         <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Reveal (entrance)</span>
-        <SelectInput
-          label="Recipe"
-          value={config.motion.reveal.recipe}
-          options={REVEAL_OPTIONS}
-          onChange={(value) => {
-            updateReveal({ recipe: value as RevealMode });
-            onReplay?.();
-          }}
-        />
-        <NumberInput
-          label="Reveal intensity"
-          value={config.motion.reveal.intensity}
-          min={0}
-          max={1}
-          step={0.05}
-          hint={REVEAL_INTENSITY_HINT}
-          onChange={(value) => updateReveal({ intensity: value })}
-        />
+        {instant ? (
+          <p {...stylex.props(motionStyles.hint)}>
+            Appear is Instant — the grid pops in together. Switch Appear to Stagger to choose a recipe.
+          </p>
+        ) : (
+          <>
+            <SelectInput
+              label="Recipe"
+              value={config.motion.reveal.recipe}
+              options={REVEAL_OPTIONS}
+              onChange={(value) => {
+                updateReveal({ recipe: value as RevealMode });
+                onReplay?.();
+              }}
+            />
+            <NumberInput
+              label="Reveal intensity"
+              value={config.motion.reveal.intensity}
+              min={0}
+              max={1}
+              step={0.05}
+              hint={REVEAL_INTENSITY_HINT}
+              onChange={(value) => updateReveal({ intensity: value })}
+            />
+          </>
+        )}
       </div>
       <div {...stylex.props(formControlStyles.phaseGroup, focus === 'loop' && formControlStyles.phaseGroupActive)}>
         <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Loop (continuous)</span>

@@ -1,4 +1,5 @@
 import type { GeneratorConfig } from '../generator/types.js';
+import { normalizeGradientStops } from '../utils/gradient-stops.js';
 import { inferPatternSetFromEnabled, normalizePatternSet, resolvePatternSet } from './pattern-set.js';
 
 /** v9: patternSet pack+exclude+extra. Soft-migrates from v5–v8. */
@@ -154,6 +155,7 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   }
 
   candidate.motion.seed = candidate.motion.seed.trim().slice(0, 128) || defaults.motion.seed;
+  candidate.motion.placement = oneOf(candidate.motion.placement, ['instant', 'reveal'], defaults.motion.placement);
   candidate.motion.reveal.recipe = oneOf(
     candidate.motion.reveal.recipe,
     [
@@ -188,10 +190,10 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   );
   candidate.visualDepth.gradientOverlay.opacity = clamp(candidate.visualDepth.gradientOverlay.opacity, 0, 1);
   candidate.visualDepth.gradientOverlay.spec.angle = clamp(candidate.visualDepth.gradientOverlay.spec.angle, 0, 360);
-  candidate.visualDepth.gradientOverlay.spec.stops = candidate.visualDepth.gradientOverlay.spec.stops.map((stop) => ({
-    ...stop,
-    offset: clamp(stop.offset, 0, 1),
-  })) as GeneratorConfig['visualDepth']['gradientOverlay']['spec']['stops'];
+  candidate.visualDepth.gradientOverlay.spec.stops = normalizeGradientStops(
+    candidate.visualDepth.gradientOverlay.spec.stops,
+    defaults.visualDepth.gradientOverlay.spec.stops,
+  );
 
   candidate.seamless = candidate.seamless ?? structuredClone(defaults.seamless);
   candidate.seamless.enabled = Boolean(candidate.seamless.enabled);

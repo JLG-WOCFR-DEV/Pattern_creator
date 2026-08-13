@@ -7,6 +7,7 @@ import { revealRecipeForTransition } from '../../renderers/motion/recipes.js';
 import type { ConfigState } from './useConfigState.js';
 import { useReducedMotion } from './useReducedMotion.js';
 import { synchronizeLoopMode } from '../motion-authoring.js';
+import { isInstantPlacement } from '../placement.js';
 import { isContinuousLoop, shouldEnableIconCssMotion } from '../playback-policy.js';
 import { createRandomSeed } from '../random-seed.js';
 
@@ -68,17 +69,33 @@ export function usePatternAnimation(
 
     startTimeRef.current = performance.now() - timeline.timeForProgress(getProgress());
     const animate = () => {
+      const instant = isInstantPlacement(configRef.current);
+      if (instant && !timelineLoops) {
+        setAnimationProgress(1);
+        if (isSlideshow) {
+          commitConfig({ ...configRef.current, seed: createRandomSeed() });
+          slideshowTimerRef.current = setTimeout(() => {
+            setAnimationProgress(1);
+            startTimeRef.current = performance.now();
+            animationFrameRef.current = requestAnimationFrame(animate);
+          }, 800);
+          return;
+        }
+        setIsPlaying(false);
+        setTransitionMotion(null);
+        return;
+      }
       const elapsed = performance.now() - startTimeRef.current;
-      const progress = timeline.progressAt(elapsed);
+      const progress = instant ? 1 : timeline.progressAt(elapsed);
       setAnimationProgress(progress);
-      if (elapsed < timeline.durationMs) {
+      if (!instant && elapsed < timeline.durationMs) {
         animationFrameRef.current = requestAnimationFrame(animate);
         return;
       }
       if (isSlideshow) {
         commitConfig({ ...configRef.current, seed: createRandomSeed() });
         slideshowTimerRef.current = setTimeout(() => {
-          setAnimationProgress(0);
+          setAnimationProgress(isInstantPlacement(configRef.current) ? 1 : 0);
           startTimeRef.current = performance.now();
           animationFrameRef.current = requestAnimationFrame(animate);
         }, 800);
@@ -108,9 +125,13 @@ export function usePatternAnimation(
     (progress: number) => {
       // Scrub is intentional authoring — leave automated modes so UI state matches the frame.
       stopPlayback();
+      if (isInstantPlacement(configRef.current)) {
+        setAnimationProgress(1);
+        return;
+      }
       setAnimationProgress(Math.min(1, Math.max(0, progress)));
     },
-    [stopPlayback],
+    [configRef, stopPlayback],
   );
 
   const handlePlay = useCallback(() => {
@@ -125,28 +146,35 @@ export function usePatternAnimation(
       setIsPlaying(false);
       return;
     }
+    if (isInstantPlacement(configRef.current)) {
+      setAnimationProgress(1);
+      const looping = configRef.current.motion.loop.mode !== 'none' || configRef.current.animation.mode === 'loop';
+      setIsPlaying(looping);
+      return;
+    }
     if (animationProgress >= 1) setAnimationProgress(0);
     setIsPlaying(true);
-  }, [animationProgress, isPlaying, prefersReducedMotion]);
+  }, [animationProgress, configRef, isPlaying, prefersReducedMotion]);
 
   const handleReplay = useCallback(() => {
     setTransitionMotion(null);
     setIsSlideshow(false);
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || isInstantPlacement(configRef.current)) {
       setAnimationProgress(1);
       setIsPlaying(false);
       return;
     }
     setAnimationProgress(0);
     setIsPlaying(true);
-  }, [prefersReducedMotion]);
+  }, [configRef, prefersReducedMotion]);
 
   const handleLoopModeChange = useCallback(
     (mode: MotionLoopMode) => {
       setTransitionMotion(null);
       setIsSlideshow(false);
       commitConfig(synchronizeLoopMode(configRef.current, mode));
-      setAnimationProgress(mode === 'none' ? 1 : 0);
+      const instant = isInstantPlacement(configRef.current);
+      setAnimationProgress(mode === 'none' || instant ? 1 : 0);
       setIsPlaying(mode !== 'none' && !prefersReducedMotion);
     },
     [commitConfig, configRef, prefersReducedMotion],
@@ -163,8 +191,9 @@ export function usePatternAnimation(
         mode: nextIsRepeating ? 'loop' : 'launch',
       },
     });
-    setAnimationProgress(nextIsRepeating ? 0 : 1);
-    setIsPlaying(nextIsRepeating && !prefersReducedMotion);
+    const instant = isInstantPlacement(configRef.current);
+    setAnimationProgress(nextIsRepeating && !instant ? 0 : 1);
+    setIsPlaying(nextIsRepeating && !prefersReducedMotion && !instant);
   }, [commitConfig, configRef, isRepeating, prefersReducedMotion]);
 
   const handleSlideshow = useCallback(() => {
@@ -187,14 +216,14 @@ export function usePatternAnimation(
       animation: { ...configRef.current.animation, mode: 'launch' },
       seed: createRandomSeed(),
     });
-    setAnimationProgress(0);
+    setAnimationProgress(isInstantPlacement(configRef.current) ? 1 : 0);
     setIsPlaying(true);
   }, [commitConfig, configRef, isSlideshow, prefersReducedMotion]);
 
   const handleTransition = useCallback(() => {
     // A one-shot placement transition should not inherit a background slideshow.
     setIsSlideshow(false);
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || isInstantPlacement(configRef.current)) {
       setTransitionMotion(null);
       setAnimationProgress(1);
       setIsPlaying(false);
@@ -215,14 +244,15 @@ export function usePatternAnimation(
 
   const animState = useMemo<AnimationState>(() => {
     const continuousLoop = isContinuousLoop(config);
+    const revealProgress = isInstantPlacement(config) ? 1 : animationProgress;
     const iconCssMotionEnabled = shouldEnableIconCssMotion({
       continuousLoop,
       iconMode: config.iconMode,
       isPlaying,
       isSlideshow,
-      progress: animationProgress,
+      progress: revealProgress,
     });
-    return createAnimationState(config, animationProgress, {
+    return createAnimationState(config, revealProgress, {
       iconCssMotionEnabled,
       motion: transitionMotion ?? undefined,
     });

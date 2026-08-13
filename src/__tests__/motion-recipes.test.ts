@@ -26,6 +26,7 @@ function input(recipe: RevealMode, fillMode: MotionConfig['reveal']['fillMode'] 
     progress: 0.46,
     motion: {
       seed: 'motion-recipes-test',
+      placement: 'reveal',
       reveal: { recipe, fillMode, intensity: 0.72 },
       loop: { mode: 'none', intensity: 0, durationMs: 1000 },
       transition: { mode: 'grid-reseed' },
