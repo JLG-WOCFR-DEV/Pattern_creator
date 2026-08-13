@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { canvasSvg, openApp, playButton, scrubber } from './helpers.js';
+import { canvasSvg, openApp, playButton, setScrubber } from './helpers.js';
 
 test.describe('Pattern Creator tablet (768px)', () => {
   test('uses Preview/Controls split under the 800px breakpoint', async ({ page }) => {
@@ -26,7 +26,7 @@ test.describe('Pattern Creator tablet (768px)', () => {
     expect(metrics.clientWidth).toBeLessThanOrEqual(768);
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
 
-    await scrubber(page).fill('0.5');
+    await setScrubber(page, 0.5);
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     const previewMetrics = await page.evaluate(() => ({
       clientWidth: document.documentElement.clientWidth,

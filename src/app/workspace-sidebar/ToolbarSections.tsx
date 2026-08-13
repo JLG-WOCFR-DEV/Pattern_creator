@@ -2,6 +2,7 @@ import { Button } from '@base-ui/react/button';
 import { Menu } from '@base-ui/react/menu';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, menuStyles, scrubberStyles, toolbarStyles } from '../../styles/components.stylex';
+import { PlaybackSlider } from '../components/PlaybackSlider.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
 export function CommandToolbar({ onOpenCatalog, onOpenGallery }: WorkspaceSidebarProps) {
@@ -23,8 +24,6 @@ export function CommandToolbar({ onOpenCatalog, onOpenGallery }: WorkspaceSideba
 }
 
 export function PlaybackControls({ animationProgress, onScrubProgress, playback }: WorkspaceSidebarProps) {
-  const scrubberProps = appendClassName(stylex.props(scrubberStyles.input), 'scrubber');
-
   return (
     <section aria-labelledby="preview-controls-title" {...stylex.props(toolbarStyles.section)}>
       <span id="preview-controls-title" {...stylex.props(toolbarStyles.sectionTitle)}>
@@ -55,17 +54,7 @@ export function PlaybackControls({ animationProgress, onScrubProgress, playback 
         </Button>
       </div>
       <div {...stylex.props(scrubberStyles.row)}>
-        <input
-          type="range"
-          aria-label="Animation progress"
-          min={0}
-          max={1}
-          step={0.001}
-          value={animationProgress}
-          aria-valuetext={`${Math.round(animationProgress * 100)}%`}
-          onChange={(event) => onScrubProgress(Number(event.target.value))}
-          {...scrubberProps}
-        />
+        <PlaybackSlider value={animationProgress} onChange={onScrubProgress} ariaLabel="Animation progress" />
         <span {...stylex.props(scrubberStyles.value)}>{Math.round(animationProgress * 100)}%</span>
       </div>
     </section>
@@ -156,8 +145,4 @@ export function ExportToolbar({
       </div>
     </section>
   );
-}
-
-function appendClassName(props: ReturnType<typeof stylex.props>, className: string): ReturnType<typeof stylex.props> {
-  return { ...props, className: `${props.className ?? ''} ${className}`.trim() };
 }

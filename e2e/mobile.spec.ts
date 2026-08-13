@@ -5,6 +5,7 @@ import {
   playButton,
   readSeed,
   scrubber,
+  setScrubber,
   showMobileControls,
   showMobilePreview,
 } from './helpers.js';
@@ -52,7 +53,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await openApp(page, { mobile: true });
 
     await page.getByRole('button', { name: 'Animated', exact: true }).click();
-    await scrubber(page).fill('0.25');
+    await setScrubber(page, 0.25);
 
     // Switch to Preview to inspect the live SVG markup.
     await showMobilePreview(page);
@@ -64,7 +65,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
       .toBe(false);
 
     await showMobileControls(page);
-    await scrubber(page).fill('1');
+    await setScrubber(page, 1);
     await showMobilePreview(page);
     await expect
       .poll(async () => {
@@ -84,7 +85,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
     // Product targets ≥44px primary controls on small screens.
     expect(box!.height).toBeGreaterThanOrEqual(36);
 
-    await scrubber(page).fill('0.4');
+    await setScrubber(page, 0.4);
     await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '40%');
   });
 

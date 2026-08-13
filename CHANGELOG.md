@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- Brand Kit puts **Export brand pack ZIP** on the heading action row so the title and ZIP share the first viewport; pack formats sit immediately below.
+- Preview and Variation Lab scrubbers use the Base UI slider (no native range on playback chrome).
+- Soft Dawn wash / paper / vignette are stronger so the default still reads as atmosphere, not a flat Lucide grid.
+
 ## 1.2.1 — 2026-08-13
 
 ### Fixed
@@ -55,7 +61,6 @@
 - WebM depends on browser codec and canvas recording support and runs in real time.
 - Brand pack logo mark previews on the live canvas for the session only; placement is fixed defaults (BR, ~12% short side) unless callers pass options. Logo SVG is never in share URLs.
 - Seamless **wrap** dual-stamps edge primitives; complex blend stacks may still need visual QA on export.
-- Scrubber / comparison timeline still use native range inputs (playback chrome, not config fields).
 - Native `type=color` remains for free hex editing in palette/depth/text panels.
 - Visual matrix is capture-only (no pixel-diff gate). Review `output/playwright/v1.2/index.html` for regressions.
 - Scene-to-scene motion (G) deferred.

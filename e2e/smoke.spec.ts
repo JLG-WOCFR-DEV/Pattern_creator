@@ -11,6 +11,7 @@ import {
   playButton,
   readSeed,
   scrubber,
+  setScrubber,
 } from './helpers.js';
 
 test.describe('Pattern Creator smoke', () => {
@@ -159,11 +160,11 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Animated', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
     // Jump to a mid-reveal scrub frame while idle — still placing, so no decorative CSS.
-    await scrubber(page).fill('0.2');
+    await setScrubber(page, 0.2);
     await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(false);
 
     // Fully placed and idle — decorative CSS may run.
-    await scrubber(page).fill('1');
+    await setScrubber(page, 1);
     await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
 
     // During playback, live SVG rewrites each frame — CSS motion must stay off.
@@ -191,7 +192,7 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Slideshow' }).click();
     await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
 
-    await scrubber(page).fill('0.55');
+    await setScrubber(page, 0.55);
 
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
@@ -246,14 +247,14 @@ test.describe('Pattern Creator smoke', () => {
   test('static export path remains available after mid-reveal scrub', async ({ page }) => {
     await openApp(page);
 
-    await scrubber(page).fill('0.3');
+    await setScrubber(page, 0.3);
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeEnabled();
     await expect(page.getByRole('button', { name: 'PNG' })).toBeEnabled();
   });
 
   test('Export SVG downloads a settled full SVG file while scrubbed mid-reveal', async ({ page }) => {
     await openApp(page);
-    await scrubber(page).fill('0.3');
+    await setScrubber(page, 0.3);
 
     await expectDownload(
       page,

@@ -64,9 +64,12 @@ export async function setTheme(page: Page, theme: 'light' | 'dark') {
 export async function settlePreviewFrame(page: Page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   // Scrubber may be hidden on pure Preview (compact) — only set when present.
-  const progress = scrubber(page);
-  if (await progress.isVisible().catch(() => false)) {
-    await progress.fill('1');
+  if (
+    await scrubber(page)
+      .isVisible()
+      .catch(() => false)
+  ) {
+    await setScrubber(page, 1);
   }
   await expect(canvasSvg(page)).toBeVisible();
 }
@@ -104,6 +107,30 @@ export function pauseButton(page: Page) {
 
 export function scrubber(page: Page) {
   return page.getByRole('slider', { name: 'Animation progress' });
+}
+
+/** Set the Create Preview slider. Base UI thumbs are not native range inputs. */
+export async function setScrubber(page: Page, value: number) {
+  const slider = scrubber(page);
+  await expect(slider).toBeVisible();
+  await slider.focus();
+  const t = Math.min(1, Math.max(0, value));
+  if (t <= 0) {
+    await slider.press('Home');
+  } else if (t >= 1) {
+    await slider.press('End');
+  } else {
+    const control = page.locator('.scrubber');
+    const box = await control.boundingBox();
+    if (!box) throw new Error('Animation progress scrubber has no box');
+    const pad = 8;
+    await control.click({
+      position: {
+        x: pad + t * Math.max(1, box.width - pad * 2),
+        y: box.height / 2,
+      },
+    });
+  }
 }
 
 export async function readSeed(page: Page): Promise<string> {

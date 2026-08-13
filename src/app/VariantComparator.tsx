@@ -5,8 +5,9 @@ import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
 import { generateScene } from '../generator/generateScene.js';
 import { createAnimationState } from '../renderers/animation/animation-state.js';
 import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
-import { buttonStyles } from '../styles/components.stylex';
+import { buttonStyles, formControlStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
+import { PlaybackSlider } from './components/PlaybackSlider.js';
 import { exportVariantsAsPng } from './batch-export.js';
 import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
@@ -164,17 +165,14 @@ function AnimatedComparison(props: Omit<ComparisonGridProps, 'progress'>) {
         <Button {...stylex.props(buttonStyles.base, buttonStyles.ghost)} onClick={timeline.replay}>
           Replay
         </Button>
-        <input
-          type="range"
-          aria-label="Comparison progress"
-          aria-valuetext={`${progressPercent}%`}
-          min={0}
-          max={1}
-          step={0.001}
-          value={timeline.progress}
-          onChange={(event) => timeline.scrub(Number(event.target.value))}
-          {...stylex.props(workspaceStyles.compareScrubber)}
-        />
+        <div {...stylex.props(workspaceStyles.compareScrubber, formControlStyles.sliderRootRow)}>
+          <PlaybackSlider
+            value={timeline.progress}
+            onChange={timeline.scrub}
+            ariaLabel="Comparison progress"
+            controlClassName="compare-scrubber"
+          />
+        </div>
         <span {...stylex.props(workspaceStyles.compareProgress)}>{progressPercent}%</span>
       </div>
       <ComparisonGrid {...props} progress={timeline.progress} />

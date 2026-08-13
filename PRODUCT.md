@@ -37,7 +37,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Looks Create : matériaux de fond, masks/frames, atmosphère, remix de seed, historique de seeds, import/export de look pack, share `?view=1`.
 - Les exports animés disponibles sont le SVG autonome et le WebM navigateur ; le GIF est volontairement exclu.
 - Le Brand Kit local gère les rôles de couleurs, les logos SVG (preview session + marque coin sur pack), les audits de contraste, les manifestes de formats et l’export ZIP multi-PNG + sidecar JSON, sans gonfler les URLs partagées.
-- Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.
+- Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select, Preview / Lab scrubbers) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.
 - Distribution locale navigateur ; licence MIT. Aucune promesse commerciale hors du périmètre documenté ne doit être inventée.
 
 ## Brand Commitments

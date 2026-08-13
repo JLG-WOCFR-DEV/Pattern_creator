@@ -156,8 +156,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
         </h3>
       </div>
       <p {...stylex.props(brandKitStyles.description)}>
-        Keep semantic colors, an optional SVG logo, and reusable format configurations together. Kits stay local and are
-        not added to shared URLs.
+        Local kits: semantic colors, optional SVG logo, and a ZIP of live-scene formats. Not added to share URLs.
       </p>
 
       <div {...stylex.props(brandKitStyles.actions)}>
@@ -166,7 +165,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
         </Button>
         {selectedKit && (
           <Button
-            {...stylex.props(buttonStyles.base, buttonStyles.primary)}
+            {...stylex.props(buttonStyles.base)}
             onClick={handleApplyToScene}
             title={
               canApplyPalette
@@ -177,7 +176,94 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
             Apply to scene
           </Button>
         )}
+        {selectedKit && sceneConfig && (
+          <Button
+            {...stylex.props(buttonStyles.base, buttonStyles.primary)}
+            onClick={() => {
+              void handleExportPack();
+            }}
+            disabled={exportingPack}
+            title="Raster each selected format as PNG and download a pack ZIP with the sidecar manifest"
+          >
+            {exportingPack ? 'Exporting pack…' : 'Export brand pack ZIP'}
+          </Button>
+        )}
       </div>
+
+      {selectedKit && (
+        <div id="brand-pack" {...stylex.props(brandKitStyles.delivery)}>
+          <h4 {...stylex.props(brandKitStyles.title)}>Brand pack</h4>
+          <p {...stylex.props(brandKitStyles.description)}>Logo, formats, then ZIP from the live scene.</p>
+          <div {...stylex.props(brandKitStyles.logoRow)}>
+            {selectedKit.logo && (
+              <img
+                src={logoDataUrl(selectedKit.logo)}
+                alt={`${selectedKit.logo.name} logo preview`}
+                {...stylex.props(brandKitStyles.logoPreview)}
+              />
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".svg,image/svg+xml"
+              onChange={(event) => handleLogo(event.target.files?.[0])}
+              {...stylex.props(brandKitStyles.fileInput)}
+            />
+            <Button {...stylex.props(buttonStyles.base)} onClick={() => fileInputRef.current?.click()}>
+              {selectedKit.logo ? 'Replace SVG logo' : 'Import SVG logo'}
+            </Button>
+            {selectedKit.logo && (
+              <Button
+                {...stylex.props(buttonStyles.base)}
+                onClick={() => updateKit({ ...selectedKit, logo: undefined })}
+              >
+                Remove logo
+              </Button>
+            )}
+          </div>
+          <div {...stylex.props(brandKitStyles.formatList)}>
+            {getBrandFormats(['hero', 'social', 'story', 'square']).map((format) => {
+              const selected = selectedFormats.has(format.id);
+              return (
+                <label key={format.id} {...stylex.props(brandKitStyles.format)}>
+                  <span {...stylex.props(brandKitStyles.formatLabel)}>
+                    {format.label}
+                    <span {...stylex.props(brandKitStyles.formatMeta)}>
+                      {format.canvas.width}×{format.canvas.height}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={(event) => {
+                      const formats = event.target.checked
+                        ? [...new Set([...selectedKit.formats, format.id])]
+                        : selectedKit.formats.filter((id) => id !== format.id);
+                      updateKit({ ...selectedKit, formats: formats as BrandFormatId[] });
+                    }}
+                  />
+                </label>
+              );
+            })}
+          </div>
+          <div {...stylex.props(brandKitStyles.actions)}>
+            <Button {...stylex.props(buttonStyles.base)} onClick={() => downloadManifest(selectedKit)}>
+              Download format manifest
+            </Button>
+            <Button
+              {...stylex.props(buttonStyles.base)}
+              onClick={() => {
+                deleteBrandKit(selectedKit.id);
+                setKits((current) => current.filter((kit) => kit.id !== selectedKit.id));
+                setSelectedId('');
+                setStatus('Brand kit deleted from local storage.');
+              }}
+            >
+              Delete kit
+            </Button>
+          </div>
+        </div>
+      )}
 
       {kits.length > 0 && (
         <FormSelect
@@ -188,6 +274,18 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
           onChange={setSelectedId}
           aria-label="Current brand kit"
         />
+      )}
+
+      {selectedKit && (
+        <label {...stylex.props(panelStyles.controlRow)}>
+          <span {...stylex.props(panelStyles.controlLabel)}>Kit name</span>
+          <input
+            type="text"
+            value={selectedKit.name}
+            onChange={(event) => updateKit({ ...selectedKit, name: event.target.value.slice(0, 80) })}
+            {...stylex.props(inputStyles.textInput)}
+          />
+        </label>
       )}
 
       {status && (
@@ -205,103 +303,6 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
 
       {selectedKit && (
         <>
-          <label {...stylex.props(panelStyles.controlRow)}>
-            <span {...stylex.props(panelStyles.controlLabel)}>Kit name</span>
-            <input
-              type="text"
-              value={selectedKit.name}
-              onChange={(event) => updateKit({ ...selectedKit, name: event.target.value.slice(0, 80) })}
-              {...stylex.props(inputStyles.textInput)}
-            />
-          </label>
-
-          <div id="brand-pack" {...stylex.props(brandKitStyles.delivery)}>
-            <h4 {...stylex.props(brandKitStyles.title)}>Brand pack</h4>
-            <p {...stylex.props(brandKitStyles.description)}>
-              Import a logo, pick formats, then export PNGs of the live scene plus a pack manifest.
-            </p>
-            <div {...stylex.props(brandKitStyles.logoRow)}>
-              {selectedKit.logo && (
-                <img
-                  src={logoDataUrl(selectedKit.logo)}
-                  alt={`${selectedKit.logo.name} logo preview`}
-                  {...stylex.props(brandKitStyles.logoPreview)}
-                />
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".svg,image/svg+xml"
-                onChange={(event) => handleLogo(event.target.files?.[0])}
-                {...stylex.props(brandKitStyles.fileInput)}
-              />
-              <Button {...stylex.props(buttonStyles.base)} onClick={() => fileInputRef.current?.click()}>
-                {selectedKit.logo ? 'Replace SVG logo' : 'Import SVG logo'}
-              </Button>
-              {selectedKit.logo && (
-                <Button
-                  {...stylex.props(buttonStyles.base)}
-                  onClick={() => updateKit({ ...selectedKit, logo: undefined })}
-                >
-                  Remove logo
-                </Button>
-              )}
-            </div>
-            <div {...stylex.props(brandKitStyles.formatList)}>
-              {getBrandFormats(['hero', 'social', 'story', 'square']).map((format) => {
-                const selected = selectedFormats.has(format.id);
-                return (
-                  <label key={format.id} {...stylex.props(brandKitStyles.format)}>
-                    <span {...stylex.props(brandKitStyles.formatLabel)}>
-                      {format.label}
-                      <span {...stylex.props(brandKitStyles.formatMeta)}>
-                        {format.canvas.width}×{format.canvas.height} · {format.description}
-                      </span>
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={selected}
-                      onChange={(event) => {
-                        const formats = event.target.checked
-                          ? [...new Set([...selectedKit.formats, format.id])]
-                          : selectedKit.formats.filter((id) => id !== format.id);
-                        updateKit({ ...selectedKit, formats: formats as BrandFormatId[] });
-                      }}
-                    />
-                  </label>
-                );
-              })}
-            </div>
-            <div {...stylex.props(brandKitStyles.actions)}>
-              <Button {...stylex.props(buttonStyles.base)} onClick={() => downloadManifest(selectedKit)}>
-                Download format manifest
-              </Button>
-              {sceneConfig && (
-                <Button
-                  {...stylex.props(buttonStyles.base, buttonStyles.primary)}
-                  onClick={() => {
-                    void handleExportPack();
-                  }}
-                  disabled={exportingPack}
-                  title="Raster each selected format as PNG and download a pack manifest JSON (logo corner mark when imported)"
-                >
-                  {exportingPack ? 'Exporting pack…' : 'Export brand pack ZIP'}
-                </Button>
-              )}
-              <Button
-                {...stylex.props(buttonStyles.base)}
-                onClick={() => {
-                  deleteBrandKit(selectedKit.id);
-                  setKits((current) => current.filter((kit) => kit.id !== selectedKit.id));
-                  setSelectedId('');
-                  setStatus('Brand kit deleted from local storage.');
-                }}
-              >
-                Delete kit
-              </Button>
-            </div>
-          </div>
-
           <div {...stylex.props(brandKitStyles.roleList)} aria-label="Semantic brand colors">
             {ROLE_ORDER.map((role) => {
               const paletteRole = selectedKit.roleBindings[role];
