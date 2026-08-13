@@ -13,20 +13,12 @@ import { isRasterBlob, type RasterMimeType } from '../../export/raster.js';
 import { DEFAULT_CONFIG } from '../app-config.js';
 import { encodeConfigToUrl } from '../../templates/url-share.js';
 import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
+import { exportBaseName, formatExportTimestamp } from '../export-names.js';
 import type { ConfigState } from './useConfigState.js';
 
 export { renderSettledExportSvg };
 
 type Notify = React.Dispatch<React.SetStateAction<string>>;
-
-function pad(value: number): string {
-  return String(value).padStart(2, '0');
-}
-
-function timestamp(): string {
-  const date = new Date();
-  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
-}
 
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -67,7 +59,7 @@ export function useExportActions(
   _svgOutput: string,
   notify: Notify,
 ) {
-  const tileBaseName = config.seamless.enabled ? `pattern-${config.seed}` : `pattern-${config.seed}-${timestamp()}`;
+  const tileBaseName = exportBaseName(config);
 
   const settledSvg = useCallback(() => renderSettledExportSvg(scene, configRef.current), [configRef, scene]);
 
@@ -187,7 +179,7 @@ svg { max-width: 100%; max-height: 100vh; }
   const handleExportJson = useCallback(() => {
     downloadBlob(
       new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' }),
-      `scene-${config.seed}-${timestamp()}.json`,
+      `scene-${config.seed}-${formatExportTimestamp(new Date())}.json`,
     );
   }, [config.seed, scene]);
 

@@ -54,5 +54,8 @@ run_step "npm run check" npm run check
 if [ "$EXIT_CODE" -eq 0 ]; then
   run_step "npm run smoke:all" npm run smoke:all
 fi
+if [ "$EXIT_CODE" -eq 0 ] && [ "${LOCAL_CI_SCREENSHOTS:-}" = 1 ]; then
+  run_step "screenshots" npm run screenshots
+fi
 
 exit "$EXIT_CODE"

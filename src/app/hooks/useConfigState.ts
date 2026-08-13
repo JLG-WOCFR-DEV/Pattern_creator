@@ -5,6 +5,7 @@ import { applyUsagePreset } from '../usage-presets.js';
 import { generateSceneWithPacks, iconPacksReadyForConfig, ensureIconPacksForConfig } from '../icon-pack-runtime.js';
 import { loadConfig, saveConfig } from '../../templates/config-persistence.js';
 import { clearUrlHash, decodeConfigFromUrl } from '../../templates/url-share.js';
+import { pushHistory, takeRedo, takeUndo } from '../config-history.js';
 import { createConfigEditTransaction, requiresSceneRegeneration } from '../config-edit-transaction.js';
 
 export interface ConfigState {
@@ -72,7 +73,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     (next: GeneratorConfig) => {
       const previous = configRef.current;
       if (!configEdit.active) {
-        setHistory((items) => [...items.slice(-49), previous]);
+        setHistory((items) => pushHistory(items, previous));
         setFuture([]);
         saveConfig(next);
       }
@@ -93,7 +94,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const completeConfigEdit = useCallback(() => {
     const baseline = configEdit.complete();
     if (baseline === null || baseline === configRef.current) return;
-    setHistory((items) => [...items.slice(-49), baseline]);
+    setHistory((items) => pushHistory(items, baseline));
     setFuture([]);
     saveConfig(configRef.current);
   }, [configEdit]);
@@ -109,29 +110,25 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   }, [applyGeneratedScene, configEdit]);
 
   const undo = useCallback(() => {
-    const items = historyRef.current;
-    if (items.length === 0) return;
-    const current = configRef.current;
-    const previous = items.at(-1)!;
-    setHistory(items.slice(0, -1));
-    setFuture((futureItems) => [...futureItems, current]);
-    configRef.current = previous;
-    setConfig(previous);
-    saveConfig(previous);
-    applyGeneratedScene(previous);
+    const next = takeUndo(historyRef.current, futureRef.current, configRef.current);
+    if (!next) return;
+    setHistory(next.history);
+    setFuture(next.future);
+    configRef.current = next.current;
+    setConfig(next.current);
+    saveConfig(next.current);
+    applyGeneratedScene(next.current);
   }, [applyGeneratedScene]);
 
   const redo = useCallback(() => {
-    const items = futureRef.current;
-    if (items.length === 0) return;
-    const current = configRef.current;
-    const next = items.at(-1)!;
-    setHistory((historyItems) => [...historyItems, current]);
-    setFuture(items.slice(0, -1));
-    configRef.current = next;
-    setConfig(next);
-    saveConfig(next);
-    applyGeneratedScene(next);
+    const next = takeRedo(historyRef.current, futureRef.current, configRef.current);
+    if (!next) return;
+    setHistory(next.history);
+    setFuture(next.future);
+    configRef.current = next.current;
+    setConfig(next.current);
+    saveConfig(next.current);
+    applyGeneratedScene(next.current);
   }, [applyGeneratedScene]);
 
   return {

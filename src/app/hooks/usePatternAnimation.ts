@@ -8,6 +8,7 @@ import type { ConfigState } from './useConfigState.js';
 import { useReducedMotion } from './useReducedMotion.js';
 import { synchronizeLoopMode } from '../motion-authoring.js';
 import { isContinuousLoop, shouldEnableIconCssMotion } from '../playback-policy.js';
+import { createRandomSeed } from '../random-seed.js';
 
 interface PatternAnimation {
   animState: AnimationState;
@@ -26,10 +27,6 @@ interface PatternAnimation {
   setIsPlaying: React.Dispatch<React.SetStateAction<boolean>>;
   /** Stop slideshow/play without changing progress — for preset / mode changes. */
   stopPlayback: () => void;
-}
-
-function randomSeed(): string {
-  return Math.random().toString(36).slice(2, 10);
 }
 
 export function usePatternAnimation(
@@ -79,7 +76,7 @@ export function usePatternAnimation(
         return;
       }
       if (isSlideshow) {
-        commitConfig({ ...configRef.current, seed: randomSeed() });
+        commitConfig({ ...configRef.current, seed: createRandomSeed() });
         slideshowTimerRef.current = setTimeout(() => {
           setAnimationProgress(0);
           startTimeRef.current = performance.now();
@@ -188,7 +185,7 @@ export function usePatternAnimation(
     commitConfig({
       ...configRef.current,
       animation: { ...configRef.current.animation, mode: 'launch' },
-      seed: randomSeed(),
+      seed: createRandomSeed(),
     });
     setAnimationProgress(0);
     setIsPlaying(true);

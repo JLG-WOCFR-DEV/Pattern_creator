@@ -130,7 +130,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 - E2E is autonomous: `webServer` starts an ephemeral Vite on `127.0.0.1:3004` when nothing listens, and **reuses Portly** (or any healthy listener) when `:3004` is already up. Portly remains the way to run a persistent interactive server (`AGENTS.md`).
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
-- Projects: `desktop`, `tablet-768`, `mobile-390`, `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`).
+- Projects: `desktop`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
 - Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/JSON/Animated SVG downloads, mobile/tablet nav and overflow, visual matrix captures.
 
 ## Local quality gate (Mac mini)

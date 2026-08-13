@@ -1214,8 +1214,8 @@ Au fil de l’eau : extraire dès qu’un hook est touché (R1–R4).
 
 **Acceptation :**
 
-- [ ] ≥ 1 module pur nouveau testé par hook touché en V1.3.
-- [ ] `npm test` sans RTL.
+- [x] ≥ 1 module pur nouveau testé par hook touché en V1.3.
+- [x] `npm test` sans RTL.
 
 **Commandes de vérification :**
 
@@ -1255,9 +1255,9 @@ rg "@testing-library" package.json   # doit rester vide
 
 **Acceptation :**
 
-- [ ] 3 tests `toHaveScreenshot` verts en local après baseline commitée.
-- [ ] `smoke:e2e` n’exécute **pas** ces shots (projects séparés).
-- [ ] Reliquat P5.2 « harness + matrice » : harness = R0.1 ; pixel gate = ces 3–5 shots ; matrix large = H.1 inchangée.
+- [x] 3 tests `toHaveScreenshot` verts en local après baseline commitée.
+- [x] `smoke:e2e` n’exécute **pas** ces shots (projects séparés).
+- [x] Reliquat P5.2 « harness + matrice » : harness = R0.1 ; pixel gate = ces 3–5 shots ; matrix large = H.1 inchangée.
 
 **Commandes de vérification :**
 
@@ -1486,14 +1486,14 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 | R2 Perf         | **livré**  | R2.1 lazy packs ; R2.2 `patternSet` v9 ; R2.3a spec + R2.3b preview DOM stable (revue humaine en fin de V1.3) |
 | R3 Architecture | **livré**  | R3.1 boundaries ; R3.2 contextes sidebar ; R3.3 `appendClassName` unique                                                    |
 | R4 UX           | **livré**  | R4.1 deux étages ; R4.2 seamless Create ; R4.3 Brand 4ᵉ mode ; R4.4 a11y H.4 ; R4.5 export look                               |
-| R5 Tests        | **ouvert** | Inclut P5.2 screenshots                                                                                                      |
+| R5 Tests        | **livré**  | R5.1 helpers purs ; R5.2 4 screenshots canvas (revue humaine des PNG encore utile)                                           |
 | G Motion v2     | hors scope |                                                                                                                              |
 
 ---
 
 ## 19. Prochaine action concrète recommandée
 
-**R0–R4 livrés.** Reliquats : revue visuelle R2.3b ; R5 tests complémentaires optionnels.
+**V1.3 lots R0–R5 livrés.** Reliquat : revue humaine des baselines `e2e/__screenshots__/` et de la preview DOM (R2.3b).
 
 ---
 

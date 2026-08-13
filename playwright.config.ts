@@ -62,6 +62,20 @@ export default defineConfig({
       },
     },
     {
+      // R5.2 pixel gate — 3–5 stable canvas crops. Not part of smoke:e2e.
+      name: 'screenshots',
+      testMatch: /screenshots\.spec\.ts/,
+      snapshotPathTemplate: 'e2e/__screenshots__/{arg}{ext}',
+      expect: {
+        toHaveScreenshot: { maxDiffPixels: 480, animations: 'disabled' },
+      },
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 800 },
+        ...(channel ? { channel } : {}),
+      },
+    },
+    {
       // H.1 visual matrix — writes output/playwright/v1.2/*.png (manual QA, not pixel-diff).
       name: 'visual-matrix',
       testMatch: /visual-matrix\.spec\.ts/,

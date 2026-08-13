@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { GeneratorConfig } from '../../generator/types.js';
 import { generateSceneWithPacks } from '../icon-pack-runtime.js';
+import { createRandomSeed } from '../random-seed.js';
 import { getAllPalettes } from '../../palettes/palette-manager.js';
 import type { GallerySnapshot } from '../../templates/gallery-manager.js';
 import type { ConfigTemplate } from '../../templates/template-manager.js';
@@ -33,7 +34,7 @@ export function useAppCommands({
   }, [configRef, handleTransition, setScene]);
 
   const randomSeed = useCallback(() => {
-    const seed = Math.random().toString(36).slice(2, 10);
+    const seed = createRandomSeed();
     commitConfig({ ...configRef.current, seed });
     handleTransition();
   }, [commitConfig, configRef, handleTransition]);

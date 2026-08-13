@@ -17,7 +17,9 @@
 - **R4.2** Tile / Mint (and any enabled seamless config) expose **Seamless tile** + **3×3 preview** on Create, without opening Advanced.
 - **R4.3** Brand Kit is a fourth workspace mode (tab + shortcut `4` / `B`). Palettes no longer embeds Brand.
 - **R4.4** Look/seed listboxes are arrow-keyable; look-pack errors toast; compact chips are 44px; UI type is at least 12px; R/G hints distinguish new vs same seed.
-- **R4.5** Primary export follows the look’s `recommendedFormat` (Dawn → PNG, Tile → WebP).
+- **R4.5** Primary export follows the look’s `recommendedFormat` (Dawn → PNG, Hero → Animated SVG).
+- **R5.1** Pure undo stack (`config-history`) and export filenames (`export-names`), tested without React Testing Library.
+- **R5.2** Four canvas `toHaveScreenshot` gates (`npm run screenshots`); not part of `smoke:e2e`.
 - **R1** local-data robustness: explicit schema migrations (`migrate` 1→8), `safeStorageSet` with quota toasts, compressed gallery thumbs, honest share URLs (`null` instead of the current page).
 
 ### Changed
