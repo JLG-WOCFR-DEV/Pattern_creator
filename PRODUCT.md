@@ -35,6 +35,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Les fonctionnalités existantes, les formats de configuration et les URLs partagées ne doivent pas être cassés par la refonte visuelle.
 - Le mode seamless fournit un aperçu 3×3 ainsi que des exports SVG, PNG, WebP et CSS ; bordures en mode `gutter` (1.0) ou `wrap` (dual-stamp).
 - Looks Create : matériaux de fond, masks/frames, atmosphère, remix de seed, historique de seeds, import/export de look pack, share `?view=1`.
+- Create affiche un parcours collé en tête d’inspecteur : Look → Generate → Export. Hors Create, un fil Create › mode (Assets / Palettes / Brand / Compare) ramène au studio.
 - Create sépare le pack d’icônes (Still Phosphor / Live ItsHover) de l’apparition (Instant / Stagger). L’entrée Motion ne s’applique que si Appear = Stagger.
 - L’overlay dégradé s’édite sur une rampe de stops (ajout / suppression / glisser), pas une liste de champs.
 - Les exports animés disponibles sont le SVG autonome et le WebM navigateur ; le GIF est volontairement exclu.

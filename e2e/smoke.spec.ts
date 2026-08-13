@@ -18,6 +18,10 @@ test.describe('Pattern Creator smoke', () => {
   test('boots Create workspace with primary controls', async ({ page }) => {
     await openApp(page);
 
+    await expect(page.getByRole('navigation', { name: 'Create path' })).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Create path' }).getByRole('button', { name: 'Jump to looks' }),
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Still', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Live', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Instant', exact: true })).toBeVisible();
@@ -27,6 +31,21 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Motion timeline' })).toBeVisible();
+  });
+
+  test('Create path and workspace crumb keep the journey visible', async ({ page }) => {
+    await openApp(page);
+    const path = page.getByRole('navigation', { name: 'Create path' });
+    await expect(path.getByRole('button', { name: 'Jump to formats' })).toBeVisible();
+    await path.getByRole('button', { name: 'Jump to formats' }).click();
+    await expect(page.locator('#create-step-export')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Palettes', exact: true }).click();
+    const crumb = page.getByRole('navigation', { name: 'Workspace path' });
+    await expect(crumb).toContainText('Palettes');
+    await crumb.getByRole('button', { name: 'Create', exact: true }).click();
+    await expect(page.getByRole('navigation', { name: 'Create path' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
   });
 
   test('Appear Instant skips entrance; Stagger plays it', async ({ page }) => {

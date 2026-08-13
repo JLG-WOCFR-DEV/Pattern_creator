@@ -226,13 +226,7 @@ export function QuickStart({
   };
 
   return (
-    <section {...stylex.props(workspaceStyles.quickStart)} aria-labelledby="quick-start-title">
-      <div {...stylex.props(workspaceStyles.quickStartHeader)}>
-        <span id="quick-start-title" {...stylex.props(workspaceStyles.eyebrow)}>
-          Create a pattern
-        </span>
-      </div>
-
+    <section {...stylex.props(workspaceStyles.quickStart)} aria-labelledby="look-presets-label">
       {showOnboarding && (
         <div {...stylex.props(workspaceStyles.onboarding)} role="region" aria-label="Getting started">
           <span {...stylex.props(workspaceStyles.onboardingTitle)}>Look, Generate, Export</span>
@@ -302,7 +296,7 @@ export function QuickStart({
         </div>
       </div>
 
-      <div {...stylex.props(workspaceStyles.quickField)}>
+      <div id="create-step-look" {...stylex.props(workspaceStyles.quickField, workspaceStyles.createStepAnchor)}>
         <span id="look-presets-label">Look</span>
         <div
           role="listbox"
@@ -353,7 +347,7 @@ export function QuickStart({
         </p>
       </div>
 
-      <div {...stylex.props(workspaceStyles.quickRow)}>
+      <div id="create-step-generate" {...stylex.props(workspaceStyles.quickRow, workspaceStyles.createStepAnchor)}>
         <Button
           {...stylex.props(buttonStyles.base, buttonStyles.primary, workspaceStyles.primaryAction)}
           onClick={generateNew}

@@ -4,6 +4,7 @@ import { Menu } from '@base-ui/react/menu';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, menuStyles, scrubberStyles, toolbarStyles } from '../../styles/components.stylex';
 import { PlaybackSlider } from '../components/PlaybackSlider.js';
+import { workspaceStyles } from '../../styles/workspace.stylex';
 import { findMatchingUsagePresetId, getUsagePreset } from '../usage-presets.js';
 import { useWorkspaceConfig, useWorkspaceExports, useWorkspacePlayback } from './workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './types.js';
@@ -96,8 +97,9 @@ export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: bo
           : { id: 'svg' as const, label: 'Export SVG', run: onExportSvg };
   return (
     <section
+      id="create-step-export"
       aria-labelledby="export-section-title"
-      {...stylex.props(toolbarStyles.section, flush && toolbarStyles.flushSection)}
+      {...stylex.props(toolbarStyles.section, flush && toolbarStyles.flushSection, workspaceStyles.createStepAnchor)}
     >
       <span id="export-section-title" {...stylex.props(toolbarStyles.sectionTitle, flush && toolbarStyles.flushTitle)}>
         Export

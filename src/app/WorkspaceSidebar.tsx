@@ -36,7 +36,7 @@ export function WorkspaceSidebar({
 
   return (
     <aside {...sidebarProps} aria-label="Pattern controls">
-      <ModeToggle mode={mode} setMode={setMode} setTheme={setTheme} theme={theme} />
+      <ModeToggle compareOpen={compareOpen} mode={mode} setMode={setMode} setTheme={setTheme} theme={theme} />
       {mode === 'live' && compareOpen ? (
         <CompareContextPanel onCloseComparator={onCloseComparator} onStatusMessage={onStatusMessage} />
       ) : mode === 'live' ? (

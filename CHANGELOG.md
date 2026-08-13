@@ -4,6 +4,7 @@
 
 ### Added
 
+- Sticky Create header keeps the journey in view: **Look → Generate → Export** on Create, **Create › Palettes** (or Assets / Brand / Compare) elsewhere. The path jumps to the matching inspector block.
 - Create splits **Pack** (Still / Live icons) from **Appear** (Instant / Stagger). Instant places the grid at once; Stagger still uses the Motion reveal recipe. Looks keep the user's Appear choice.
 - Gradient overlay uses a Figma-style ramp: drag stops on the bar, click to add a color, + / − to add or remove (2–6 stops).
 

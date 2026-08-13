@@ -1,6 +1,7 @@
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, modeToggleStyles } from '../../styles/components.stylex';
+import { CreatePath, WorkspaceCrumb } from './JourneyTrail.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
 const MODES = ['live', 'asset-generator', 'palette-editor', 'brand-kit'] as const;
@@ -13,12 +14,14 @@ function modeLabel(mode: (typeof MODES)[number]) {
 }
 
 export function ModeToggle({
+  compareOpen,
   mode,
   setMode,
   setTheme,
   theme,
-}: Pick<WorkspaceSidebarProps, 'mode' | 'setMode' | 'setTheme' | 'theme'>) {
+}: Pick<WorkspaceSidebarProps, 'compareOpen' | 'mode' | 'setMode' | 'setTheme' | 'theme'>) {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
+  const onCreate = mode === 'live' && !compareOpen;
 
   return (
     <div {...stylex.props(modeToggleStyles.container)}>
@@ -36,6 +39,11 @@ export function ModeToggle({
           <ThemeIcon theme={theme} />
         </Button>
       </div>
+      {onCreate ? (
+        <CreatePath />
+      ) : (
+        <WorkspaceCrumb compareOpen={compareOpen} mode={mode} onCreate={() => setMode('live')} />
+      )}
       <nav {...stylex.props(modeToggleStyles.tabs)} aria-label="Workspace mode">
         {MODES.map((itemMode) => (
           <Button
