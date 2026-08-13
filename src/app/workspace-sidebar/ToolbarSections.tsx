@@ -4,6 +4,7 @@ import { Menu } from '@base-ui/react/menu';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, menuStyles, scrubberStyles, toolbarStyles } from '../../styles/components.stylex';
 import { PlaybackSlider } from '../components/PlaybackSlider.js';
+import { findMatchingUsagePresetId, getUsagePreset } from '../usage-presets.js';
 import { useWorkspaceConfig, useWorkspaceExports, useWorkspacePlayback } from './workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
@@ -83,6 +84,16 @@ export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: bo
     onExportWebP,
     onShare,
   } = useWorkspaceExports();
+  const presetId = findMatchingUsagePresetId(config);
+  const recommended = presetId ? getUsagePreset(presetId).export.recommendedFormat : 'svg';
+  const primary =
+    recommended === 'png'
+      ? { id: 'png' as const, label: 'Export PNG', run: onExportPng }
+      : recommended === 'webp' && config.seamless.enabled
+        ? { id: 'webp' as const, label: 'Export WebP', run: onExportWebP }
+        : recommended === 'animated-svg' && hasAnimatedExport
+          ? { id: 'animated-svg' as const, label: 'Animated SVG', run: onExportAnimatedSvg }
+          : { id: 'svg' as const, label: 'Export SVG', run: onExportSvg };
   return (
     <section
       aria-labelledby="export-section-title"
@@ -94,17 +105,24 @@ export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: bo
       <div {...stylex.props(toolbarStyles.toolbar, flush && toolbarStyles.flushToolbar)}>
         <Button
           {...stylex.props(buttonStyles.base, buttonStyles.primary, flush && toolbarStyles.flushAction)}
-          onClick={onExportSvg}
-          title="E"
+          onClick={primary.run}
+          title={primary.id === 'svg' ? 'E' : undefined}
         >
-          Export SVG
+          {primary.label}
         </Button>
+        {primary.id !== 'svg' && (
+          <Button {...stylex.props(buttonStyles.base, flush && toolbarStyles.flushAction)} onClick={onExportSvg}>
+            Export SVG
+          </Button>
+        )}
         <Button {...stylex.props(buttonStyles.base, flush && toolbarStyles.flushAction)} onClick={onCopySvg}>
           Copy SVG
         </Button>
-        <Button {...stylex.props(buttonStyles.base, flush && toolbarStyles.flushAction)} onClick={onExportPng}>
-          PNG
-        </Button>
+        {primary.id !== 'png' && (
+          <Button {...stylex.props(buttonStyles.base, flush && toolbarStyles.flushAction)} onClick={onExportPng}>
+            PNG
+          </Button>
+        )}
         <Menu.Root>
           <Menu.Trigger {...stylex.props(buttonStyles.base, flush && toolbarStyles.flushAction)}>
             More formats
@@ -112,7 +130,7 @@ export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: bo
           <Menu.Portal>
             <Menu.Positioner side="bottom" align="start" sideOffset={6}>
               <Menu.Popup {...stylex.props(menuStyles.popup)}>
-                {hasAnimatedExport && (
+                {hasAnimatedExport && primary.id !== 'animated-svg' && (
                   <>
                     <Menu.Item {...stylex.props(menuStyles.item)} onClick={onExportAnimatedSvg}>
                       Animated SVG
@@ -130,9 +148,11 @@ export const ExportToolbar = memo(function ExportToolbar({ flush }: { flush?: bo
                     <Menu.Item {...stylex.props(menuStyles.item)} onClick={onExportCss}>
                       CSS file
                     </Menu.Item>
-                    <Menu.Item {...stylex.props(menuStyles.item)} onClick={onExportWebP}>
-                      WebP tile
-                    </Menu.Item>
+                    {primary.id !== 'webp' && (
+                      <Menu.Item {...stylex.props(menuStyles.item)} onClick={onExportWebP}>
+                        WebP tile
+                      </Menu.Item>
+                    )}
                   </>
                 )}
                 <Menu.Item {...stylex.props(menuStyles.item)} onClick={onExportPdf}>

@@ -51,10 +51,20 @@ function exportLabel(format: string): string {
   return format === 'animated-svg' ? 'Animated SVG' : format === 'webm' ? 'WebM' : format.toUpperCase();
 }
 
+function listIndexFromKey(key: string, current: number, length: number): number | null {
+  if (length <= 0) return null;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return Math.min(length - 1, current + 1);
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return Math.max(0, current - 1);
+  if (key === 'Home') return 0;
+  if (key === 'End') return length - 1;
+  return null;
+}
+
 export function QuickStart({
   onOpenComparator,
   onShowPreview,
-}: Pick<WorkspaceSidebarProps, 'onOpenComparator' | 'onShowPreview'>) {
+  onStatusMessage,
+}: Pick<WorkspaceSidebarProps, 'onOpenComparator' | 'onShowPreview' | 'onStatusMessage'>) {
   const { config, handlers, onRandomSeed, setCanvasPreset } = useWorkspaceConfig();
   const palettes = getAllPalettes();
   const { setAnimationProgress, stopPlayback } = useWorkspacePlayback();
@@ -190,7 +200,9 @@ export function QuickStart({
       const text = await file.text();
       const parsed = parseLookPackText(text);
       if (!parsed.ok) {
-        window.alert(parsed.error);
+        onStatusMessage?.(
+          parsed.error.includes('could not') ? parsed.error : `Look pack could not be imported. ${parsed.error}`,
+        );
         return;
       }
       const application = applyLookPack(config, parsed.pack);
@@ -199,7 +211,7 @@ export function QuickStart({
       handlers.commitConfig(application.config);
       onShowPreview();
     } catch {
-      window.alert('The look pack could not be read.');
+      onStatusMessage?.('The look pack could not be read.');
     }
   };
 
@@ -253,14 +265,33 @@ export function QuickStart({
 
       <div {...stylex.props(workspaceStyles.quickField)}>
         <span id="look-presets-label">Look</span>
-        <div role="listbox" aria-labelledby="look-presets-label" {...stylex.props(workspaceStyles.lookGrid)}>
+        <div
+          role="listbox"
+          aria-labelledby="look-presets-label"
+          aria-activedescendant={selectedPresetId ? `look-option-${selectedPresetId}` : undefined}
+          onKeyDown={(event) => {
+            const current = Math.max(
+              0,
+              USAGE_PRESETS.findIndex((preset) => preset.id === selectedPresetId),
+            );
+            const next = listIndexFromKey(event.key, current, USAGE_PRESETS.length);
+            if (next === null) return;
+            event.preventDefault();
+            const preset = USAGE_PRESETS[next]!;
+            applyPreset(preset.id);
+            document.getElementById(`look-option-${preset.id}`)?.focus();
+          }}
+          {...stylex.props(workspaceStyles.lookGrid)}
+        >
           {USAGE_PRESETS.map((preset) => {
             const active = selectedPresetId === preset.id;
             return (
               <button
+                id={`look-option-${preset.id}`}
                 key={preset.id}
                 type="button"
                 role="option"
+                tabIndex={active ? 0 : -1}
                 aria-selected={active}
                 title={preset.description}
                 onClick={() => applyPreset(preset.id)}
@@ -477,15 +508,32 @@ export function QuickStart({
               <div
                 role="listbox"
                 aria-labelledby="seed-history-label"
+                aria-activedescendant={
+                  seedHistory.some((entry) => entry.seed === config.seed) ? `seed-option-${config.seed}` : undefined
+                }
+                onKeyDown={(event) => {
+                  const current = Math.max(
+                    0,
+                    seedHistory.findIndex((entry) => entry.seed === config.seed),
+                  );
+                  const next = listIndexFromKey(event.key, current, seedHistory.length);
+                  if (next === null) return;
+                  event.preventDefault();
+                  const entry = seedHistory[next]!;
+                  restoreSeed(entry.seed);
+                  document.getElementById(`seed-option-${entry.seed}`)?.focus();
+                }}
                 {...stylex.props(workspaceStyles.seedHistoryRow)}
               >
                 {seedHistory.map((entry) => {
                   const active = entry.seed === config.seed;
                   return (
                     <button
+                      id={`seed-option-${entry.seed}`}
                       key={`${entry.seed}-${entry.at}`}
                       type="button"
                       role="option"
+                      tabIndex={active ? 0 : -1}
                       aria-selected={active}
                       title={`Restore seed ${entry.seed}`}
                       onClick={() => restoreSeed(entry.seed)}

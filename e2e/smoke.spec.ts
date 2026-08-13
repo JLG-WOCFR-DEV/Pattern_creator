@@ -21,9 +21,25 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Static', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Animated', exact: true })).toBeVisible();
     await expect(playButton(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Motion timeline' })).toBeVisible();
+  });
+
+  test('Look listbox arrows apply the next look', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByRole('option', { name: 'Dawn', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await page.locator('#look-option-soft-dawn').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('option', { name: 'Neon', exact: true })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('Look recommended format becomes the primary export', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeVisible();
+    await page.getByRole('option', { name: 'Hero', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Animated SVG' })).toBeVisible();
   });
 
   test('Soft Dawn look applies gradient, paper material, and vignette frame', async ({ page }) => {
@@ -262,6 +278,7 @@ test.describe('Pattern Creator smoke', () => {
 
     await setScrubber(page, 0.55);
 
+    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await expect(playButton(page)).toBeVisible();
@@ -317,7 +334,7 @@ test.describe('Pattern Creator smoke', () => {
 
     await setScrubber(page, 0.3);
     await expect(page.getByRole('button', { name: 'Export SVG' })).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'PNG' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeEnabled();
   });
 
   test('Export SVG downloads a settled full SVG file while scrubbed mid-reveal', async ({ page }) => {
@@ -343,7 +360,7 @@ test.describe('Pattern Creator smoke', () => {
     await expectDownload(
       page,
       async () => {
-        await page.getByRole('button', { name: 'PNG' }).click();
+        await page.getByRole('button', { name: 'Export PNG' }).click();
       },
       {
         suggestedName: /\.png$/i,
@@ -392,6 +409,16 @@ test.describe('Pattern Creator smoke', () => {
 
     await page.getByRole('button', { name: 'Palettes', exact: true }).click();
     await expect(page.getByText('Palette Editor').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Brand kit' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Back to Create' }).click();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+
+    const modeNav = page.getByRole('navigation', { name: 'Workspace mode' });
+    await expect(modeNav.getByRole('button')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Brand', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();
+    await page.getByRole('button', { name: 'Create from palette' }).click();
+    await expect(page.getByRole('button', { name: 'Export brand pack ZIP' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to Create' }).click();
     await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
   });
@@ -619,12 +646,12 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
     // Ensure continuous motion path is active so export duration is meaningful.
     await page.getByRole('option', { name: 'Hero', exact: true }).click();
-    await openMoreExportFormats(page);
+    await expect(page.getByRole('button', { name: 'Animated SVG' })).toBeVisible();
 
     const download = await expectDownload(
       page,
       async () => {
-        await page.getByRole('menuitem', { name: 'Animated SVG' }).click();
+        await page.getByRole('button', { name: 'Animated SVG' }).click();
       },
       {
         suggestedName: /animated\.svg$/i,

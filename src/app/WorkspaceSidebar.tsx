@@ -41,7 +41,11 @@ export function WorkspaceSidebar({
         <CompareContextPanel onCloseComparator={onCloseComparator} onStatusMessage={onStatusMessage} />
       ) : mode === 'live' ? (
         <>
-          <QuickStart onOpenComparator={onOpenComparator} onShowPreview={onShowPreview} />
+          <QuickStart
+            onOpenComparator={onOpenComparator}
+            onShowPreview={onShowPreview}
+            onStatusMessage={onStatusMessage}
+          />
           <CommandToolbar onOpenCatalog={onOpenCatalog} onOpenGallery={onOpenGallery} />
           <PlaybackControls />
           <ConfigEditProvider lifecycle={handlers.configEdit}>

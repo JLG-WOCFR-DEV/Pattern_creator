@@ -11,6 +11,7 @@ import type { AppMode, MobileView } from './workspace-types.js';
 
 const AssetGenerator = lazy(() => import('./AssetGenerator.js').then((module) => ({ default: module.AssetGenerator })));
 const PaletteEditor = lazy(() => import('./PaletteEditor.js').then((module) => ({ default: module.PaletteEditor })));
+const BrandKitSurface = lazy(() => import('./BrandKit.js').then((module) => ({ default: module.BrandKitSurface })));
 
 interface WorkspaceCanvasProps {
   activePaletteId: string;
@@ -111,8 +112,20 @@ export function WorkspaceCanvas({
               onSelect={onSelectPalette}
               onChange={() => {}}
               onClose={onClosePaletteEditor}
-              sceneConfig={config}
             />
+          </Suspense>
+        </div>
+      )}
+      {mode === 'brand-kit' && (
+        <div {...stylex.props(paletteEditorContainerStyles.container)}>
+          <Suspense
+            fallback={
+              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                Loading brand kit…
+              </div>
+            }
+          >
+            <BrandKitSurface onSelectPalette={onSelectPalette} sceneConfig={config} />
           </Suspense>
         </div>
       )}

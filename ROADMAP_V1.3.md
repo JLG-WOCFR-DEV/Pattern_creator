@@ -1485,7 +1485,7 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 | R1 Données      | **livré**  | Migrations v8, `safeStorageSet` + toasts quota, galerie normalisée / thumbs, share URL nulle si trop grande. Tests R1 verts ; 3 échecs smoke (`animated-icon-motion`, `settled-export`) hors périmètre — packs R2. |
 | R2 Perf         | **livré**  | R2.1 lazy packs ; R2.2 `patternSet` v9 ; R2.3a spec + R2.3b preview DOM stable (revue humaine en fin de V1.3) |
 | R3 Architecture | **livré**  | R3.1 boundaries ; R3.2 contextes sidebar ; R3.3 `appendClassName` unique                                                    |
-| R4 UX           | **ouvert** | **R4.1 + R4.2 livrés** ; R4.3 Brand 4ᵉ mode / R4.4 a11y / R4.5 export look encore ouverts                                    |
+| R4 UX           | **livré**  | R4.1 deux étages ; R4.2 seamless Create ; R4.3 Brand 4ᵉ mode ; R4.4 a11y H.4 ; R4.5 export look                               |
 | R5 Tests        | **ouvert** | Inclut P5.2 screenshots                                                                                                      |
 | G Motion v2     | hors scope |                                                                                                                              |
 
@@ -1493,7 +1493,7 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 
 ## 19. Prochaine action concrète recommandée
 
-**R0–R3 + R4.1 + R4.2 livrés.** Suite : **R4.3** (Brand Kit en 4ᵉ mode). Revue visuelle R2.3b reportée en fin de V1.3.
+**R0–R4 livrés.** Reliquats : revue visuelle R2.3b ; R5 tests complémentaires optionnels.
 
 ---
 

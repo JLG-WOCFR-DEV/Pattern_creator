@@ -115,6 +115,10 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await craft.click();
     await expect(craft).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByRole('group', { name: 'Atmosphere' })).toBeVisible();
+    const chip = page.getByRole('group', { name: 'Atmosphere' }).getByRole('button').first();
+    const chipBox = await chip.boundingBox();
+    expect(chipBox).toBeTruthy();
+    expect(chipBox!.height).toBeGreaterThanOrEqual(44);
   });
 
   test('More formats sits fully above the mobile tab bar', async ({ page }) => {

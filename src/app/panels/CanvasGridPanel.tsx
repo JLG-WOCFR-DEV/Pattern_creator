@@ -6,6 +6,7 @@ import { ColorSetSelector } from '../components/ColorSetSelector.js';
 import { buttonStyles } from '../../styles/components.stylex';
 import { getAllPalettes } from '../../palettes/palette-manager.js';
 import type { GeneratorConfig } from '../../generator/types.js';
+import type { AppMode } from '../workspace-types.js';
 import type { ConfigHandlers } from './config-types.js';
 
 interface CanvasGridPanelProps {
@@ -13,7 +14,7 @@ interface CanvasGridPanelProps {
   configRef: React.MutableRefObject<GeneratorConfig>;
   canvasPreset: string;
   setCanvasPreset: (v: string) => void;
-  setMode: (m: 'live' | 'asset-generator' | 'palette-editor') => void;
+  setMode: (m: AppMode) => void;
   handlers: ConfigHandlers;
   handleRandomSeed: () => void;
   showCanvasGrid?: boolean;

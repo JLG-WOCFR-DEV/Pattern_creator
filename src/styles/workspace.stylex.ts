@@ -85,7 +85,7 @@ export const workspaceStyles = stylex.create({
     borderRadius: '999px',
     backgroundColor: tokens.surface2,
     color: tokens.textDim,
-    fontSize: '10px',
+    fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.02em',
     textTransform: 'uppercase',
@@ -181,7 +181,7 @@ export const workspaceStyles = stylex.create({
     },
   },
   lookCardName: {
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 600,
     lineHeight: 1.2,
     color: tokens.text,
@@ -192,7 +192,7 @@ export const workspaceStyles = stylex.create({
     gap: '6px',
   },
   atmosphereChip: {
-    minHeight: '32px',
+    minHeight: '36px',
     paddingTop: '6px',
     paddingRight: '8px',
     paddingBottom: '6px',
@@ -205,14 +205,14 @@ export const workspaceStyles = stylex.create({
     color: tokens.textDim,
     cursor: 'pointer',
     fontFamily: tokens.fontSans,
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 500,
     ':hover': {
       color: tokens.text,
       borderColor: tokens.accentDim,
     },
     '@media (max-width: 800px)': {
-      minHeight: '40px',
+      minHeight: '44px',
     },
   },
   atmosphereChipActive: {
@@ -476,6 +476,9 @@ export const workspaceStyles = stylex.create({
     minHeight: '36px',
     fontSize: '12px',
     justifyContent: 'center',
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
+    },
   },
   seedHistoryRow: {
     display: 'flex',
@@ -496,10 +499,13 @@ export const workspaceStyles = stylex.create({
     color: tokens.textDim,
     cursor: 'pointer',
     fontFamily: tokens.fontMono,
-    fontSize: '11px',
+    fontSize: '12px',
     ':hover': {
       color: tokens.text,
       borderColor: tokens.accentDim,
+    },
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
     },
   },
   seedHistoryChipActive: {

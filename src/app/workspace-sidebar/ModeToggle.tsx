@@ -3,12 +3,13 @@ import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, modeToggleStyles } from '../../styles/components.stylex';
 import type { WorkspaceSidebarProps } from './types.js';
 
-const MODES = ['live', 'asset-generator', 'palette-editor'] as const;
+const MODES = ['live', 'asset-generator', 'palette-editor', 'brand-kit'] as const;
 
 function modeLabel(mode: (typeof MODES)[number]) {
   if (mode === 'live') return 'Create';
   if (mode === 'asset-generator') return 'Assets';
-  return 'Palettes';
+  if (mode === 'palette-editor') return 'Palettes';
+  return 'Brand';
 }
 
 export function ModeToggle({

@@ -61,6 +61,9 @@ function runShortcut(action: AppShortcutAction, handlers: AppShortcutHandlers): 
     case 'set-palette-editor':
       handlers.setMode('palette-editor');
       break;
+    case 'set-brand-kit':
+      handlers.setMode('brand-kit');
+      break;
     case 'undo':
       handlers.undo();
       break;

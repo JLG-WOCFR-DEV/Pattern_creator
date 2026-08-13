@@ -15,6 +15,9 @@
 - **R3.3** shared `appendClassName` helper (e2e class hooks unchanged).
 - **R4.1** Create splits into Look / Generate / Export and a **Craft** disclosure (collapsed by default under 800px).
 - **R4.2** Tile / Mint (and any enabled seamless config) expose **Seamless tile** + **3×3 preview** on Create, without opening Advanced.
+- **R4.3** Brand Kit is a fourth workspace mode (tab + shortcut `4` / `B`). Palettes no longer embeds Brand.
+- **R4.4** Look/seed listboxes are arrow-keyable; look-pack errors toast; compact chips are 44px; UI type is at least 12px; R/G hints distinguish new vs same seed.
+- **R4.5** Primary export follows the look’s `recommendedFormat` (Dawn → PNG, Tile → WebP).
 - **R1** local-data robustness: explicit schema migrations (`migrate` 1→8), `safeStorageSet` with quota toasts, compressed gallery thumbs, honest share URLs (`null` instead of the current page).
 
 ### Changed

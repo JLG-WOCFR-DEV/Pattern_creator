@@ -3,12 +3,13 @@ import { appStyles } from '../../styles/components.stylex';
 
 const SHORTCUTS = [
   ['Space', 'Play'],
-  ['R', 'Random'],
-  ['G', 'Regen'],
+  ['R', 'New seed'],
+  ['G', 'Same seed'],
   ['P', 'Palette'],
   ['E', 'SVG'],
   ['C', 'Catalog'],
   ['V', 'Gallery'],
+  ['4', 'Brand'],
   ['Ctrl+Z', 'Undo'],
 ] as const;
 

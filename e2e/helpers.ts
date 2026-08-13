@@ -74,9 +74,9 @@ export async function settlePreviewFrame(page: Page) {
   await expect(canvasSvg(page)).toBeVisible();
 }
 
-/** Open Palettes mode and create a kit so Brand Kit shows filled UI. */
+/** Open Brand mode and create a kit so Brand Kit shows filled UI. */
 export async function openBrandKitSurface(page: Page) {
-  await page.getByRole('button', { name: 'Palettes', exact: true }).click();
+  await page.getByRole('button', { name: 'Brand', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();
   await page.getByRole('button', { name: 'Create from palette' }).click();
   await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();

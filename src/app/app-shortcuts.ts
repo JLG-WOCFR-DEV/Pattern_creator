@@ -55,6 +55,7 @@ export type AppShortcutAction =
   | 'set-asset-generator'
   | 'set-live'
   | 'set-palette-editor'
+  | 'set-brand-kit'
   | 'undo';
 
 interface ShortcutEventSnapshot {
@@ -107,6 +108,9 @@ export function resolveAppShortcut(
       return 'set-asset-generator';
     case '3':
       return 'set-palette-editor';
+    case '4':
+    case 'b':
+      return 'set-brand-kit';
     default:
       return null;
   }

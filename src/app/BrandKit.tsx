@@ -16,6 +16,14 @@ import {
   setBrandRoleColor,
 } from '../brand-kit/persistence.js';
 import type { BrandFormatId, BrandKit, BrandSemanticRole, LogoCorner } from '../brand-kit/types.js';
+import {
+  addCustomPalette,
+  duplicatePalette,
+  getAllPalettes,
+  getPaletteById,
+  isBuiltInPalette,
+  updateCustomPalette,
+} from '../palettes/palette-manager.js';
 import { persistFailureMessage } from '../utils/safe-storage.js';
 import { brandKitStyles, buttonStyles, inputStyles, panelStyles } from '../styles/components.stylex';
 import { FormSelect } from './components/FormSelect.js';
@@ -426,5 +434,46 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
         </>
       )}
     </section>
+  );
+}
+
+/** Standalone Brand mode surface — not embedded in Palette Editor. */
+export function BrandKitSurface({
+  onSelectPalette,
+  sceneConfig,
+}: {
+  onSelectPalette: (id: string) => void;
+  sceneConfig: GeneratorConfig;
+}) {
+  const [palette, setPalette] = useState(
+    () => getPaletteById(sceneConfig.paletteId) ?? (getAllPalettes()[0] as PaletteSpec),
+  );
+
+  useEffect(() => {
+    setPalette(getPaletteById(sceneConfig.paletteId) ?? (getAllPalettes()[0] as PaletteSpec));
+  }, [sceneConfig.paletteId]);
+
+  const handleApplyPalette = (applied: PaletteSpec) => {
+    if (isBuiltInPalette(palette.id)) {
+      const copy = duplicatePalette(palette);
+      const saved: PaletteSpec = { ...copy, colors: { ...applied.colors } };
+      addCustomPalette(saved);
+      setPalette(saved);
+      onSelectPalette(saved.id);
+      return;
+    }
+    const next = { ...palette, colors: { ...applied.colors } };
+    updateCustomPalette(next);
+    setPalette(next);
+    onSelectPalette(palette.id);
+  };
+
+  return (
+    <BrandKit
+      canApplyPalette={!isBuiltInPalette(palette.id)}
+      onApplyPalette={handleApplyPalette}
+      palette={palette}
+      sceneConfig={sceneConfig}
+    />
   );
 }

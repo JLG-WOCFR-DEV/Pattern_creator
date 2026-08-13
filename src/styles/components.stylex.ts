@@ -235,7 +235,7 @@ export const appStyles = stylex.create({
     borderColor: tokens.border,
     borderRadius: tokens.radiusSm,
     fontFamily: 'inherit',
-    fontSize: '10px',
+    fontSize: '12px',
     color: tokens.text,
   },
 });

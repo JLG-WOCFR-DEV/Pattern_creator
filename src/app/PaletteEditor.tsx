@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
-import type { GeneratorConfig, PaletteSpec, ColorRole } from '../generator/types.js';
+import type { PaletteSpec, ColorRole } from '../generator/types.js';
 import {
   getAllPalettes,
   isBuiltInPalette,
@@ -13,7 +13,6 @@ import {
   createEmptyPalette,
 } from '../palettes/palette-manager.js';
 import { checkPaletteContrast, formatContrast } from '../utils/contrast.js';
-import { BrandKit } from './BrandKit.js';
 import { paletteEditorStyles, buttonStyles, inputStyles, panelStyles } from '../styles/components.stylex';
 
 const COLOR_ROLES: { role: ColorRole; label: string }[] = [
@@ -47,11 +46,9 @@ interface PaletteEditorProps {
   onSelect: (id: string) => void;
   onChange: () => void;
   onClose: () => void;
-  /** Live scene config for brand pack PNG export. */
-  sceneConfig?: GeneratorConfig;
 }
 
-export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose, sceneConfig }: PaletteEditorProps) {
+export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: PaletteEditorProps) {
   const [selectedId, setSelectedId] = useState(activePaletteId);
   const [palettes, setPalettes] = useState(() => getAllPalettes());
 
@@ -89,23 +86,6 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose, sc
   };
 
   /** Apply brand kit colors to the live scene — auto-duplicate built-ins. */
-  const handleBrandPaletteApply = (applied: PaletteSpec) => {
-    if (isBuiltIn) {
-      const copy = duplicatePalette(selectedPalette);
-      const saved: PaletteSpec = {
-        ...copy,
-        colors: { ...applied.colors },
-      };
-      addCustomPalette(saved);
-      triggerRefresh();
-      handleSelect(saved.id);
-      return;
-    }
-    updateCustomPalette({ ...selectedPalette, colors: { ...applied.colors } });
-    triggerRefresh();
-    handleSelect(selectedPalette.id);
-  };
-
   const handleDuplicate = () => {
     const copy = duplicatePalette(selectedPalette);
     addCustomPalette(copy);
@@ -213,13 +193,6 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose, sc
                 Built-in palettes cannot be edited directly. Click Duplicate to create a custom copy.
               </div>
             )}
-
-            <BrandKit
-              palette={selectedPalette}
-              canApplyPalette={!isBuiltIn}
-              onApplyPalette={handleBrandPaletteApply}
-              sceneConfig={sceneConfig}
-            />
 
             <div {...stylex.props(paletteEditorStyles.colorGrid)}>
               {COLOR_ROLES.map(({ role, label }) => (
