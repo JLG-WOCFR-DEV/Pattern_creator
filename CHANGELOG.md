@@ -1,0 +1,135 @@
+# Changelog
+
+## Unreleased
+
+## 1.2.1 — 2026-08-13
+
+### Fixed
+
+- Compact Create keeps **More formats** on the same export row, fully above the 390 tab bar.
+- Visual-matrix canvas crops hide the floating toolbar and meta bar so the PNG is the composition only.
+- Brand Kit matrix scenes stay scrolled to the **Brand kit** heading (ZIP remains in the delivery block below).
+
+## 1.2.0 — 2026-08-13
+
+### Added (V1.2 A–F + E + B slice)
+
+- `backgroundMaterial` + Create **Material** chips (paper / noise / grid / dots).
+- `maskOverlay` + Create **Frame** chips (vignette / glow focus / rounded frame).
+- Per-layer **opacity** + **blend mode**.
+- All 12 looks author material and/or mask.
+- **Remix** (seed / density / patterns / motion) + **Recent seeds** history.
+- Variation Lab **Export 4 PNG**.
+- **Import look pack** JSON (round-trip with export).
+- **Share preview** links (`?view=1#…`) with **Open in editor**.
+- Seamless **edge mode**: `gutter` (1.0) or `wrap` (dual-stamp); Tile/Mint default to wrap.
+- Brand Kit **Export brand pack PNG** (hero/social/story/square from live scene).
+- Brand pack **logo corner mark** when a kit has a sanitized SVG logo (default bottom-right; not in share URLs).
+- Brand pack **enriched sidecar manifest** (filenames, dimensions, seed, palette roles, logo mark flag; no logo SVG).
+- **Flat preview** toggle (strip atmosphere / material / frame).
+- **Copy look JSON** clipboard; Gallery **tags + filter** (hero/social/story/tile/motion).
+- Advanced craft: **SelectInput** → Base UI `FormSelect` row; **NumberInput** → Base UI Slider + number field; **CheckboxInput** → Base UI Checkbox; `FormSlider` supports `layout="row"`.
+- Motion IA: timeline phase help (Reveal / Hold / Loop), essentials grouped as entrance vs continuous, Base UI tooltips on reveal/loop intensity.
+- Gradient overlay craft: live preview strip, palette-role swatch chips (incl. `accentA`–`C`), angle presets 0–315°, offset sliders.
+- Secondary surfaces on Base UI: **Asset Generator** (weight/direction/reveal), **Pattern Catalog** pack/category selects + rotation/flip checkboxes, **Brand Kit** current-kit select.
+- Schema **v8**.
+- Regression suite: atmosphere Soft wash / Vignette / Sunset never black out the composition (no global blend on layers).
+- First-class controls inventory smoke test (no native `<select>` / range on primary surfaces).
+- **H.1 visual matrix** e2e (`npm run matrix:v1.2`) writes 15 PNGs to `output/playwright/v1.2/` (1280 light/dark × 5 surfaces, 768 preview × 3, 390 controls × 2) for manual QA.
+- Looks author hex washes (Dawn / Sunset / Neon / Paper and the rest) so atmosphere still reads on Monochrome; paper / vignette / wash intensities raised so Flat vs full is visible.
+- Create first viewport is Look → Generate / Compare → Export; Remix, Preview, and Motion sit below.
+- Variation Lab desktop sidebar is Apply / Export 4 PNG / Back only (inspector chrome hidden while comparing).
+- Brand Kit delivery (logo, formats, pack PNG) sits above semantic role editing.
+- Compact: Generate is above the fold on 390; look cards no longer sit under the tab bar; 768 preview fills the stage under the toolbar.
+- Atmosphere chips no longer report **None** when a look authors a custom wash (`Look wash`).
+- First visit opens **Soft Dawn** (saved configs and share URLs unchanged).
+- Variation Lab captions sit under the cards; Visual mode hints at Motion for timing.
+- **More formats** is a Base UI menu (no clipped `<details>` on 390).
+- Brand pack downloads as a single **ZIP** (PNGs + sidecar manifest).
+- Brand kit logo mark previews on the live canvas (session only; still omitted from share URLs).
+- Dark theme gives the canvas a surface plate so the composition is not a raw white stamp.
+- H.1.1 matrix writes canvas crops + `output/playwright/v1.2/index.html`; Sunset replaces the redundant Dawn slot.
+
+### Known limitations
+
+- WebM depends on browser codec and canvas recording support and runs in real time.
+- Brand pack logo mark previews on the live canvas for the session only; placement is fixed defaults (BR, ~12% short side) unless callers pass options. Logo SVG is never in share URLs.
+- Seamless **wrap** dual-stamps edge primitives; complex blend stacks may still need visual QA on export.
+- Scrubber / comparison timeline still use native range inputs (playback chrome, not config fields).
+- Native `type=color` remains for free hex editing in palette/depth/text panels.
+- Visual matrix is capture-only (no pixel-diff gate). Review `output/playwright/v1.2/index.html` for regressions.
+- Scene-to-scene motion (G) deferred.
+
+## 1.0.0 — 2026-08-11
+
+### Added (V1.1 roadmap P0–P5 slices)
+
+- 12 look presets with gradient atmosphere (`visualDepth`), look cards in Create, and Atmosphere chips (None / Soft wash / Vignette / Glow / Sunset).
+- Clickable motion timeline (Reveal / Hold / Loop), onboarding three-step banner, and six seeded starter templates.
+- Base UI Select + Slider on the Create path (palette / density), primary press micro-interaction, toast success/error feedback.
+- Shared palette-role gradient mapping, look export pack JSON, and Brand Kit **Apply to scene** (auto-duplicates built-ins).
+- Template empty-state CTA and Soft Dawn e2e coverage for gradient atmosphere.
+
+### Fixed
+
+- Animated ItsHover icons no longer motion during reveal; decorative CSS starts only after placement while idle.
+- Variation Lab SVG `clipPath` / filter id collisions across the four inlined canvases.
+- Scrubbing now exits slideshow and one-shot transition modes so the UI matches the scrubbed frame.
+- Generate / transition no longer inherits a leftover slideshow cycle.
+- Reduced-motion Replay jumps to a fully placed frame.
+- Static SVG/PNG/WebP/PDF exports always capture the fully placed composition, not a mid-scrub preview.
+
+### Added
+
+- `npm run smoke` invariant suite for motion, export, id isolation, and schema.
+- Playwright e2e smoke (`npm run smoke:e2e` / `check:release`): desktop + tablet-768 + mobile-390; gallery; seamless; clipboard; SVG/PNG/JSON/Animated SVG downloads; share URL; undo/redo; choose variant; animated-icon timing; slideshow scrub; Variation Lab; reduced motion; mobile/tablet nav.
+- MIT license for the Pattern Creator project source.
+- Mode-aware sidebar guidance when Assets or Palettes is active, with a clear return to Create.
+- Primary export actions always visible (SVG, Copy SVG, PNG), with secondary formats under More formats.
+- Gallery delete undo, refresh on open, and a clearer empty state.
+- Asset search empty-state copy when no match is found.
+
+### Changed
+
+- Versioned release packaging and documentation aligned on configuration schema v4.
+- Repository hygiene: removed temporary lint dump and empty renderer stubs.
+
+### Known limitations
+
+- WebM depends on browser codec and canvas recording support and runs in real time.
+- Brand Kit format export is a JSON manifest, not a batch renderer.
+- Seamless mode uses a quiet uniform edge gutter rather than wrapping primitives across tile boundaries.
+
+## 1.0.0-rc.1 — 2026-08-09
+
+### Added
+
+- Neutral Base UI / StyleX workspace with responsive Preview and Controls views.
+- Deterministic 2×2 variant comparison and simplified generate-first flow.
+- Seamless tiles, 3×3 repeat preview, CSS snippet, and WebP tile export.
+- Deterministic animated SVG and browser-recorded WebM exports.
+- Motion Studio with eight reveal recipes, five continuous loop modes, six regenerate transitions, independent motion seeds, and per-block clip/fade/scale/draw fills.
+- Local Brand Kits with semantic locks, safe SVG logos, WCAG checks, color-vision approximations, and format manifests.
+- Versioned configuration schema v4 with legacy v1/v2/v3 normalization.
+- Lazy Lucide category chunks and a split workspace sidebar.
+
+### Changed
+
+- Replaced the former neon console styling with a restrained light-first professional interface and a neutral dark theme.
+- Moved advanced controls and exports behind progressive disclosure.
+- Made reduced-motion behavior preview-only so explicit exports preserve requested motion.
+- Separated reveal and loop phases so continuous motion keeps fully revealed artwork visible and closes exactly at export boundaries.
+
+### Fixed
+
+- Duplicate React keys in palette swatches.
+- Light-theme propagation into Base UI dialog portals.
+- Dark-theme keyboard focus contrast and secondary light-theme text contrast.
+- Silent lazy-loading states for catalog, gallery, asset, and palette surfaces.
+- Legacy configuration recovery, invalid numeric fields, keyboard shortcut interference, and export failure feedback.
+
+### Known limitations
+
+- WebM depends on browser codec and canvas recording support and runs in real time.
+- Brand Kit format export is a JSON manifest, not a batch renderer.
+- Seamless mode uses a quiet uniform edge gutter rather than wrapping primitives across tile boundaries.

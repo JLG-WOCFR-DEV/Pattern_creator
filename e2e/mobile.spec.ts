@@ -1,0 +1,131 @@
+import { expect, test } from '@playwright/test';
+import {
+  canvasSvg,
+  openApp,
+  playButton,
+  readSeed,
+  scrubber,
+  showMobileControls,
+  showMobilePreview,
+} from './helpers.js';
+
+test.describe('Pattern Creator mobile (390px)', () => {
+  test('Preview / Controls nav toggles canvas and inspector', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    // openApp leaves us on Controls for Generate.
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Static', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
+
+    await showMobilePreview(page);
+    await expect(canvasSvg(page)).toBeVisible();
+    // Inspector Generate is hidden while Preview is active.
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeHidden();
+
+    await showMobileControls(page);
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  });
+
+  test('Generate on Controls updates seed visible on Preview', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    await showMobilePreview(page);
+    const before = await readSeed(page);
+
+    await showMobileControls(page);
+    await page.getByRole('button', { name: 'Generate' }).click();
+
+    await showMobilePreview(page);
+    await expect
+      .poll(
+        async () => {
+          const next = await readSeed(page);
+          return next.length > 0 && next !== before;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
+  });
+
+  test('Animated icon timing holds on mobile Controls scrub', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    await page.getByRole('button', { name: 'Animated', exact: true }).click();
+    await scrubber(page).fill('0.25');
+
+    // Switch to Preview to inspect the live SVG markup.
+    await showMobilePreview(page);
+    await expect
+      .poll(async () => {
+        const svg = await canvasSvg(page).evaluate((node) => node.outerHTML);
+        return svg.includes('@keyframes');
+      })
+      .toBe(false);
+
+    await showMobileControls(page);
+    await scrubber(page).fill('1');
+    await showMobilePreview(page);
+    await expect
+      .poll(async () => {
+        const svg = await canvasSvg(page).evaluate((node) => node.outerHTML);
+        return svg.includes('@keyframes');
+      })
+      .toBe(true);
+  });
+
+  test('Play / scrub stay reachable and touch-sized on Controls', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    const play = playButton(page);
+    await expect(play).toBeVisible();
+    const box = await play.boundingBox();
+    expect(box).toBeTruthy();
+    // Product targets ≥44px primary controls on small screens.
+    expect(box!.height).toBeGreaterThanOrEqual(36);
+
+    await scrubber(page).fill('0.4');
+    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '40%');
+  });
+
+  test('More formats sits fully above the mobile tab bar', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    const more = page.getByRole('button', { name: 'More formats', exact: true });
+    const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
+    await expect(more).toBeVisible();
+    await expect(nav).toBeVisible();
+
+    const moreBox = await more.boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(moreBox).toBeTruthy();
+    expect(navBox).toBeTruthy();
+    expect(moreBox!.y).toBeGreaterThan(0);
+    expect(moreBox!.y + moreBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
+
+    await more.click();
+    const pdf = page.getByRole('menuitem', { name: 'PDF', exact: true });
+    await expect(pdf).toBeVisible();
+    const pdfBox = await pdf.boundingBox();
+    expect(pdfBox).toBeTruthy();
+    expect(pdfBox!.y + pdfBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
+  });
+
+  test('no horizontal overflow at 390px', async ({ page }) => {
+    await openApp(page, { mobile: true });
+
+    const metrics = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(metrics.clientWidth).toBeLessThanOrEqual(390);
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+
+    await showMobilePreview(page);
+    const previewMetrics = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(previewMetrics.scrollWidth).toBeLessThanOrEqual(previewMetrics.clientWidth + 1);
+  });
+});

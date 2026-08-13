@@ -1,0 +1,43 @@
+/* oxlint-disable import/default -- Vite `?raw` exposes the file as a default string. */
+import { describe, expect, it } from 'vitest';
+import assetGenerator from '../app/AssetGenerator.tsx?raw';
+import brandKit from '../app/BrandKit.tsx?raw';
+import formSlider from '../app/components/FormSlider.tsx?raw';
+import inputs from '../app/components/Inputs.tsx?raw';
+import patternCatalog from '../app/PatternCatalog.tsx?raw';
+import canvasGridPanel from '../app/panels/CanvasGridPanel.tsx?raw';
+import cellBackgroundPanel from '../app/panels/CellBackgroundPanel.tsx?raw';
+import depthLayersPanel from '../app/panels/DepthLayersPanel.tsx?raw';
+import motionPanel from '../app/panels/MotionPanel.tsx?raw';
+import textPanel from '../app/panels/TextPanel.tsx?raw';
+
+/**
+ * F.4 / Q0.1 inventory gate: first-class inspector surfaces should not reintroduce
+ * native <select> / type=range once Base UI adapters are in place.
+ * Color pickers and free text remain native by design.
+ */
+const SURFACES: Array<{ name: string; source: string }> = [
+  { name: 'AssetGenerator', source: assetGenerator },
+  { name: 'PatternCatalog', source: patternCatalog },
+  { name: 'BrandKit', source: brandKit },
+  { name: 'MotionPanel', source: motionPanel },
+  { name: 'CanvasGridPanel', source: canvasGridPanel },
+  { name: 'CellBackgroundPanel', source: cellBackgroundPanel },
+  { name: 'DepthLayersPanel', source: depthLayersPanel },
+  { name: 'TextPanel', source: textPanel },
+  { name: 'Inputs', source: inputs },
+];
+
+describe('first-class controls inventory (F.4)', () => {
+  for (const surface of SURFACES) {
+    it(`${surface.name} has no native <select>`, () => {
+      expect(surface.source).not.toMatch(/<select\b/u);
+    });
+  }
+
+  it('Asset Generator and Number/Form sliders avoid native type=range', () => {
+    expect(assetGenerator).not.toMatch(/type=["']range["']/u);
+    expect(inputs).not.toMatch(/type=["']range["']/u);
+    expect(formSlider).not.toMatch(/type=["']range["']/u);
+  });
+});

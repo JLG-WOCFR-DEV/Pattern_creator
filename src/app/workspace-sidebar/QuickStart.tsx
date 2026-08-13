@@ -1,0 +1,479 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@base-ui/react/button';
+import * as stylex from '@stylexjs/stylex';
+import { buttonStyles } from '../../styles/components.stylex';
+import { workspaceStyles } from '../../styles/workspace.stylex';
+import { applyLookPack, parseLookPackText } from '../look-import.js';
+import { applyAtmosphere, ATMOSPHERE_RECIPES, resolveAtmosphereChip, type AtmosphereId } from '../atmosphere.js';
+import { DEFAULT_ENABLED_PATTERNS } from '../app-config.js';
+import { FormSelect } from '../components/FormSelect.js';
+import { FormSlider } from '../components/FormSlider.js';
+import { applyIconMode, type IconMode } from '../icon-mode.js';
+import { copyLookPack, downloadLookPack } from '../look-export.js';
+import { captureLookDepth, flattenLook, isLookFlat, restoreLookDepth, type LookDepthSnapshot } from '../look-flat.js';
+import { applyMaterial, findMaterialKindId, MATERIAL_RECIPES, type MaterialRecipeId } from '../materials.js';
+import { applyMask, findMaskKindId, MASK_RECIPES, type MaskRecipeId } from '../masks.js';
+import { REMIX_OPTIONS, remixConfig, type RemixKind } from '../remix.js';
+import { pushSeedHistory, type SeedHistoryEntry } from '../seed-history.js';
+import { completeOnboarding, hasCompletedOnboarding } from '../starter-templates.js';
+import {
+  applyUsagePreset,
+  findMatchingUsagePresetId,
+  getUsagePreset,
+  isUsagePresetId,
+  USAGE_PRESETS,
+  type UsagePresetId,
+} from '../usage-presets.js';
+import { ExportToolbar } from './ToolbarSections.js';
+import type { WorkspaceSidebarProps } from './types.js';
+
+const CANVAS_PRESET_BY_USAGE: Record<UsagePresetId, string> = {
+  'web-hero-loop': '1080p',
+  'social-square': 'square',
+  story: 'story',
+  'seamless-texture': 'custom',
+  'motion-poster': 'custom',
+  'soft-dawn': '1080p',
+  'neon-night': 'square',
+  'sunset-story': 'story',
+  'paper-grid': 'custom',
+  'glass-hud': '1080p',
+  'mono-studio': 'custom',
+  'mint-seamless': 'custom',
+};
+
+function exportLabel(format: string): string {
+  return format === 'animated-svg' ? 'Animated SVG' : format === 'webm' ? 'WebM' : format.toUpperCase();
+}
+
+export function QuickStart(props: WorkspaceSidebarProps) {
+  const {
+    config,
+    handlers,
+    onOpenComparator,
+    onRandomSeed,
+    onShowPreview,
+    palettes,
+    setAnimationProgress,
+    setCanvasPreset,
+    stopPlayback,
+  } = props;
+  const selectedPresetId = findMatchingUsagePresetId(config);
+  const selectedPreset = selectedPresetId ? getUsagePreset(selectedPresetId) : undefined;
+  const atmosphereChip = resolveAtmosphereChip(config.visualDepth);
+  const materialId = findMaterialKindId(config.backgroundMaterial);
+  const maskId = findMaskKindId(config.maskOverlay);
+  const [showOnboarding, setShowOnboarding] = useState(() => !hasCompletedOnboarding());
+  const [seedHistory, setSeedHistory] = useState<SeedHistoryEntry[]>([]);
+  const [flatPreview, setFlatPreview] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('');
+  const recordNextSeed = useRef(false);
+  const lookDepthBackup = useRef<LookDepthSnapshot | null>(null);
+
+  useEffect(() => {
+    if (!recordNextSeed.current) return;
+    recordNextSeed.current = false;
+    setSeedHistory((history) => pushSeedHistory(history, config.seed));
+  }, [config.seed]);
+
+  const generateNew = () => {
+    recordNextSeed.current = true;
+    onRandomSeed();
+    onShowPreview();
+  };
+
+  const restoreSeed = (seed: string) => {
+    if (seed === config.seed) return;
+    stopPlayback();
+    setAnimationProgress(1);
+    handlers.commitConfig({ ...config, seed });
+    onShowPreview();
+  };
+
+  const applyRemix = (kind: RemixKind) => {
+    const entropy = `${config.seed}|${kind}|${Date.now()}`;
+    const next = remixConfig(config, kind, entropy);
+    if (kind === 'seed' || kind === 'patterns') recordNextSeed.current = true;
+    stopPlayback();
+    setAnimationProgress(1);
+    handlers.commitConfig(next);
+    onShowPreview();
+  };
+
+  const applyPreset = (value: string) => {
+    if (!isUsagePresetId(value)) return;
+    const application = applyUsagePreset(config, value);
+    stopPlayback();
+    setAnimationProgress(1);
+    setCanvasPreset(CANVAS_PRESET_BY_USAGE[value]);
+    handlers.commitConfig(application.config);
+  };
+
+  const setIconMode = (iconMode: IconMode) => {
+    handlers.commitConfig(applyIconMode(config, iconMode, DEFAULT_ENABLED_PATTERNS));
+  };
+
+  const setAtmosphere = (id: AtmosphereId) => {
+    handlers.commitConfig(applyAtmosphere(config, id));
+  };
+
+  const setMaterial = (id: MaterialRecipeId) => {
+    handlers.commitConfig(applyMaterial(config, id));
+  };
+
+  const setMask = (id: MaskRecipeId) => {
+    handlers.commitConfig(applyMask(config, id));
+  };
+
+  const dismissOnboarding = () => {
+    completeOnboarding();
+    setShowOnboarding(false);
+  };
+
+  const exportSelectedLook = () => {
+    if (!selectedPreset) return;
+    downloadLookPack(selectedPreset);
+  };
+
+  const copySelectedLook = async () => {
+    if (!selectedPreset) return;
+    try {
+      await copyLookPack(selectedPreset);
+      setCopyStatus('Look JSON copied.');
+    } catch {
+      setCopyStatus('Clipboard unavailable.');
+    }
+  };
+
+  const toggleFlatPreview = () => {
+    if (!flatPreview) {
+      lookDepthBackup.current = captureLookDepth(config);
+      stopPlayback();
+      setAnimationProgress(1);
+      handlers.commitConfig(flattenLook(config));
+      setFlatPreview(true);
+      return;
+    }
+    if (lookDepthBackup.current) {
+      stopPlayback();
+      setAnimationProgress(1);
+      handlers.commitConfig(restoreLookDepth(config, lookDepthBackup.current));
+    }
+    lookDepthBackup.current = null;
+    setFlatPreview(false);
+  };
+
+  // If the user applies a look / atmosphere while flat, drop the backup.
+  useEffect(() => {
+    if (flatPreview && !isLookFlat(config) && lookDepthBackup.current) {
+      // User changed depth while flat was on — treat current as the new full look.
+      lookDepthBackup.current = captureLookDepth(config);
+      setFlatPreview(false);
+    }
+  }, [config, flatPreview]);
+
+  const importLookFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseLookPackText(text);
+      if (!parsed.ok) {
+        window.alert(parsed.error);
+        return;
+      }
+      const application = applyLookPack(config, parsed.pack);
+      stopPlayback();
+      setAnimationProgress(1);
+      handlers.commitConfig(application.config);
+      onShowPreview();
+    } catch {
+      window.alert('The look pack could not be read.');
+    }
+  };
+
+  return (
+    <section {...stylex.props(workspaceStyles.quickStart)} aria-labelledby="quick-start-title">
+      <div {...stylex.props(workspaceStyles.quickStartHeader)}>
+        <span id="quick-start-title" {...stylex.props(workspaceStyles.eyebrow)}>
+          Create a pattern
+        </span>
+      </div>
+
+      {showOnboarding && (
+        <div {...stylex.props(workspaceStyles.onboarding)} role="region" aria-label="Getting started">
+          <span {...stylex.props(workspaceStyles.onboardingTitle)}>Look, Generate, Export</span>
+          <p {...stylex.props(workspaceStyles.onboardingCopy)}>Pick a look, generate a seed, then export SVG or PNG.</p>
+          <div {...stylex.props(workspaceStyles.onboardingActions)}>
+            <Button {...stylex.props(buttonStyles.base, buttonStyles.primary)} onClick={dismissOnboarding}>
+              Got it
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div {...stylex.props(workspaceStyles.iconModeField)}>
+        <span id="icon-mode-label">Icons</span>
+        <div role="group" aria-labelledby="icon-mode-label" {...stylex.props(workspaceStyles.iconModeToggle)}>
+          <Button
+            {...stylex.props(
+              workspaceStyles.iconModeButton,
+              config.iconMode === 'simple' && workspaceStyles.iconModeButtonActive,
+            )}
+            aria-pressed={config.iconMode === 'simple'}
+            onClick={() => setIconMode('simple')}
+            title="Static Phosphor system icons"
+          >
+            Static
+          </Button>
+          <Button
+            {...stylex.props(
+              workspaceStyles.iconModeButton,
+              config.iconMode === 'animated' && workspaceStyles.iconModeButtonActive,
+            )}
+            aria-pressed={config.iconMode === 'animated'}
+            onClick={() => setIconMode('animated')}
+            title="ItsHover animated pack — icons animate after they finish placing"
+          >
+            Animated
+          </Button>
+        </div>
+      </div>
+
+      <div {...stylex.props(workspaceStyles.quickField)}>
+        <span id="look-presets-label">Look</span>
+        <div role="listbox" aria-labelledby="look-presets-label" {...stylex.props(workspaceStyles.lookGrid)}>
+          {USAGE_PRESETS.map((preset) => {
+            const active = selectedPresetId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                role="option"
+                aria-selected={active}
+                title={preset.description}
+                onClick={() => applyPreset(preset.id)}
+                {...stylex.props(workspaceStyles.lookCard, active && workspaceStyles.lookCardActive)}
+              >
+                <span
+                  {...stylex.props(workspaceStyles.lookSwatch)}
+                  style={{ backgroundImage: preset.lookSwatch }}
+                  aria-hidden="true"
+                />
+                <span {...stylex.props(workspaceStyles.lookCardName)}>{preset.lookLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p {...stylex.props(workspaceStyles.lookDescription)}>
+          {selectedPreset
+            ? `${selectedPreset.description} Best export: ${exportLabel(selectedPreset.export.recommendedFormat)}.`
+            : 'Pick a look for format, motion, and atmosphere — palette and seed stay yours.'}
+        </p>
+      </div>
+
+      <div {...stylex.props(workspaceStyles.quickRow)}>
+        <Button
+          {...stylex.props(buttonStyles.base, buttonStyles.primary, workspaceStyles.primaryAction)}
+          onClick={generateNew}
+        >
+          Generate
+        </Button>
+        <Button {...stylex.props(buttonStyles.base, workspaceStyles.primaryAction)} onClick={onOpenComparator}>
+          Compare variants
+        </Button>
+      </div>
+      <div {...stylex.props(workspaceStyles.lookPackRow)}>
+        <Button
+          {...stylex.props(buttonStyles.base, flatPreview && buttonStyles.active)}
+          aria-pressed={flatPreview}
+          onClick={toggleFlatPreview}
+          title="Temporarily strip atmosphere, material, and frame to judge the raw composition"
+        >
+          {flatPreview ? 'Show full look' : 'Flat preview'}
+        </Button>
+        {flatPreview && (
+          <span {...stylex.props(workspaceStyles.flatPreviewHint)}>
+            Atmosphere, material, and frame off. Export still uses the full look.
+          </span>
+        )}
+      </div>
+
+      <ExportToolbar {...props} flush />
+
+      <div {...stylex.props(workspaceStyles.quickField)}>
+        <span id="atmosphere-label">Atmosphere</span>
+        <div role="group" aria-labelledby="atmosphere-label" {...stylex.props(workspaceStyles.atmosphereRow)}>
+          {ATMOSPHERE_RECIPES.map((recipe) => {
+            const active = atmosphereChip === recipe.id;
+            return (
+              <button
+                key={recipe.id}
+                type="button"
+                title={recipe.description}
+                aria-pressed={active}
+                onClick={() => setAtmosphere(recipe.id)}
+                {...stylex.props(workspaceStyles.atmosphereChip, active && workspaceStyles.atmosphereChipActive)}
+              >
+                {recipe.name}
+              </button>
+            );
+          })}
+        </div>
+        <span {...stylex.props(workspaceStyles.usageDescription)}>
+          {atmosphereChip === 'custom'
+            ? 'Look wash — pick a chip to replace it.'
+            : (ATMOSPHERE_RECIPES.find((recipe) => recipe.id === atmosphereChip)?.description ??
+              'Fine-tune gradient wash without opening Advanced.')}
+        </span>
+      </div>
+
+      <div {...stylex.props(workspaceStyles.quickField)}>
+        <span id="material-label">Material</span>
+        <div role="group" aria-labelledby="material-label" {...stylex.props(workspaceStyles.atmosphereRow)}>
+          {MATERIAL_RECIPES.map((recipe) => {
+            const active = materialId === recipe.id;
+            return (
+              <button
+                key={recipe.id}
+                type="button"
+                title={recipe.description}
+                aria-pressed={active}
+                onClick={() => setMaterial(recipe.id)}
+                {...stylex.props(workspaceStyles.atmosphereChip, active && workspaceStyles.atmosphereChipActive)}
+              >
+                {recipe.name}
+              </button>
+            );
+          })}
+        </div>
+        <span {...stylex.props(workspaceStyles.usageDescription)}>
+          {MATERIAL_RECIPES.find((recipe) => recipe.id === materialId)?.description ??
+            'Paper, noise, or grid underlay under the patterns.'}
+        </span>
+      </div>
+
+      <div {...stylex.props(workspaceStyles.quickField)}>
+        <span id="frame-label">Frame</span>
+        <div role="group" aria-labelledby="frame-label" {...stylex.props(workspaceStyles.atmosphereRow)}>
+          {MASK_RECIPES.map((recipe) => {
+            const active = maskId === recipe.id;
+            return (
+              <button
+                key={recipe.id}
+                type="button"
+                title={recipe.description}
+                aria-pressed={active}
+                onClick={() => setMask(recipe.id)}
+                {...stylex.props(workspaceStyles.atmosphereChip, active && workspaceStyles.atmosphereChipActive)}
+              >
+                {recipe.name}
+              </button>
+            );
+          })}
+        </div>
+        <span {...stylex.props(workspaceStyles.usageDescription)}>
+          {MASK_RECIPES.find((recipe) => recipe.id === maskId)?.description ??
+            'Vignette or soft frame to focus the composition.'}
+        </span>
+      </div>
+
+      <div {...stylex.props(workspaceStyles.quickRow)}>
+        <FormSelect
+          label="Palette"
+          value={config.paletteId}
+          options={palettes.map((palette) => ({ value: palette.id, label: palette.name }))}
+          onChange={(value) => handlers.updateConfig('paletteId', value)}
+        />
+        <FormSlider
+          label="Density"
+          value={config.density.patternDensity}
+          min={0}
+          max={1}
+          step={0.05}
+          formatValue={(value) => `${Math.round(value * 100)}%`}
+          onChange={(value) => handlers.updateDensity('patternDensity', value)}
+        />
+      </div>
+      <div {...stylex.props(workspaceStyles.quickField)}>
+        <span id="remix-label">Remix</span>
+        <div role="group" aria-labelledby="remix-label" {...stylex.props(workspaceStyles.remixRow)}>
+          {REMIX_OPTIONS.map((option) => (
+            <Button
+              key={option.id}
+              {...stylex.props(buttonStyles.base, workspaceStyles.remixButton)}
+              title={option.description}
+              onClick={() => applyRemix(option.id)}
+            >
+              {option.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {seedHistory.length > 0 && (
+        <div {...stylex.props(workspaceStyles.quickField)}>
+          <span id="seed-history-label">Recent seeds</span>
+          <div role="listbox" aria-labelledby="seed-history-label" {...stylex.props(workspaceStyles.seedHistoryRow)}>
+            {seedHistory.map((entry) => {
+              const active = entry.seed === config.seed;
+              return (
+                <button
+                  key={`${entry.seed}-${entry.at}`}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  title={`Restore seed ${entry.seed}`}
+                  onClick={() => restoreSeed(entry.seed)}
+                  {...stylex.props(workspaceStyles.seedHistoryChip, active && workspaceStyles.seedHistoryChipActive)}
+                >
+                  {entry.seed.slice(0, 8)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div {...stylex.props(workspaceStyles.lookPackRow)}>
+        {selectedPreset && (
+          <>
+            <Button
+              {...stylex.props(buttonStyles.base)}
+              onClick={exportSelectedLook}
+              title="Download this look as a JSON pack (patch + export contract)"
+            >
+              Export look pack
+            </Button>
+            <Button
+              {...stylex.props(buttonStyles.base)}
+              onClick={() => {
+                void copySelectedLook();
+              }}
+              title="Copy look pack JSON to the clipboard"
+            >
+              Copy look JSON
+            </Button>
+          </>
+        )}
+        <label {...stylex.props(workspaceStyles.lookImportLabel)}>
+          Import look…
+          <input
+            type="file"
+            accept="application/json,.json"
+            aria-label="Import look pack JSON"
+            onChange={(event) => {
+              void importLookFile(event.target.files?.[0]);
+              event.currentTarget.value = '';
+            }}
+            {...stylex.props(workspaceStyles.lookImportInput)}
+          />
+        </label>
+      </div>
+      {copyStatus && (
+        <span role="status" {...stylex.props(workspaceStyles.flatPreviewHint)}>
+          {copyStatus}
+        </span>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,58 @@
+import type { ComponentProps, Dispatch, SetStateAction } from 'react';
+import type { GeneratorConfig, MotionLoopMode, PaletteSpec } from '../../generator/types.js';
+import type { ConfigState } from '../hooks/useConfigState.js';
+import type { ConfigHandlers } from '../panels/config-types.js';
+import type { TemplateManager } from '../TemplateManager.js';
+import type { AppMode, MobileView } from '../workspace-types.js';
+
+export interface WorkspaceSidebarProps {
+  animationProgress: number;
+  canvasPreset: string;
+  config: GeneratorConfig;
+  configRef: ConfigState['configRef'];
+  handlers: ConfigHandlers;
+  mobileView: MobileView;
+  mode: AppMode;
+  onCopyCss: () => void;
+  onCopySvg: () => void;
+  onExportCss: () => void;
+  onExportAnimatedSvg: () => void;
+  onExportJson: () => void;
+  onExportPdf: () => void;
+  onExportPng: () => void;
+  onExportSvg: () => void;
+  onExportWebM: () => void;
+  onExportWebP: () => void;
+  hasAnimatedExport: boolean;
+  onLoadTemplate: ComponentProps<typeof TemplateManager>['onLoad'];
+  compareOpen: boolean;
+  onCloseComparator: () => void;
+  onOpenCatalog: () => void;
+  onOpenComparator: () => void;
+  onOpenGallery: () => void;
+  onStatusMessage?: (message: string) => void;
+  playback: {
+    isPlaying: boolean;
+    isRepeating: boolean;
+    isSlideshow: boolean;
+    onPlay: () => void;
+    onLoopModeChange: (mode: MotionLoopMode) => void;
+    onReplay: () => void;
+    onRepeat: () => void;
+    onSlideshow: () => void;
+    onTransition: () => void;
+  };
+  onRandomSeed: () => void;
+  onRegenerate: () => void;
+  onShare: () => void;
+  onShowPreview: () => void;
+  palettes: PaletteSpec[];
+  setAnimationProgress: Dispatch<SetStateAction<number>>;
+  setCanvasPreset: Dispatch<SetStateAction<string>>;
+  setIsPlaying: Dispatch<SetStateAction<boolean>>;
+  setMode: Dispatch<SetStateAction<AppMode>>;
+  setTheme: Dispatch<SetStateAction<'dark' | 'light'>>;
+  onScrubProgress: (progress: number) => void;
+  stopPlayback: () => void;
+  theme: 'dark' | 'light';
+}

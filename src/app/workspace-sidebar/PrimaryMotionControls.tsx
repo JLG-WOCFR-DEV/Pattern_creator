@@ -1,0 +1,77 @@
+import * as stylex from '@stylexjs/stylex';
+import { Section } from '../components/Section.js';
+import { formControlStyles } from '../../styles/components.stylex';
+import { MotionEssentials } from '../panels/MotionPanel.js';
+import { MOTION_PHASE_ITEMS, motionPhaseHelp, resolveMotionPhase, type MotionPhase } from '../motion-phase.js';
+import { workspaceStyles } from '../../styles/workspace.stylex';
+import type { WorkspaceSidebarProps } from './types.js';
+
+export function PrimaryMotionControls({
+  animationProgress,
+  config,
+  handlers,
+  playback,
+  setAnimationProgress,
+  setIsPlaying,
+  stopPlayback,
+}: WorkspaceSidebarProps) {
+  const phase = resolveMotionPhase(config, animationProgress);
+
+  const jumpToPhase = (target: MotionPhase) => {
+    if (target === 'reveal') {
+      stopPlayback();
+      setAnimationProgress(0);
+      setIsPlaying(true);
+      return;
+    }
+    if (target === 'hold') {
+      stopPlayback();
+      setIsPlaying(false);
+      setAnimationProgress(1);
+      return;
+    }
+    // Loop: enable continuous motion (atomic with animation.mode) on a placed frame.
+    if (config.motion.loop.mode === 'none') {
+      playback.onLoopModeChange('breathe');
+    } else if (config.animation.mode !== 'loop') {
+      playback.onLoopModeChange(config.motion.loop.mode);
+    }
+    stopPlayback();
+    setIsPlaying(false);
+    setAnimationProgress(1);
+  };
+
+  return (
+    <Section title="Motion" hint="Timeline jumps to a phase; recipe is entrance-only, Keep moving is continuous">
+      <div role="group" aria-label="Motion timeline" {...stylex.props(workspaceStyles.motionTimeline)}>
+        {MOTION_PHASE_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            title={item.title}
+            aria-pressed={phase === item.id}
+            onClick={() => jumpToPhase(item.id)}
+            {...stylex.props(
+              workspaceStyles.motionPhase,
+              workspaceStyles.motionPhaseButton,
+              phase === item.id && workspaceStyles.motionPhaseActive,
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <p {...stylex.props(formControlStyles.phaseHelp)} role="status">
+        {motionPhaseHelp(phase)}
+      </p>
+      <MotionEssentials
+        config={config}
+        handlers={handlers}
+        phase={phase}
+        onLoopModeChange={playback.onLoopModeChange}
+        onReplay={playback.onReplay}
+        onTestTransition={playback.onTransition}
+      />
+    </Section>
+  );
+}

@@ -1,0 +1,67 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Pattern Creator s'adresse en priorité aux designers, développeurs créatifs et créateurs de contenu qui veulent produire rapidement des compositions graphiques reproductibles sans dessiner chaque élément à la main. Il doit aussi rester compréhensible pour une première visite, sans exiger la maîtrise des paramètres techniques du générateur.
+
+## Product Purpose
+
+Pattern Creator est un studio local de compositions SVG statiques et animées. Il permet de choisir une direction visuelle, générer des variantes déterministes, affiner la grille, les motifs, la palette, le texte et la profondeur, puis exporter ou partager le résultat.
+
+Le succès produit signifie qu'un nouvel utilisateur peut générer et exporter une composition en moins de trente secondes, tandis qu'un utilisateur avancé peut retrouver les contrôles paramétriques, les seeds, l'historique et les formats professionnels sans changer d'outil.
+
+## Positioning
+
+Le produit combine génération déterministe, édition paramétrique, comparaison de variantes et export vectoriel dans un même espace. Sa position cible est celle d'un studio de compositions reproductibles, pas d'un simple catalogue de motifs ni d'un éditeur graphique généraliste.
+
+## Operating Context
+
+- Utilisation dans un navigateur desktop, tablette ou mobile, souvent à côté d'un outil de design ou de développement.
+- Parcours principal : choisir une palette et une densité, générer, comparer ou affiner, puis exporter en SVG, PNG, PDF ou JSON.
+- Parcours avancés : catalogues d'icônes, animation, seamless, templates, galerie, Asset Generator, Palette Editor et Brand Kit.
+- Les configurations locales, anciennes et partagées par URL doivent rester compatibles ou être migrées explicitement.
+
+## Capabilities and Constraints
+
+- Stack existante : React, TypeScript, Vite, Base UI et StyleX.
+- La génération et les exports doivent rester locaux et déterministes à seed identique.
+- L'interface doit fonctionner au clavier, respecter `prefers-reduced-motion` et rester utilisable à 390, 768, 1280 et 1920 px.
+- Les fonctionnalités existantes, les formats de configuration et les URLs partagées ne doivent pas être cassés par la refonte visuelle.
+- Le mode seamless fournit un aperçu 3×3 ainsi que des exports SVG, PNG, WebP et CSS ; bordures en mode `gutter` (1.0) ou `wrap` (dual-stamp).
+- Looks Create : matériaux de fond, masks/frames, atmosphère, remix de seed, historique de seeds, import/export de look pack, share `?view=1`.
+- Les exports animés disponibles sont le SVG autonome et le WebM navigateur ; le GIF est volontairement exclu.
+- Le Brand Kit local gère les rôles de couleurs, les logos SVG (preview session + marque coin sur pack), les audits de contraste, les manifestes de formats et l’export ZIP multi-PNG + sidecar JSON, sans gonfler les URLs partagées.
+- Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.
+- Distribution locale navigateur ; licence MIT. Aucune promesse commerciale hors du périmètre documenté ne doit être inventée.
+
+## Brand Commitments
+
+- Nom produit : Pattern Creator.
+- Direction demandée : interface d'outil créatif neutre, classique et professionnelle, proche du niveau de finition de shadcn/ui et Base UI, implémentée avec Base UI et StyleX.
+- L'ancienne identité de console noire, monospace et vert acide est une anti-référence : elle ne doit pas survivre comme thème principal.
+- La personnalité doit venir de la qualité de l'aperçu généré, de la précision des interactions et de quelques détails sobres, pas d'un chrome décoratif envahissant.
+
+## Evidence on Hand
+
+- Application fonctionnelle et tests dans `src/`.
+- Roadmap d'exécution dans `ROADMAP_AGENT_EFFORT.md`.
+- Audit UX dans `.impeccable/critique/2026-08-09T12-10-07Z__src-app-app-tsx.md`.
+- Aucun logo, témoignage, client, benchmark externe ou identité de marque définitive n'est fourni ; ces éléments ne doivent pas être fabriqués.
+
+## Product Principles
+
+1. Générer d'abord, approfondir ensuite.
+2. Montrer le résultat plus que la machine qui le produit.
+3. Rendre chaque résultat reproductible, exportable et récupérable.
+4. Garder la puissance avancée contextuelle plutôt qu'omniprésente.
+5. Préférer les conventions familières et accessibles aux effets de style gratuits.
+
+## Accessibility & Inclusion
+
+L'expérience doit être entièrement navigable au clavier, conserver des états de focus visibles dans les thèmes clair et sombre, respecter les préférences de mouvement et viser au minimum les contrastes WCAG AA ainsi que des cibles tactiles de 44 px pour les actions principales sur petits écrans.

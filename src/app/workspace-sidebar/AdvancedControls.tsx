@@ -1,0 +1,46 @@
+import * as stylex from '@stylexjs/stylex';
+import { panelStyles } from '../../styles/components.stylex';
+import { workspaceStyles } from '../../styles/workspace.stylex';
+import { DEFAULT_ENABLED_PATTERNS } from '../app-config.js';
+import { CanvasGridPanel } from '../panels/CanvasGridPanel.js';
+import { CellBackgroundPanel } from '../panels/CellBackgroundPanel.js';
+import { DepthLayersPanel } from '../panels/DepthLayersPanel.js';
+import { TextPanel } from '../panels/TextPanel.js';
+import { TemplateManager } from '../TemplateManager.js';
+import type { WorkspaceSidebarProps } from './types.js';
+
+export function AdvancedControls(props: WorkspaceSidebarProps) {
+  const { config, configRef, handlers, mode } = props;
+
+  return (
+    <details {...stylex.props(workspaceStyles.advanced)}>
+      <summary {...stylex.props(workspaceStyles.advancedSummary)}>Advanced controls</summary>
+      <TemplateManager config={config} onLoad={props.onLoadTemplate} />
+      <div {...stylex.props(panelStyles.panel)}>
+        <CanvasGridPanel
+          canvasPreset={props.canvasPreset}
+          config={config}
+          configRef={configRef}
+          handleRandomSeed={props.onRandomSeed}
+          handlers={handlers}
+          setCanvasPreset={props.setCanvasPreset}
+          setMode={props.setMode}
+          showCanvasGrid={mode === 'live'}
+        />
+        {mode === 'live' && (
+          <>
+            <CellBackgroundPanel config={config} handlers={handlers} />
+            <TextPanel config={config} handlers={handlers} />
+            <DepthLayersPanel
+              config={config}
+              configRef={configRef}
+              defaultEnabledPatterns={DEFAULT_ENABLED_PATTERNS}
+              handlers={handlers}
+              setCatalogOpen={(open) => open && props.onOpenCatalog()}
+            />
+          </>
+        )}
+      </div>
+    </details>
+  );
+}

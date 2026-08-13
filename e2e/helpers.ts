@@ -1,0 +1,202 @@
+import { expect, type Download, type Page } from '@playwright/test';
+
+export async function clearAppStorage(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+      localStorage.setItem('pattern-creator-onboarding:v1', 'done');
+    } catch {
+      // ignore
+    }
+  });
+}
+
+export async function openApp(
+  page: Page,
+  options: {
+    mobile?: boolean;
+    /** Compact layouts only: land on Preview instead of Controls. */
+    compactView?: 'preview' | 'controls';
+  } = {},
+) {
+  await clearAppStorage(page);
+  await page.goto('/');
+
+  // Product breakpoint max-width 800px: Preview hides the sidebar.
+  const width = page.viewportSize()?.width ?? 1280;
+  const isCompact = options.mobile || width <= 800;
+  const compactView = options.compactView ?? 'controls';
+
+  if (isCompact) {
+    await expect(page.getByRole('navigation', { name: 'Mobile workspace view' })).toBeVisible();
+    await expect(page.locator('#main-content svg').first()).toBeVisible();
+    if (compactView === 'preview') {
+      await page.getByRole('button', { name: 'Preview', exact: true }).click();
+      await expect(page.getByRole('button', { name: 'Preview', exact: true })).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('#main-content svg').first()).toBeVisible();
+      return;
+    }
+    await page.getByRole('button', { name: 'Controls', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText('Pattern Creator')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    return;
+  }
+
+  await expect(page.getByText('Pattern Creator')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  await expect(page.locator('#main-content svg').first()).toBeVisible();
+}
+
+/** Force light or dark theme via the header toggle. */
+export async function setTheme(page: Page, theme: 'light' | 'dark') {
+  const html = page.locator('html');
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const current = await html.getAttribute('data-theme');
+    if (current === theme) return;
+    await page.getByRole('button', { name: /Switch to (dark|light) theme/ }).click();
+  }
+  await expect(html).toHaveAttribute('data-theme', theme);
+}
+
+/** Prefer a fully placed, non-animating canvas for stable screenshots. */
+export async function settlePreviewFrame(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Scrubber may be hidden on pure Preview (compact) — only set when present.
+  const progress = scrubber(page);
+  if (await progress.isVisible().catch(() => false)) {
+    await progress.fill('1');
+  }
+  await expect(canvasSvg(page)).toBeVisible();
+}
+
+/** Open Palettes mode and create a kit so Brand Kit shows filled UI. */
+export async function openBrandKitSurface(page: Page) {
+  await page.getByRole('button', { name: 'Palettes', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();
+  await page.getByRole('button', { name: 'Create from palette' }).click();
+  await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();
+  await page.getByRole('heading', { name: 'Brand kit' }).scrollIntoViewIfNeeded();
+}
+
+/** Open Variation Lab comparison surface. */
+export async function openVariationLab(page: Page) {
+  await page.getByRole('button', { name: 'Compare variants' }).click();
+  await expect(page.getByRole('heading', { name: 'Variation Lab' })).toBeVisible();
+}
+
+export function canvasSvg(page: Page) {
+  return page.locator('#main-content svg').first();
+}
+
+export async function canvasSvgMarkup(page: Page): Promise<string> {
+  return (await canvasSvg(page).evaluate((node) => node.outerHTML)) ?? '';
+}
+
+export function playButton(page: Page) {
+  return page.getByRole('button', { name: 'Play', exact: true });
+}
+
+export function pauseButton(page: Page) {
+  return page.getByRole('button', { name: 'Pause', exact: true });
+}
+
+export function scrubber(page: Page) {
+  return page.getByRole('slider', { name: 'Animation progress' });
+}
+
+export async function readSeed(page: Page): Promise<string> {
+  const seedButton = page.locator('button[title="Copy seed"]');
+  await expect(seedButton).toBeVisible();
+  return ((await seedButton.textContent()) ?? '').trim();
+}
+
+export async function showMobilePreview(page: Page) {
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#main-content svg').first()).toBeVisible();
+}
+
+export async function showMobileControls(page: Page) {
+  await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+}
+
+/** Enable the Seamless Texture usage preset from the Create look cards. */
+export async function applySeamlessTexturePreset(page: Page) {
+  // Look cards use lookLabel "Tile" for seamless-texture.
+  await page.getByRole('option', { name: 'Tile', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Tile', exact: true })).toHaveAttribute('aria-selected', 'true');
+}
+
+/** Apply Soft Dawn look (gradient atmosphere) from Create look cards. */
+export async function applySoftDawnLook(page: Page) {
+  await page.getByRole('option', { name: 'Dawn', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Dawn', exact: true })).toHaveAttribute('aria-selected', 'true');
+}
+
+/** Apply Sunset Story look from Create look cards. */
+export async function applySunsetLook(page: Page) {
+  await page.getByRole('option', { name: 'Sunset', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Sunset', exact: true })).toHaveAttribute('aria-selected', 'true');
+}
+
+/** Open the Export "More formats" menu (PDF / JSON / Copy link / CSS live there). */
+export async function openMoreExportFormats(page: Page) {
+  await page.getByRole('button', { name: 'More formats', exact: true }).click();
+  await expect(page.getByRole('menu')).toBeVisible();
+}
+
+/** Enable seamless via usage preset and reveal export controls that depend on it. */
+export async function ensureSeamlessEnabled(page: Page) {
+  await applySeamlessTexturePreset(page);
+  // CSS/WebP actions sit under the collapsed "More formats" disclosure.
+  await openMoreExportFormats(page);
+  await expect(page.getByRole('menuitem', { name: 'Copy CSS' })).toBeVisible({ timeout: 8_000 });
+}
+
+/** Click an export control and assert a real browser download is produced. */
+export async function expectDownload(
+  page: Page,
+  trigger: () => Promise<void>,
+  options: {
+    suggestedName?: RegExp;
+    minBytes?: number;
+    contentTypeIncludes?: string;
+  } = {},
+): Promise<Download> {
+  const downloadPromise = page.waitForEvent('download', { timeout: 15_000 });
+  await trigger();
+  const download = await downloadPromise;
+
+  if (options.suggestedName) {
+    expect(download.suggestedFilename()).toMatch(options.suggestedName);
+  }
+
+  const path = await download.path();
+  expect(path).toBeTruthy();
+
+  // Read stream to ensure the blob actually materialised.
+  const stream = await download.createReadStream();
+  expect(stream).toBeTruthy();
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream!) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  const bytes = Buffer.concat(chunks);
+  expect(bytes.byteLength).toBeGreaterThan(options.minBytes ?? 32);
+
+  // Optional content sniffing for SVG / PNG magic numbers.
+  if (options.contentTypeIncludes === 'svg') {
+    const head = bytes.subarray(0, 200).toString('utf8');
+    expect(head).toMatch(/<svg[\s>]/i);
+  }
+  if (options.contentTypeIncludes === 'png') {
+    // PNG signature: 89 50 4E 47 0D 0A 1A 0A
+    expect(bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(true);
+  }
+
+  return download;
+}

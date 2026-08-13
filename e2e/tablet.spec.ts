@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test';
+import { canvasSvg, openApp, playButton, scrubber } from './helpers.js';
+
+test.describe('Pattern Creator tablet (768px)', () => {
+  test('uses Preview/Controls split under the 800px breakpoint', async ({ page }) => {
+    // openApp auto-detects compact layouts and lands on Controls.
+    await openApp(page);
+
+    const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
+    await expect(nav).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(playButton(page)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    await expect(canvasSvg(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeHidden();
+  });
+
+  test('no horizontal overflow at 768px', async ({ page }) => {
+    await openApp(page);
+
+    const metrics = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(metrics.clientWidth).toBeLessThanOrEqual(768);
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth + 1);
+
+    await scrubber(page).fill('0.5');
+    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    const previewMetrics = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(previewMetrics.scrollWidth).toBeLessThanOrEqual(previewMetrics.clientWidth + 1);
+  });
+});

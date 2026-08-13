@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-09T16:27:20Z",
+  "title": "Design System: Pattern Creator",
+  "extensions": {
+    "colorMeta": {
+      "light-canvas": {
+        "role": "neutral",
+        "displayName": "Canvas Zinc",
+        "canonical": "#f4f4f5",
+        "tonalRamp": ["#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5"]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#ffffff"]
+      },
+      "light-border": {
+        "role": "neutral",
+        "displayName": "Border Zinc",
+        "canonical": "#e4e4e7",
+        "tonalRamp": ["#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#e4e4e7", "#f4f4f5", "#ffffff"]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Text Ink",
+        "canonical": "#18181b",
+        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#fafafa"]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Ink Accent",
+        "canonical": "#18181b",
+        "tonalRamp": ["#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#fafafa"]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Night Zinc",
+        "canonical": "#09090b",
+        "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Night Surface",
+        "canonical": "#18181b",
+        "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Night Border",
+        "canonical": "#3f3f46",
+        "tonalRamp": ["#09090b", "#18181b", "#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8"]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Night Text",
+        "canonical": "#fafafa",
+        "tonalRamp": ["#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#fafafa"]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Night Accent",
+        "canonical": "#fafafa",
+        "tonalRamp": ["#27272a", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f4f4f5", "#fafafa"]
+      },
+      "light-warning": {
+        "role": "tertiary",
+        "displayName": "Warning Red",
+        "canonical": "#dc2626",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#f87171", "#fecaca"]
+      },
+      "dark-warning": {
+        "role": "tertiary",
+        "displayName": "Night Warning Red",
+        "canonical": "#f87171",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#f87171", "#fecaca"]
+      }
+    },
+    "typographyMeta": {
+      "body": { "displayName": "System Sans", "purpose": "Default workspace copy and controls." },
+      "mono": { "displayName": "Technical Mono", "purpose": "Seeds, measurements, and reproducibility metadata only." }
+    },
+    "shadows": [
+      {
+        "name": "preview",
+        "value": "0 18px 48px rgba(9, 9, 11, 0.22)",
+        "purpose": "Separate the generated SVG from the canvas."
+      },
+      {
+        "name": "overlay",
+        "value": "0 8px 24px rgba(9, 9, 11, 0.12)",
+        "purpose": "Quiet metadata and toast elevation."
+      },
+      {
+        "name": "dialog",
+        "value": "0 8px 32px rgba(0, 0, 0, 0.5)",
+        "purpose": "Separate catalog and gallery dialogs from the scrim."
+      }
+    ],
+    "motion": [
+      { "name": "standard", "value": "0.16s", "purpose": "Short button background and color state transitions." },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global reduced-motion fallback for transitions and animations."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "800px" },
+      { "name": "compact-sidebar", "value": "801px–900px" },
+      { "name": "compare-stack", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary generation or confirmation action.",
+      "html": "<button class=\"ds-btn-primary\">Generate</button>",
+      "css": ".ds-btn-primary { background: #18181b; color: #f4f4f5; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 6px; font: 600 13px -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; cursor: pointer; transition: background 0.16s, color 0.16s; } .ds-btn-primary:hover { background: #3f3f46; } .ds-btn-primary:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral action for navigation, comparison, or secondary export.",
+      "html": "<button class=\"ds-btn-secondary\">Compare</button>",
+      "css": ".ds-btn-secondary { background: #f4f4f5; color: #18181b; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 6px; font: 500 13px -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; cursor: pointer; transition: background 0.16s, color 0.16s; } .ds-btn-secondary:hover { background: #e4e4e7; } .ds-btn-secondary:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Conventional field for names, seeds, and numeric values.",
+      "html": "<input class=\"ds-input\" aria-label=\"Seed\" placeholder=\"Seed\" />",
+      "css": ".ds-input { box-sizing: border-box; width: 100%; min-height: 36px; padding: 7px 10px; background: #ffffff; color: #18181b; border: 1px solid #e4e4e7; border-radius: 6px; font: 400 13px -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; } .ds-input:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Workspace Tabs",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Three semantic modes for Create, Assets, and Palettes.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace mode\"><button class=\"ds-nav-active\">Create</button><button>Assets</button><button>Palettes</button></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #f4f4f5; border-radius: 8px; } .ds-nav button { min-height: 36px; padding: 7px 10px; border: 0; border-radius: 6px; background: transparent; color: #696970; font: 500 13px -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif; cursor: pointer; } .ds-nav button:hover { background: #ffffff; color: #18181b; } .ds-nav .ds-nav-active { background: #18181b; color: #f4f4f5; } .ds-nav button:focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }"
+    },
+    {
+      "name": "Canvas Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Quiet bounded surface for a generated or compared composition.",
+      "html": "<div class=\"ds-card\" role=\"img\" aria-label=\"Generated pattern preview\"></div>",
+      "css": ".ds-card { min-height: 160px; padding: 8px; background: #f4f4f5; color: #18181b; border: 1px solid #e4e4e7; border-radius: 8px; box-shadow: 0 18px 48px rgba(9, 9, 11, 0.22); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Generative Desk",
+    "overview": "Pattern Creator is a focused creative workspace: the generated composition is the visual hero, while controls stay familiar, restrained, and close at hand. Its current world uses a zinc-neutral palette, white or near-black work surfaces, quiet borders, system sans typography, and Base UI-style controls implemented with StyleX. The product identity comes from the quality and reproducibility of the generated work, not from decorative chrome.\n\nThe interface is intentionally neutral and professional. The former black-console/acid-green treatment is an explicit anti-reference in PRODUCT.md; no neon cockpit language should return as a default. Mono typography is reserved for seeds, measurements, and compact technical readouts. The layout supports a desktop canvas with a 360px inspector and a two-view mobile workspace.",
+    "keyCharacteristics": [
+      "Calm zinc neutrals with a single restrained text accent.",
+      "Canvas-first composition and contextual advanced controls.",
+      "Familiar buttons, fields, tabs, details, dialogs, and visible focus states.",
+      "Flat tonal layering with small structural shadows only where needed.",
+      "Local, deterministic, export-oriented interaction model."
+    ],
+    "rules": [
+      {
+        "name": "The Chrome Restraint Rule",
+        "body": "Keep the application shell neutral; let generated patterns carry chroma. Use warning red only for a meaningful destructive or invalid state.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Instrument Rule",
+        "body": "Use monospace only where a value is technical or reproducibility-related; use system sans everywhere else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-by-Default Rule",
+        "body": "Establish hierarchy with tonal surface changes first, then use borders only for structural boundaries, fields, and selectable cards; reserve shadows for the canvas, dialogs, overlays, and transient feedback.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the generated canvas visually dominant and the inspector contextual.",
+      "Do use Base UI primitives and StyleX token references for interactive controls.",
+      "Do preserve the light/dark relationship on both documentElement (data-theme and --ring) and the themed app root.",
+      "Do keep lazy-loaded Assets and Palettes states explicit with role=\"status\" and aria-busy.",
+      "Do preserve visible keyboard focus and the prefers-reduced-motion: reduce behavior in any new transition or animation.",
+      "Do test the four committed widths and small-screen 44px action targets."
+    ],
+    "donts": [
+      "Don't reintroduce neon green, decorative console chrome, or a full-interface monospace treatment.",
+      "Don't hide primary generation/export actions behind ambiguous icon-only controls.",
+      "Don't add dense permanent controls when a contextual details section is sufficient.",
+      "Don't use a new radius, shadow, or spacing value when an existing token or scale step covers the need.",
+      "Don't claim that local Brand Kit data is shared; the current implementation explicitly keeps it local."
+    ]
+  }
+}

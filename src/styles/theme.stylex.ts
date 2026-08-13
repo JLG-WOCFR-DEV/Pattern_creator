@@ -1,0 +1,41 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const tokens = stylex.defineVars({
+  bg: '#09090b',
+  surface: '#18181b',
+  surface2: '#27272a',
+  floatingSurface: 'rgba(24, 24, 27, 0.82)',
+  border: '#3f3f46',
+  text: '#fafafa',
+  textDim: '#a1a1aa',
+  accent: '#fafafa',
+  accentDim: '#d4d4d8',
+  warning: '#f87171',
+  sidebarWidth: '360px',
+  fontSans: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  fontMono: '"SF Mono", "Fira Code", "JetBrains Mono", monospace',
+  radiusSm: '6px',
+  radiusMd: '8px',
+  radiusLg: '12px',
+  transition: '0.16s',
+});
+
+export const lightTheme = stylex.createTheme(tokens, {
+  bg: '#f4f4f5',
+  surface: '#ffffff',
+  surface2: '#f4f4f5',
+  floatingSurface: 'rgba(255, 255, 255, 0.82)',
+  border: '#e4e4e7',
+  text: '#18181b',
+  textDim: '#696970',
+  accent: '#18181b',
+  accentDim: '#3f3f46',
+  warning: '#dc2626',
+  sidebarWidth: '360px',
+  fontSans: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  fontMono: '"SF Mono", "Fira Code", "JetBrains Mono", monospace',
+  radiusSm: '6px',
+  radiusMd: '8px',
+  radiusLg: '12px',
+  transition: '0.16s',
+});

@@ -1,0 +1,598 @@
+import { expect, test } from '@playwright/test';
+import {
+  applySoftDawnLook,
+  canvasSvg,
+  canvasSvgMarkup,
+  ensureSeamlessEnabled,
+  expectDownload,
+  openApp,
+  openMoreExportFormats,
+  pauseButton,
+  playButton,
+  readSeed,
+  scrubber,
+} from './helpers.js';
+
+test.describe('Pattern Creator smoke', () => {
+  test('boots Create workspace with primary controls', async ({ page }) => {
+    await openApp(page);
+
+    await expect(page.getByRole('button', { name: 'Static', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Animated', exact: true })).toBeVisible();
+    await expect(playButton(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Motion timeline' })).toBeVisible();
+  });
+
+  test('Soft Dawn look applies gradient, paper material, and vignette frame', async ({ page }) => {
+    await openApp(page);
+
+    await applySoftDawnLook(page);
+    await expect(page.getByText(/Calm pastel hero atmosphere/i)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Paper', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: 'Frame' }).getByRole('button', { name: 'Vignette' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect
+      .poll(async () => {
+        const markup = await canvasSvgMarkup(page);
+        return (
+          (markup.includes('linearGradient') || markup.includes('radialGradient')) &&
+          markup.includes('data-background-material="paper"') &&
+          markup.includes('data-mask-overlay="vignette"')
+        );
+      })
+      .toBe(true);
+
+    await page.getByRole('button', { name: 'Export look pack' }).click();
+  });
+
+  test('Frame chip Glow focus adds a radial soft mask', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('group', { name: 'Frame' }).getByRole('button', { name: 'Glow focus' }).click();
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-mask-overlay="radial-soft"')).toBe(true);
+  });
+
+  test('Generate records recent seeds and remix seed changes composition', async ({ page }) => {
+    await openApp(page);
+
+    const before = await readSeed(page);
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect.poll(async () => readSeed(page)).not.toBe(before);
+
+    await expect(page.getByRole('listbox', { name: 'Recent seeds' })).toBeVisible();
+    await page.getByRole('button', { name: 'Remix seed' }).click();
+    await expect.poll(async () => readSeed(page)).not.toBe(before);
+  });
+
+  test('Variation Lab offers Export 4 PNG', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Compare variants' }).click();
+    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export 4 PNG' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back to canvas' }).click();
+  });
+
+  test('Import look control is available next to Export look pack', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('option', { name: 'Dawn', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Export look pack' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy look JSON' })).toBeVisible();
+    await expect(page.getByLabel('Import look pack JSON')).toBeAttached();
+    await expect(page.getByRole('button', { name: 'Flat preview' })).toBeVisible();
+  });
+
+  test('Flat preview strips atmosphere and can restore full look', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('option', { name: 'Dawn', exact: true }).click();
+    await expect
+      .poll(async () => (await canvasSvgMarkup(page)).includes('data-background-material="paper"'))
+      .toBe(true);
+
+    await page.getByRole('button', { name: 'Flat preview' }).click();
+    await expect(page.getByRole('button', { name: 'Show full look' })).toBeVisible();
+    await expect
+      .poll(async () => {
+        const markup = await canvasSvgMarkup(page);
+        return !markup.includes('data-background-material=') && !markup.includes('data-mask-overlay=');
+      })
+      .toBe(true);
+
+    await page.getByRole('button', { name: 'Show full look' }).click();
+    await expect
+      .poll(async () => (await canvasSvgMarkup(page)).includes('data-background-material="paper"'))
+      .toBe(true);
+  });
+
+  test('Atmosphere Soft wash / Vignette / Sunset keep pattern content on monochrome', async ({ page }) => {
+    await openApp(page);
+
+    for (const name of ['Soft wash', 'Vignette', 'Sunset'] as const) {
+      await page.getByRole('group', { name: 'Atmosphere' }).getByRole('button', { name, exact: true }).click();
+      await expect(
+        page.getByRole('group', { name: 'Atmosphere' }).getByRole('button', { name, exact: true }),
+      ).toHaveAttribute('aria-pressed', 'true');
+      await expect
+        .poll(async () => {
+          const markup = await canvasSvgMarkup(page);
+          const hasLayer = /data-layer="(main|detail|cellBg)"/.test(markup);
+          const hasOverlay =
+            markup.includes('gradient-overlay') ||
+            markup.includes('linearGradient') ||
+            markup.includes('radialGradient');
+          // Must not collapse to a single solid black full-canvas paint.
+          const solidBlackSheet =
+            /fill="#000000"[^>]*width="[^"]+"[^>]*height="[^"]+"/.test(markup) && !markup.includes('url(#');
+          return hasLayer && hasOverlay && markup.includes('<svg') && !solidBlackSheet;
+        })
+        .toBe(true);
+    }
+  });
+
+  test('Tile look enables seamless wrap stamps in the canvas SVG', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('option', { name: 'Tile', exact: true }).click();
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-seamless-wrap="1"')).toBe(true);
+  });
+
+  test('Material chip Noise adds a deterministic underlay without a look', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Noise', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Noise', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect
+      .poll(async () => (await canvasSvgMarkup(page)).includes('data-background-material="fine-noise"'))
+      .toBe(true);
+
+    // Material group (not Atmosphere) — clear underlay.
+    await page.getByRole('group', { name: 'Material' }).getByRole('button', { name: 'None', exact: true }).click();
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('data-background-material=')).toBe(false);
+  });
+
+  test('animated icons do not run CSS motion mid-reveal, only when idle and placed', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Animated', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Animated', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+    // Jump to a mid-reveal scrub frame while idle — still placing, so no decorative CSS.
+    await scrubber(page).fill('0.2');
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(false);
+
+    // Fully placed and idle — decorative CSS may run.
+    await scrubber(page).fill('1');
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
+
+    // During playback, live SVG rewrites each frame — CSS motion must stay off.
+    await playButton(page).click();
+    await expect(pauseButton(page)).toBeVisible();
+    await expect
+      .poll(async () => {
+        const label = await scrubber(page).getAttribute('aria-valuetext');
+        return label !== '100%';
+      })
+      .toBe(true);
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(false);
+
+    // Wait for placement to finish.
+    await expect
+      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
+      .toBe(true);
+    await expect(playButton(page)).toBeVisible({ timeout: 5_000 });
+    await expect.poll(async () => (await canvasSvgMarkup(page)).includes('@keyframes')).toBe(true);
+  });
+
+  test('scrubbing exits slideshow mode', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Slideshow' }).click();
+    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
+
+    await scrubber(page).fill('0.55');
+
+    await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
+    await expect(playButton(page)).toBeVisible();
+  });
+
+  test('Variation Lab isolates SVG ids across four canvases', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Compare variants' }).click();
+    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toBeVisible();
+
+    const cards = page.locator('button[aria-label^="Choose variant"]');
+    await expect(cards).toHaveCount(4);
+
+    const prefixes = await cards.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const svg = node.querySelector('svg');
+        if (!svg) return null;
+        const firstId = svg.querySelector('[id]')?.getAttribute('id') ?? '';
+        const match = /^cmp-([A-D])-/.exec(firstId);
+        return match?.[1] ?? firstId;
+      }),
+    );
+
+    expect(prefixes).toEqual(expect.arrayContaining(['A', 'B', 'C', 'D']));
+    expect(new Set(prefixes).size).toBe(4);
+
+    await page.getByRole('button', { name: 'Motion', exact: true }).click();
+    await expect(cards).toHaveCount(4);
+    const html = await page.getByRole('region', { name: 'Variation Lab' }).innerHTML();
+    const bareClipRefs = (html.match(/url\(#canvas-clip\)/g) ?? []).length;
+    expect(bareClipRefs).toBe(0);
+
+    await page.getByRole('button', { name: 'Back to canvas' }).click();
+    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  });
+
+  test('theme toggle is an icon control and switches themes', async ({ page }) => {
+    await openApp(page);
+
+    const themeToggle = page.getByRole('button', { name: /Switch to (dark|light) theme/ });
+    await expect(themeToggle.locator('svg')).toBeVisible();
+
+    const before = await page.locator('html').getAttribute('data-theme');
+    await themeToggle.click();
+    const after = await page.locator('html').getAttribute('data-theme');
+    expect(after).not.toBe(before);
+  });
+
+  test('static export path remains available after mid-reveal scrub', async ({ page }) => {
+    await openApp(page);
+
+    await scrubber(page).fill('0.3');
+    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'PNG' })).toBeEnabled();
+  });
+
+  test('Export SVG downloads a settled full SVG file while scrubbed mid-reveal', async ({ page }) => {
+    await openApp(page);
+    await scrubber(page).fill('0.3');
+
+    await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('button', { name: 'Export SVG' }).click();
+      },
+      {
+        suggestedName: /\.svg$/i,
+        minBytes: 200,
+        contentTypeIncludes: 'svg',
+      },
+    );
+  });
+
+  test('Export PNG downloads a real PNG raster', async ({ page }) => {
+    await openApp(page);
+
+    await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('button', { name: 'PNG' }).click();
+      },
+      {
+        suggestedName: /\.png$/i,
+        minBytes: 64,
+        contentTypeIncludes: 'png',
+      },
+    );
+  });
+
+  test('Generate changes the seed and restarts placement', async ({ page }) => {
+    await openApp(page);
+    const before = await readSeed(page);
+
+    await page.getByRole('button', { name: 'Generate' }).click();
+
+    await expect
+      .poll(async () => {
+        const next = await readSeed(page);
+        return next.length > 0 && next !== before;
+      })
+      .toBe(true);
+
+    // Generate uses transition playback — progress leaves 100% then settles.
+    await expect
+      .poll(async () => {
+        const label = await scrubber(page).getAttribute('aria-valuetext');
+        return label !== null;
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
+      .toBe(true);
+  });
+
+  test('Assets and Palettes modes show context and return to Create', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Assets', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Asset Generator' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Back to Create' })).toBeVisible();
+    // Live create controls should not stay mounted as the primary inspector body.
+    await expect(page.getByRole('button', { name: 'Generate' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Back to Create' }).click();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Palettes', exact: true }).click();
+    await expect(page.getByText('Palette Editor').first()).toBeVisible();
+    await page.getByRole('button', { name: 'Back to Create' }).click();
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  });
+
+  test('reduced motion keeps preview fully placed and disables autoplay', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await openApp(page);
+
+    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await playButton(page).click();
+    // With reduced motion, Play should not enter a real playing state.
+    await expect(playButton(page)).toBeVisible();
+    await expect(pauseButton(page)).toHaveCount(0);
+    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+  });
+
+  test('keyboard randomize changes the seed when focus is neutral', async ({ page }) => {
+    await openApp(page);
+    // Ensure focus is not on an interactive control that would swallow shortcuts.
+    await page.locator('body').click({ position: { x: 8, y: 8 } });
+    const before = await readSeed(page);
+
+    await page.keyboard.press('r');
+
+    await expect
+      .poll(
+        async () => {
+          const next = await readSeed(page);
+          return next.length > 0 && next !== before;
+        },
+        { timeout: 8_000 },
+      )
+      .toBe(true);
+  });
+
+  test('Patterns catalog opens and closes without trapping the canvas', async ({ page }) => {
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Patterns', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByText(/Pattern Catalog|Catalog|patterns/i).first()).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(canvasSvg(page)).toBeVisible();
+  });
+
+  test('Gallery can save current, load, delete with undo', async ({ page }) => {
+    await openApp(page);
+    const seedBefore = await readSeed(page);
+
+    await page.getByRole('button', { name: 'Saved' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible();
+
+    await page.getByRole('button', { name: '+ Save Current' }).click();
+    await page.getByLabel('Snapshot name').fill('e2e-smoke-snap');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+    await expect(page.getByText('e2e-smoke-snap')).toBeVisible();
+
+    // Close and change seed so a reload is observable.
+    await page.getByRole('button', { name: 'Close gallery' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect
+      .poll(async () => {
+        const next = await readSeed(page);
+        return next.length > 0 && next !== seedBefore;
+      })
+      .toBe(true);
+
+    // Reload snapshot.
+    await page.getByRole('button', { name: 'Saved' }).click();
+    await page.getByRole('button', { name: 'Load snapshot e2e-smoke-snap' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(async () => (await readSeed(page)) === seedBefore).toBe(true);
+
+    // Delete + undo.
+    await page.getByRole('button', { name: 'Saved' }).click();
+    await page.getByRole('button', { name: 'Delete snapshot e2e-smoke-snap' }).click();
+    await expect(page.getByText(/Deleted/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(page.getByText('e2e-smoke-snap')).toBeVisible();
+
+    // Cleanup for localStorage isolation between runs is handled by clearAppStorage on open.
+    await page.getByRole('button', { name: 'Close gallery' }).click();
+  });
+
+  test('Seamless preset unlocks CSS export and 3×3 preview', async ({ page }) => {
+    await openApp(page);
+    await ensureSeamlessEnabled(page);
+
+    await expect(page.getByRole('menuitem', { name: 'Copy CSS' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'CSS file' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'WebP tile' })).toBeVisible();
+
+    // Canvas shows the 3×3 seamless preview sheet.
+    await expect
+      .poll(async () => {
+        const svg = await canvasSvgMarkup(page);
+        return svg.includes('seamless-tile') || svg.includes('3 by 3 seamless');
+      })
+      .toBe(true);
+
+    await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('menuitem', { name: 'CSS file' }).click();
+      },
+      {
+        suggestedName: /\.css$/i,
+        minBytes: 40,
+      },
+    );
+
+    const download = await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('button', { name: 'Export SVG' }).click();
+      },
+      {
+        suggestedName: /\.svg$/i,
+        minBytes: 100,
+        contentTypeIncludes: 'svg',
+      },
+    );
+    // Seamless tile export is a single tile, not the 3×3 diagnostic sheet.
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream!) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    const text = Buffer.concat(chunks).toString('utf8');
+    expect(text).toContain('<svg');
+    expect(text).not.toContain('3 by 3 seamless tile preview');
+  });
+
+  test('Copy SVG writes non-empty SVG markup to the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openApp(page);
+
+    await page.getByRole('button', { name: 'Copy SVG' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /copied|clipboard/i })).toBeVisible();
+
+    const text = await page.evaluate(async () => navigator.clipboard.readText());
+    expect(text).toMatch(/<svg[\s>]/i);
+    expect(text.length).toBeGreaterThan(100);
+  });
+
+  test('canvas undo/redo restores the previous seed after Generate', async ({ page }) => {
+    await openApp(page);
+    // Wait until placement finishes so Generate is the next history commit we care about.
+    await expect
+      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
+      .toBe(true);
+
+    const before = await readSeed(page);
+    await page.getByRole('button', { name: 'Generate' }).click();
+    await expect
+      .poll(async () => {
+        const next = await readSeed(page);
+        return next.length > 0 && next !== before;
+      })
+      .toBe(true);
+    const afterGenerate = await readSeed(page);
+
+    const undo = page.getByRole('button', { name: 'Undo', exact: true });
+    await expect(undo).toBeEnabled();
+    await undo.click();
+    await expect.poll(async () => (await readSeed(page)) === before).toBe(true);
+
+    const redo = page.getByRole('button', { name: 'Redo', exact: true });
+    await expect(redo).toBeEnabled();
+    await redo.click();
+    await expect.poll(async () => (await readSeed(page)) === afterGenerate).toBe(true);
+  });
+
+  test('Copy link puts a hash-encoded share URL on the clipboard', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await openApp(page);
+    await openMoreExportFormats(page);
+
+    await page.getByRole('menuitem', { name: 'Copy link' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /Share URL|clipboard|address bar/i })).toBeVisible();
+
+    const text = await page.evaluate(async () => navigator.clipboard.readText());
+    expect(text).toMatch(/^https?:\/\//);
+    expect(text).toContain('#');
+    // Round-trip: base64 payload is non-empty after the hash.
+    expect(text.split('#')[1]?.length ?? 0).toBeGreaterThan(20);
+  });
+
+  test('Variation Lab choose loads the selected variant seed into Create', async ({ page }) => {
+    await openApp(page);
+    const before = await readSeed(page);
+
+    await page.getByRole('button', { name: 'Compare variants' }).click();
+    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toBeVisible();
+
+    // Prefer a non-A card when available so the seed is more likely to differ.
+    const cards = page.locator('button[aria-label^="Choose variant"]');
+    await expect(cards).toHaveCount(4);
+    await cards.nth(1).click();
+
+    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: /Variant .* selected/i })).toBeVisible();
+
+    const after = await readSeed(page);
+    // Visual mode may share composition seeds; Mixed/Motion vary seeds via labels.
+    // At minimum the choose action closed the lab and left a valid seed.
+    expect(after.length).toBeGreaterThan(0);
+    // In visual mode seed often changes for variants B–D; if not, status still proves choose ran.
+    if (after === before) {
+      await expect(page.getByRole('status').filter({ hasText: /selected/i })).toBeVisible();
+    }
+  });
+
+  test('Animated SVG export downloads a multi-frame animated package', async ({ page }) => {
+    await openApp(page);
+    // Ensure continuous motion path is active so export duration is meaningful.
+    await page.getByRole('option', { name: 'Hero', exact: true }).click();
+    await openMoreExportFormats(page);
+
+    const download = await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('menuitem', { name: 'Animated SVG' }).click();
+      },
+      {
+        suggestedName: /animated\.svg$/i,
+        minBytes: 500,
+        contentTypeIncludes: 'svg',
+      },
+    );
+
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream!) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    const text = Buffer.concat(chunks).toString('utf8');
+    expect(text).toContain('pattern-frame');
+    expect(text).toMatch(/@keyframes/i);
+    expect((text.match(/<image class="pattern-frame/g) ?? []).length).toBeGreaterThan(1);
+  });
+
+  test('JSON scene export downloads non-empty scene data', async ({ page }) => {
+    await openApp(page);
+    await openMoreExportFormats(page);
+
+    const download = await expectDownload(
+      page,
+      async () => {
+        await page.getByRole('menuitem', { name: 'JSON', exact: true }).click();
+      },
+      {
+        suggestedName: /\.json$/i,
+        minBytes: 50,
+      },
+    );
+
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream!) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    const text = Buffer.concat(chunks).toString('utf8');
+    const parsed = JSON.parse(text) as { blocks?: unknown[]; seed?: string };
+    expect(Array.isArray(parsed.blocks) || typeof parsed.seed === 'string' || 'grid' in parsed).toBe(true);
+  });
+});
