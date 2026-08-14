@@ -5,6 +5,7 @@
 ### Added
 
 - Sticky Create header keeps the journey in view: **Look → Generate → Export · Craft · Motion · More**. The current block is marked; jumping to More stays on More instead of snapping back to Motion. **Create › Palettes** (or Assets / Brand / Compare) is the crumb elsewhere. Preview Play sits with Motion; Patterns / Saved move to the end so they no longer split the recipe.
+- Create shows six featured looks (Hero, Tile, Dawn, Neon, Sunset, Paper). **All 12 looks** reveals the rest.
 - Create splits **Pack** (Still / Live icons) from **Appear** (Instant / Stagger). Instant places the grid at once; Stagger still uses the Motion reveal recipe. Looks keep the user's Appear choice.
 - Gradient overlay uses a Figma-style ramp: drag stops on the bar, click to add a color, + / − to add or remove (2–6 stops).
 

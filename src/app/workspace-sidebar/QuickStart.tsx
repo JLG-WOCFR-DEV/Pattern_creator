@@ -24,6 +24,7 @@ import {
   getUsagePreset,
   isUsagePresetId,
   USAGE_PRESETS,
+  looksForCreateGrid,
   type UsagePresetId,
 } from '../usage-presets.js';
 import { ExportToolbar } from './ToolbarSections.js';
@@ -81,6 +82,8 @@ export function QuickStart({
   const recordNextSeed = useRef(false);
   const lookDepthBackup = useRef<LookDepthSnapshot | null>(null);
   const [craftOpen, setCraftOpen] = useState(() => !window.matchMedia(COMPACT_CREATE_QUERY).matches);
+  const [looksExpanded, setLooksExpanded] = useState(false);
+  const visibleLooks = looksForCreateGrid(looksExpanded, selectedPresetId);
 
   useEffect(() => {
     if (!recordNextSeed.current) return;
@@ -308,18 +311,18 @@ export function QuickStart({
           onKeyDown={(event) => {
             const current = Math.max(
               0,
-              USAGE_PRESETS.findIndex((preset) => preset.id === selectedPresetId),
+              visibleLooks.findIndex((preset) => preset.id === selectedPresetId),
             );
-            const next = listIndexFromKey(event.key, current, USAGE_PRESETS.length);
+            const next = listIndexFromKey(event.key, current, visibleLooks.length);
             if (next === null) return;
             event.preventDefault();
-            const preset = USAGE_PRESETS[next]!;
+            const preset = visibleLooks[next]!;
             applyPreset(preset.id);
             document.getElementById(`look-option-${preset.id}`)?.focus();
           }}
           {...stylex.props(workspaceStyles.lookGrid)}
         >
-          {USAGE_PRESETS.map((preset) => {
+          {visibleLooks.map((preset) => {
             const active = selectedPresetId === preset.id;
             return (
               <button
@@ -343,6 +346,14 @@ export function QuickStart({
             );
           })}
         </div>
+        <button
+          type="button"
+          {...stylex.props(workspaceStyles.lookMore)}
+          aria-expanded={looksExpanded}
+          onClick={() => setLooksExpanded((open) => !open)}
+        >
+          {looksExpanded ? 'Fewer looks' : `All ${USAGE_PRESETS.length} looks`}
+        </button>
         <p {...stylex.props(workspaceStyles.lookDescription)}>
           {selectedPreset
             ? `${selectedPreset.description} Best export: ${exportLabel(selectedPreset.export.recommendedFormat)}.`

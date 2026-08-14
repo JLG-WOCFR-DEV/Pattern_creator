@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '../app/app-config.js';
-import { applyUsagePreset, findMatchingUsagePresetId, getUsagePreset, USAGE_PRESETS } from '../app/usage-presets.js';
+import {
+  FEATURED_LOOK_IDS,
+  applyUsagePreset,
+  findMatchingUsagePresetId,
+  getUsagePreset,
+  looksForCreateGrid,
+  USAGE_PRESETS,
+} from '../app/usage-presets.js';
 import { getCanvasSize } from '../generator/grid.js';
 
 describe('usage presets', () => {
@@ -34,6 +41,20 @@ describe('usage presets', () => {
         height: preset.patch.canvas.height,
       });
     }
+  });
+
+  it('keeps six featured looks for the Create first viewport', () => {
+    expect(FEATURED_LOOK_IDS).toHaveLength(6);
+    expect(looksForCreateGrid(false).map((look) => look.lookLabel)).toEqual([
+      'Hero',
+      'Tile',
+      'Dawn',
+      'Neon',
+      'Sunset',
+      'Paper',
+    ]);
+    expect(looksForCreateGrid(true)).toHaveLength(USAGE_PRESETS.length);
+    expect(looksForCreateGrid(false, 'mint-seamless').map((look) => look.id)).toContain('mint-seamless');
   });
 
   it('applies a preset deterministically without mutating the source or identity fields', () => {

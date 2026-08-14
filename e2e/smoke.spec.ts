@@ -71,6 +71,16 @@ test.describe('Pattern Creator smoke', () => {
     await expect.poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) !== '100%').toBe(true);
   });
 
+  test('Create shows six featured looks and can expand the rest', async ({ page }) => {
+    await openApp(page);
+    await expect(page.getByRole('option', { name: 'Dawn', exact: true })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Story', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'All 12 looks' }).click();
+    await expect(page.getByRole('option', { name: 'Story', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Fewer looks' }).click();
+    await expect(page.getByRole('option', { name: 'Story', exact: true })).toHaveCount(0);
+  });
+
   test('Look listbox arrows apply the next look', async ({ page }) => {
     await openApp(page);
     await expect(page.getByRole('option', { name: 'Dawn', exact: true })).toHaveAttribute('aria-selected', 'true');

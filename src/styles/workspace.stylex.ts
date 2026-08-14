@@ -209,6 +209,10 @@ export const workspaceStyles = stylex.create({
     display: 'grid',
     gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
     gap: '8px',
+    '@media (max-width: 800px)': {
+      gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+      gap: '6px',
+    },
   },
   lookCard: {
     display: 'flex',
@@ -261,6 +265,24 @@ export const workspaceStyles = stylex.create({
     fontWeight: 600,
     lineHeight: 1.2,
     color: tokens.text,
+  },
+  lookMore: {
+    alignSelf: 'flex-start',
+    minHeight: '32px',
+    paddingTop: '4px',
+    paddingRight: '2px',
+    paddingBottom: '4px',
+    paddingLeft: '2px',
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    color: tokens.textDim,
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: 600,
+    fontFamily: tokens.fontSans,
+    ':hover': {
+      color: tokens.text,
+    },
   },
   atmosphereRow: {
     display: 'grid',

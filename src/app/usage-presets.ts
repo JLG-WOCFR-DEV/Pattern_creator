@@ -769,6 +769,24 @@ export const USAGE_PRESETS: readonly UsagePreset[] = Object.freeze(
   (Object.keys(PRESETS) as UsagePresetId[]).map((id) => PRESETS[id]),
 );
 
+/** First-viewport Create looks. Keep Dawn, its listbox neighbor Neon, and e2e staples. */
+export const FEATURED_LOOK_IDS: readonly UsagePresetId[] = [
+  'web-hero-loop',
+  'seamless-texture',
+  'soft-dawn',
+  'neon-night',
+  'sunset-story',
+  'paper-grid',
+];
+
+export function looksForCreateGrid(showAll: boolean, selectedId?: string): readonly UsagePreset[] {
+  if (showAll) return USAGE_PRESETS;
+  const featured = USAGE_PRESETS.filter((preset) => FEATURED_LOOK_IDS.includes(preset.id));
+  if (!selectedId || FEATURED_LOOK_IDS.includes(selectedId as UsagePresetId)) return featured;
+  const extra = USAGE_PRESETS.find((preset) => preset.id === selectedId);
+  return extra ? [...featured, extra] : featured;
+}
+
 export function getUsagePreset(id: UsagePresetId): UsagePreset {
   return PRESETS[id];
 }

@@ -1386,6 +1386,9 @@ export const modeToggleStyles = stylex.create({
   productHint: {
     color: tokens.textDim,
     fontSize: '12px',
+    '@media (max-width: 800px)': {
+      display: 'none',
+    },
   },
   tabs: {
     display: 'grid',
