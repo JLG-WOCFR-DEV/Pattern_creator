@@ -33,7 +33,11 @@ export function CommandToolbar({
 export function PlaybackControls() {
   const { animationProgress, onScrubProgress, playback } = useWorkspacePlayback();
   return (
-    <section aria-labelledby="preview-controls-title" {...stylex.props(toolbarStyles.section)}>
+    <section
+      id="create-step-preview"
+      aria-labelledby="preview-controls-title"
+      {...stylex.props(toolbarStyles.section, workspaceStyles.createStepAnchor)}
+    >
       <span id="preview-controls-title" {...stylex.props(toolbarStyles.sectionTitle)}>
         Preview
       </span>

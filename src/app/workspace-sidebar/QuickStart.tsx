@@ -401,9 +401,10 @@ export function QuickStart({
       <ExportToolbar flush />
 
       <details
+        id="create-step-craft"
         open={craftOpen}
         onToggle={(event) => setCraftOpen(event.currentTarget.open)}
-        {...stylex.props(workspaceStyles.craft)}
+        {...stylex.props(workspaceStyles.craft, workspaceStyles.createStepAnchor)}
       >
         <summary {...stylex.props(workspaceStyles.craftSummary)} aria-expanded={craftOpen}>
           Craft

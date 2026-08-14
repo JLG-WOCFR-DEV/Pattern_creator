@@ -39,6 +39,11 @@ test.describe('Pattern Creator smoke', () => {
     await expect(path.getByRole('button', { name: 'Jump to formats' })).toBeVisible();
     await path.getByRole('button', { name: 'Jump to formats' }).click();
     await expect(page.locator('#create-step-export')).toBeVisible();
+    await path.getByRole('button', { name: 'Jump to craft' }).click();
+    await expect(page.locator('#create-step-craft')).toHaveJSProperty('open', true);
+    await expect(page.getByRole('group', { name: 'Atmosphere' })).toBeVisible();
+    await path.getByRole('button', { name: 'Jump to advanced' }).click();
+    await expect(page.locator('#create-step-advanced')).toHaveJSProperty('open', true);
 
     await page.getByRole('button', { name: 'Palettes', exact: true }).click();
     const crumb = page.getByRole('navigation', { name: 'Workspace path' });

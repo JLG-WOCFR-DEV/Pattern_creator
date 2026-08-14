@@ -29,7 +29,7 @@ export const AdvancedControls = memo(function AdvancedControls({
   } = useWorkspaceConfig();
 
   return (
-    <details {...stylex.props(workspaceStyles.advanced)}>
+    <details id="create-step-advanced" {...stylex.props(workspaceStyles.advanced, workspaceStyles.createStepAnchor)}>
       <summary {...stylex.props(workspaceStyles.advancedSummary)}>Advanced controls</summary>
       <TemplateManager config={config} onLoad={onLoadTemplate} />
       <div {...stylex.props(panelStyles.panel)}>

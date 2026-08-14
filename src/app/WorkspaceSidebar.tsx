@@ -46,12 +46,12 @@ export function WorkspaceSidebar({
             onShowPreview={onShowPreview}
             onStatusMessage={onStatusMessage}
           />
-          <CommandToolbar onOpenCatalog={onOpenCatalog} onOpenGallery={onOpenGallery} />
           <PlaybackControls />
           <ConfigEditProvider lifecycle={handlers.configEdit}>
             <PrimaryMotionControls />
             <AdvancedControls mode={mode} onOpenCatalog={onOpenCatalog} setMode={setMode} />
           </ConfigEditProvider>
+          <CommandToolbar onOpenCatalog={onOpenCatalog} onOpenGallery={onOpenGallery} />
           <ShortcutHints />
         </>
       ) : (

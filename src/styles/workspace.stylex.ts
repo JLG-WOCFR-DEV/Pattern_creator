@@ -151,6 +151,10 @@ export const workspaceStyles = stylex.create({
       backgroundColor: tokens.surface2,
     },
   },
+  createPathStepCurrent: {
+    color: tokens.text,
+    backgroundColor: tokens.surface2,
+  },
   createStepAnchor: {
     scrollMarginTop: '132px',
   },
