@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import type { AppMode } from '../workspace-types.js';
+import { stepFromTops, type CreateStep } from './create-path.js';
 
-export type CreateStep = 'look' | 'generate' | 'export' | 'craft' | 'motion' | 'advanced';
+export type { CreateStep };
 
 const RECIPE_STEPS: Array<{ id: CreateStep; label: string; jump: string; targetId: string }> = [
   { id: 'look', label: 'Look', jump: 'Jump to looks', targetId: 'create-step-look' },
@@ -43,32 +44,39 @@ export function focusCreateStep(step: CreateStep) {
 }
 
 function nearestStep(): CreateStep {
-  const marker = 140;
-  let best: CreateStep = 'look';
-  let bestDelta = Number.POSITIVE_INFINITY;
-  for (const step of ALL_STEPS) {
-    const el = document.getElementById(step.targetId);
-    if (!el) continue;
-    const delta = Math.abs(el.getBoundingClientRect().top - marker);
-    if (delta < bestDelta) {
-      best = step.id;
-      bestDelta = delta;
-    }
-  }
-  return best;
+  return stepFromTops(
+    ALL_STEPS.map((step) => {
+      const el = document.getElementById(step.targetId);
+      return { id: step.id, top: el ? el.getBoundingClientRect().top : Number.POSITIVE_INFINITY };
+    }),
+  );
 }
 
 export function CreatePath() {
   const [current, setCurrent] = useState<CreateStep>('look');
+  const pinnedUntil = useRef(0);
 
   useEffect(() => {
     const sidebar = document.querySelector('.sidebar');
     if (!(sidebar instanceof HTMLElement)) return;
-    const update = () => setCurrent(nearestStep());
+    const update = () => {
+      if (performance.now() < pinnedUntil.current) return;
+      setCurrent(nearestStep());
+    };
     update();
     sidebar.addEventListener('scroll', update, { passive: true });
-    return () => sidebar.removeEventListener('scroll', update);
+    sidebar.addEventListener('scrollend', update);
+    return () => {
+      sidebar.removeEventListener('scroll', update);
+      sidebar.removeEventListener('scrollend', update);
+    };
   }, []);
+
+  const jump = (step: (typeof ALL_STEPS)[number]) => {
+    pinnedUntil.current = performance.now() + 600;
+    setCurrent(step.id);
+    scrollToId(step.targetId);
+  };
 
   const renderStep = (step: (typeof ALL_STEPS)[number], sep: 'arrow' | 'dot') => (
     <span key={step.id} {...stylex.props(workspaceStyles.createPathItem)}>
@@ -80,10 +88,7 @@ export function CreatePath() {
         aria-label={step.jump}
         aria-current={current === step.id ? 'step' : undefined}
         {...stylex.props(workspaceStyles.createPathStep, current === step.id && workspaceStyles.createPathStepCurrent)}
-        onClick={() => {
-          setCurrent(step.id);
-          scrollToId(step.targetId);
-        }}
+        onClick={() => jump(step)}
       >
         {step.label}
       </button>
@@ -102,10 +107,7 @@ export function CreatePath() {
             workspaceStyles.createPathStep,
             current === first.id && workspaceStyles.createPathStepCurrent,
           )}
-          onClick={() => {
-            setCurrent(first.id);
-            scrollToId(first.targetId);
-          }}
+          onClick={() => jump(first)}
         >
           {first.label}
         </button>

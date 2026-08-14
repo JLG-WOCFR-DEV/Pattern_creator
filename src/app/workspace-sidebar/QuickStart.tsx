@@ -229,8 +229,11 @@ export function QuickStart({
     <section {...stylex.props(workspaceStyles.quickStart)} aria-labelledby="look-presets-label">
       {showOnboarding && (
         <div {...stylex.props(workspaceStyles.onboarding)} role="region" aria-label="Getting started">
-          <span {...stylex.props(workspaceStyles.onboardingTitle)}>Look, Generate, Export</span>
-          <p {...stylex.props(workspaceStyles.onboardingCopy)}>Pick a look, generate a seed, then export SVG or PNG.</p>
+          <span {...stylex.props(workspaceStyles.onboardingTitle)}>Look → Generate → Export</span>
+          <p {...stylex.props(workspaceStyles.onboardingCopy)}>
+            The path at the top stays put. Pick a look, generate a seed, then export. Craft, Motion, and More are
+            optional.
+          </p>
           <div {...stylex.props(workspaceStyles.onboardingActions)}>
             <Button {...stylex.props(buttonStyles.base, buttonStyles.primary)} onClick={dismissOnboarding}>
               Got it
