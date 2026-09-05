@@ -23,7 +23,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 ## Operating Context
 
 - Utilisation dans un navigateur desktop, tablette ou mobile, souvent à côté d'un outil de design ou de développement.
-- Parcours principal : choisir une palette et une densité, générer, comparer ou affiner, puis exporter en SVG, PNG, PDF ou JSON.
+- Parcours principal : choisir une palette et une densité, générer, comparer ou affiner, puis exporter en SVG, PNG, WebP, PDF ou projet JSON autonome.
 - Parcours avancés : catalogues d'icônes, animation, seamless, templates, galerie, Asset Generator, Palette Editor et Brand Kit.
 - Les configurations locales, anciennes et partagées par URL doivent rester compatibles ou être migrées explicitement.
 
@@ -42,6 +42,18 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Le Brand Kit local gère les rôles de couleurs, les logos SVG (preview session + marque coin TL/TR/BL/BR sur pack), les audits de contraste, les manifestes de formats et l’export ZIP multi-PNG + sidecar JSON, sans gonfler les URLs partagées.
 - Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select, Preview / Lab scrubbers) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.
 - Distribution locale navigateur ; licence MIT. Aucune promesse commerciale hors du périmètre documenté ne doit être inventée.
+
+## Studio et reprise de création — septembre 2026
+
+- Barre Generate / Save / Saved / Export permanente sur toutes les surfaces, avec dimensions réelles, échelle raster et progression d’export.
+- Fichiers de projet autonomes (palette + motifs importés), import atomique, logo optionnel explicite et récupération du brouillon précédent valide. Les liens n’écrasent pas le brouillon du destinataire tant qu’il n’entre pas dans l’éditeur.
+- Verrous de format, palette, sélection de motifs et placement ; ce dernier conserve les rectangles des motifs et textes.
+- Édition locale de cellules avec remplacement, rotation, épinglage, undo/redo et persistance.
+- Historique de variantes persistant : favoris, noms, recherche, reprise et export de sélection.
+- Aperçus hero avec texte, social et répétition ; Flat preview et contextes ne modifient pas le document exporté.
+- Sauvegardes sans éviction automatique au 25e élément. Limite réelle : capacité de stockage du navigateur ; fichier de projet pour la copie portable.
+- Terminologie : Looks = directions visuelles ; Templates = réglages réutilisables ; Saved = créations complètes ; Variant history = essais de comparaison conservés.
+- Roadmap opérationnelle et preuves de cette intervention : `ROADMAP_IA_EFFORT.md` et `output/roadmap-2026-09-05/`.
 
 ## Brand Commitments
 

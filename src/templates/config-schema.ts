@@ -1,9 +1,12 @@
 import type { GeneratorConfig } from '../generator/types.js';
 import { normalizeGradientStops } from '../utils/gradient-stops.js';
+import { sanitizeFontFamily, sanitizeSvgPaint } from '../utils/svg-safety.js';
 import { inferPatternSetFromEnabled, normalizePatternSet, resolvePatternSet } from './pattern-set.js';
+import { normalizeDocumentResources } from './document-resources.js';
+import { normalizeCellEdits, normalizePlacements } from '../generator/cell-edits.js';
 
-/** v9: patternSet pack+exclude+extra. Soft-migrates from v5–v8. */
-export const CONFIG_SCHEMA_VERSION = 9;
+/** v10: self-contained resources, generation locks and authored cells. */
+export const CONFIG_SCHEMA_VERSION = 10;
 
 const BLEND_MODE_OPTIONS = [
   'normal',
@@ -77,10 +80,18 @@ function oneOf<T extends string>(value: string, options: readonly T[], fallback:
   return options.includes(value as T) ? (value as T) : fallback;
 }
 
+function safeIdentifier(value: string, fallback: string, maxLength = 128): string {
+  const candidate = value.trim().slice(0, maxLength);
+  return /^[a-z0-9][a-z0-9:_-]*$/iu.test(candidate) ? candidate : fallback;
+}
+
 export function normalizeConfig(value: unknown, defaults: GeneratorConfig): GeneratorConfig | null {
   if (!isRecord(value)) return null;
 
   const candidate = mergeWithDefaults(value, defaults) as GeneratorConfig;
+  candidate.resources = normalizeDocumentResources(value.resources);
+  const rawGrid = isRecord(value.grid) ? value.grid : {};
+  const rawText = isRecord(value.text) ? value.text : {};
   candidate.seed = candidate.seed.trim().slice(0, 128) || defaults.seed;
   candidate.iconMode = oneOf(candidate.iconMode, ['simple', 'animated'], defaults.iconMode);
   candidate.phosphorWeight = oneOf(
@@ -90,6 +101,7 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   );
   candidate.canvas.width = clampInteger(candidate.canvas.width, 320, 7680);
   candidate.canvas.height = clampInteger(candidate.canvas.height, 320, 4320);
+  candidate.canvas.background = sanitizeSvgPaint(candidate.canvas.background, defaults.canvas.background);
   candidate.canvas.aspectRatio = oneOf(
     candidate.canvas.aspectRatio,
     ['16:9', '9:16', '1:1', 'custom'],
@@ -99,11 +111,14 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   candidate.grid.rows = clampInteger(candidate.grid.rows, 4, 20);
   candidate.grid.cellSize = clamp(candidate.grid.cellSize, 20, 400);
   candidate.grid.gridOpacity = clamp(candidate.grid.gridOpacity, 0, 1);
-  candidate.grid.columnWidths = candidate.grid.columnWidths
+  candidate.grid.gridColor = sanitizeSvgPaint(candidate.grid.gridColor, defaults.grid.gridColor);
+  candidate.grid.columnWidths = (Array.isArray(rawGrid.columnWidths) ? rawGrid.columnWidths : undefined)
     ?.slice(0, candidate.grid.cols)
+    .filter((width): width is number => typeof width === 'number' && Number.isFinite(width))
     .map((width) => clamp(width, 20, 400));
-  candidate.grid.rowHeights = candidate.grid.rowHeights
+  candidate.grid.rowHeights = (Array.isArray(rawGrid.rowHeights) ? rawGrid.rowHeights : undefined)
     ?.slice(0, candidate.grid.rows)
+    .filter((height): height is number => typeof height === 'number' && Number.isFinite(height))
     .map((height) => clamp(height, 20, 400));
   const rawHadPatternSet = isRecord(value.patternSet);
   const rawEnabled = Array.isArray(value.enabledPatterns) ? value.enabledPatterns : null;
@@ -115,7 +130,14 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   } else {
     candidate.patternSet = normalizePatternSet(candidate.patternSet, defaultPatternSet);
   }
-  candidate.enabledPatterns = resolvePatternSet(candidate.patternSet).slice(0, 5_000);
+  candidate.enabledPatterns = resolvePatternSet(candidate.patternSet)
+    .filter((id) => /^[a-z0-9][a-z0-9:_-]{0,127}$/iu.test(id))
+    .slice(0, 5_000);
+  // Rebuild the compact representation from the filtered pool so unsafe ids
+  // cannot survive only inside patternSet.excludes/extras.
+  candidate.patternSet = inferPatternSetFromEnabled(candidate.enabledPatterns);
+  candidate.paletteId = safeIdentifier(candidate.paletteId, defaults.paletteId);
+  candidate.artDirectionPresetId = safeIdentifier(candidate.artDirectionPresetId, defaults.artDirectionPresetId);
   candidate.cellBackground.opacity = clamp(candidate.cellBackground.opacity, 0, 1);
   candidate.cellAnimation.randomProbability = clamp(candidate.cellAnimation.randomProbability, 0, 1);
   candidate.cellAnimation.durationMs = clamp(candidate.cellAnimation.durationMs, 100, 10_000);
@@ -127,11 +149,54 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   }
 
   candidate.text.textCount = clampInteger(candidate.text.textCount, 1, 3);
+  candidate.text.value = candidate.text.value.slice(0, 2_000);
+  candidate.text.placement = oneOf(candidate.text.placement, ['manual', 'random', 'preset'], defaults.text.placement);
+  candidate.text.preset = oneOf(
+    candidate.text.preset ?? defaults.text.preset ?? 'center',
+    [
+      'top-left',
+      'center',
+      'bottom-right',
+      'left-column',
+      'full-width-top',
+      'full-width-bottom',
+      'top-center',
+      'bottom-center',
+    ] as const,
+    defaults.text.preset ?? 'center',
+  );
+  candidate.text.manual = isRecord(rawText.manual)
+    ? {
+        col: clampInteger(typeof rawText.manual.col === 'number' ? rawText.manual.col : 0, 0, candidate.grid.cols - 1),
+        row: clampInteger(typeof rawText.manual.row === 'number' ? rawText.manual.row : 0, 0, candidate.grid.rows - 1),
+        colSpan: clampInteger(
+          typeof rawText.manual.colSpan === 'number' ? rawText.manual.colSpan : 1,
+          1,
+          candidate.grid.cols,
+        ),
+        rowSpan: clampInteger(
+          typeof rawText.manual.rowSpan === 'number' ? rawText.manual.rowSpan : 1,
+          1,
+          candidate.grid.rows,
+        ),
+      }
+    : undefined;
   candidate.text.minFontSize = clamp(candidate.text.minFontSize, 4, 200);
   candidate.text.maxFontSize = clamp(candidate.text.maxFontSize, candidate.text.minFontSize, 400);
   candidate.text.fontWeight = clampInteger(candidate.text.fontWeight, 100, 900);
   candidate.text.strokeWidth = clamp(candidate.text.strokeWidth, 0, 20);
   candidate.text.glowBlur = clamp(candidate.text.glowBlur, 0, 100);
+  candidate.text.fontFamily = sanitizeFontFamily(candidate.text.fontFamily, defaults.text.fontFamily);
+  candidate.text.strokeColor = sanitizeSvgPaint(candidate.text.strokeColor, defaults.text.strokeColor);
+  candidate.text.glowColor = sanitizeSvgPaint(candidate.text.glowColor, defaults.text.glowColor);
+  candidate.visualDepth.blockShadow.color = sanitizeSvgPaint(
+    candidate.visualDepth.blockShadow.color,
+    defaults.visualDepth.blockShadow.color,
+  );
+  candidate.visualDepth.textShadow.color = sanitizeSvgPaint(
+    candidate.visualDepth.textShadow.color,
+    defaults.visualDepth.textShadow.color,
+  );
   candidate.animation.durationMs = clamp(candidate.animation.durationMs, 100, 60_000);
   candidate.animation.staggerMs = clamp(candidate.animation.staggerMs, 0, 5_000);
 
@@ -238,6 +303,16 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
     };
   });
 
+  if (isRecord(value.generationLocks))
+    candidate.generationLocks = {
+      format: value.generationLocks.format !== false,
+      palette: value.generationLocks.palette !== false,
+      patterns: value.generationLocks.patterns !== false,
+      placement: value.generationLocks.placement === true,
+    };
+  candidate.lockedPlacements = normalizePlacements(value.lockedPlacements, candidate);
+  candidate.lockedTextPlacements = normalizePlacements(value.lockedTextPlacements, candidate)?.slice(0, 3);
+  candidate.cellEdits = normalizeCellEdits(value.cellEdits, candidate);
   return candidate;
 }
 
@@ -246,7 +321,7 @@ export type ConfigMigrateResult =
   | { ok: false; reason: 'future-schema' | 'invalid' };
 
 /**
- * Explicit 1→9 hops. Soft-merge in `normalizeConfig` still fills missing branches;
+ * Explicit 1→10 hops. Soft-merge in `normalizeConfig` still fills missing branches;
  * these steps document the shape changes and apply the few mechanical upgrades.
  *
  * - v1–v4: envelope / storage-key era; payload shape unchanged.
@@ -264,6 +339,7 @@ const MIGRATIONS: Record<number, (config: unknown) => unknown> = {
   6: identityMigration,
   7: migrate7to8,
   8: migrate8to9,
+  9: identityMigration,
 };
 
 function identityMigration(config: unknown): unknown {
@@ -346,7 +422,7 @@ function omitEqualDefaults(value: unknown, defaults: unknown): unknown {
   if (isRecord(defaults)) {
     if (!isRecord(value)) return value;
     const result: Record<string, unknown> = {};
-    for (const key of Object.keys(defaults)) {
+    for (const key of new Set([...Object.keys(defaults), ...Object.keys(value)])) {
       const compact = omitEqualDefaults(value[key], defaults[key]);
       if (compact !== undefined) result[key] = compact;
     }

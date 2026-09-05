@@ -1142,11 +1142,24 @@ export const PATTERN_DEFINITIONS: PatternDefinition[] = [
 
 let customPatternRegistry: PatternDefinition[] = [];
 let allDefsCache: PatternDefinition[] | null = null;
+const customPatternGroups = new Map<string, Set<string>>();
 
 export function registerCustomPatterns(patterns: PatternDefinition[]): void {
   const existingIds = new Set(patterns.map((p) => p.id));
   customPatternRegistry = [...customPatternRegistry.filter((p) => !existingIds.has(p.id)), ...patterns];
   allDefsCache = null; // invalidate cache
+}
+
+/** Atomically replace a named custom source so deleted imports leave the runtime registry. */
+export function replaceCustomPatternGroup(group: string, patterns: PatternDefinition[]): void {
+  const previousIds = customPatternGroups.get(group) ?? new Set<string>();
+  const nextIds = new Set(patterns.map((pattern) => pattern.id));
+  customPatternRegistry = customPatternRegistry.filter(
+    (pattern) => !previousIds.has(pattern.id) || nextIds.has(pattern.id),
+  );
+  registerCustomPatterns(patterns);
+  customPatternGroups.set(group, nextIds);
+  allDefsCache = null;
 }
 
 export function getPatternDefinition(id: string): PatternDefinition | undefined {

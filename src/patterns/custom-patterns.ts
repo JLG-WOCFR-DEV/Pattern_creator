@@ -87,14 +87,17 @@ function hasUsableKeyframes(keyframes: string): boolean {
 export function createAnimatedPattern(icon: ItsHoverIcon, options: IconPatternOptions = {}): PatternDefinition {
   const { supportsRotation = false, supportsFlip = false } = options;
 
-  const motions = icon.cssAnimations
-    .filter((anim) => anim.className && hasUsableKeyframes(anim.keyframes))
-    .map((anim) => ({
-      className: anim.className,
-      name: anim.name,
-      keyframes: anim.keyframes,
-      duration: Math.max(anim.duration, 0.2),
-    }));
+  const motions: NonNullable<NonNullable<PatternDefinition['cssAnimation']>['motions']> = [];
+  for (const anim of icon.cssAnimations) {
+    if (anim.className && hasUsableKeyframes(anim.keyframes)) {
+      motions.push({
+        className: anim.className,
+        name: anim.name,
+        keyframes: anim.keyframes,
+        duration: Math.max(anim.duration, 0.2),
+      });
+    }
+  }
   const hasAnimations = motions.length > 0 || icon.cssAnimations.length > 0;
   const result: PatternDefinition = {
     id: icon.id,

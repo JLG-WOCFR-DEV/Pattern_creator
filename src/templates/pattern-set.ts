@@ -117,3 +117,16 @@ export function togglePatternInConfig(config: GeneratorConfig, patternId: string
   const current = config.patternSet ?? inferPatternSetFromEnabled(config.enabledPatterns);
   return applyPatternSet(config, togglePatternInSet(current, patternId));
 }
+
+export function setPatternsEnabledInConfig(
+  config: GeneratorConfig,
+  patternIds: readonly string[],
+  enabled: boolean,
+): GeneratorConfig {
+  const next = new Set(resolveEnabledPatterns(config));
+  for (const patternId of patternIds) {
+    if (enabled) next.add(patternId);
+    else next.delete(patternId);
+  }
+  return applyEnabledPatternIds(config, [...next]);
+}

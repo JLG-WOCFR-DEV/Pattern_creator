@@ -1,3 +1,12 @@
+import type { ImportedIcon } from '../utils/svg-parser.js';
+
+export type DocumentResources = {
+  palette: PaletteSpec;
+  icons: ImportedIcon[];
+  /** Selection order preserves seeded layouts independently of the local library. */
+  patternOrder?: string[];
+};
+
 export type ColorRole =
   | 'canvasBg'
   | 'panelBg'
@@ -133,6 +142,8 @@ export type BlockAnimationSpec = {
 };
 
 export type PatternBlockSpec = {
+  /** Keeps a pinned motif's internal random geometry stable across generations. */
+  renderSeed?: string;
   id: string;
   patternId: string;
   col: number;
@@ -216,6 +227,7 @@ export type AnimationSpec = {
 };
 
 export type SceneSpec = {
+  resources?: DocumentResources;
   id: string;
   seed: string;
   canvas: CanvasSpec;
@@ -239,7 +251,16 @@ export type PatternSet = {
   extra: string[];
 };
 
+export type GenerationLocks = { format: boolean; palette: boolean; patterns: boolean; placement: boolean };
+export type PatternPlacement = Pick<PatternBlockSpec, 'col' | 'row' | 'colSpan' | 'rowSpan'>;
+export type CellEdit = { block: PatternBlockSpec; pinned: boolean };
+
 export type GeneratorConfig = {
+  generationLocks?: GenerationLocks;
+  lockedPlacements?: PatternPlacement[];
+  lockedTextPlacements?: PatternPlacement[];
+  cellEdits?: CellEdit[];
+  resources?: DocumentResources;
   seed: string;
   iconMode: 'simple' | 'animated';
   phosphorWeight: PhosphorWeight;

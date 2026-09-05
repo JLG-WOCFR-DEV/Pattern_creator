@@ -64,3 +64,22 @@ export function safeStorageSet(key: string, value: string): StorageWriteResult {
     return { ok: false, reason: 'unknown' };
   }
 }
+
+export function safeStorageGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function safeStorageRemove(key: string): StorageWriteResult {
+  try {
+    localStorage.removeItem(key);
+    return { ok: true };
+  } catch (error) {
+    if (isQuotaError(error)) return { ok: false, reason: 'quota' };
+    if (isBlockedError(error)) return { ok: false, reason: 'blocked' };
+    return { ok: false, reason: 'unknown' };
+  }
+}

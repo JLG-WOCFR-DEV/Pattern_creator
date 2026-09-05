@@ -164,7 +164,3 @@ export const COLOR_SETS: PaletteSpec[] = [
     },
   },
 ];
-
-export function getPalette(id: string): PaletteSpec {
-  return COLOR_SETS.find((p) => p.id === id) ?? COLOR_SETS[0]!;
-}

@@ -1,4 +1,6 @@
 import type { GeneratorConfig } from '../generator/types.js';
+import { reportPersistFailure, safeStorageGet, safeStorageSet } from '../utils/safe-storage.js';
+import { captureDocument } from './document-resources.js';
 
 export type ConfigTemplate = {
   id: string;
@@ -39,14 +41,14 @@ function uniquifyTemplates(templates: ConfigTemplate[]): { templates: ConfigTemp
 
 export function loadTemplates(): ConfigTemplate[] {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
+    const data = safeStorageGet(STORAGE_KEY);
     if (!data) return [];
     const parsed = JSON.parse(data);
     if (!Array.isArray(parsed)) return [];
     const valid = parsed.filter(isTemplate);
     const { templates, changed } = uniquifyTemplates(valid);
     if (changed) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
+      reportPersistFailure(safeStorageSet(STORAGE_KEY, JSON.stringify(templates)));
     }
     return templates;
   } catch {
@@ -55,6 +57,7 @@ export function loadTemplates(): ConfigTemplate[] {
 }
 
 export function saveTemplate(name: string, config: GeneratorConfig): ConfigTemplate | null {
+  config = captureDocument(config);
   try {
     const templates = loadTemplates();
     const now = Date.now();
@@ -74,8 +77,9 @@ export function saveTemplate(name: string, config: GeneratorConfig): ConfigTempl
       };
       templates.push(tmpl);
     }
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
-    return tmpl;
+    const result = safeStorageSet(STORAGE_KEY, JSON.stringify(templates));
+    reportPersistFailure(result);
+    return result.ok ? tmpl : null;
   } catch {
     return null;
   }
@@ -84,7 +88,7 @@ export function saveTemplate(name: string, config: GeneratorConfig): ConfigTempl
 export function deleteTemplate(id: string): void {
   try {
     const templates = loadTemplates().filter((t) => t.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(templates));
+    reportPersistFailure(safeStorageSet(STORAGE_KEY, JSON.stringify(templates)));
   } catch {
     // ignore
   }

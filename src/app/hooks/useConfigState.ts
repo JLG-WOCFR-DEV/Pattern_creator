@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GeneratorConfig, SceneSpec } from '../../generator/types.js';
 import { generateScene } from '../../generator/generateScene.js';
 import { applyUsagePreset } from '../usage-presets.js';
-import { generateSceneWithPacks, iconPacksReadyForConfig, ensureIconPacksForConfig } from '../icon-pack-runtime.js';
+import {
+  generateSceneWithPacks,
+  iconPacksReadyForConfig,
+  ensureIconPacksForConfig,
+  syncImportedPatterns,
+} from '../icon-pack-runtime.js';
 import { loadConfig, saveConfig } from '../../templates/config-persistence.js';
 import { clearUrlHash, decodeConfigFromUrl } from '../../templates/url-share.js';
 import { pushHistory, takeRedo, takeUndo } from '../config-history.js';
@@ -18,21 +23,25 @@ export interface ConfigState {
   config: GeneratorConfig;
   configRef: React.RefObject<GeneratorConfig>;
   redo: () => void;
+  regenerateScene: () => void;
   scene: SceneSpec;
   setScene: React.Dispatch<React.SetStateAction<SceneSpec>>;
   undo: () => void;
 }
 
 export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
-  const [config, setConfig] = useState<GeneratorConfig>(() => {
+  const [fromSharedLink] = useState(() => Boolean(window.location.hash));
+  const [initialConfig] = useState<GeneratorConfig>(() => {
     const initial =
       decodeConfigFromUrl(defaultConfig) ??
       loadConfig(defaultConfig) ??
       applyUsagePreset(defaultConfig, 'soft-dawn').config;
+    syncImportedPatterns();
     void ensureIconPacksForConfig(initial);
     return initial;
   });
-  const [scene, setScene] = useState<SceneSpec>(() => generateScene(config));
+  const [config, setConfig] = useState(initialConfig);
+  const [scene, setScene] = useState<SceneSpec>(() => generateScene(initialConfig));
   const [history, setHistory] = useState<GeneratorConfig[]>([]);
   const [future, setFuture] = useState<GeneratorConfig[]>([]);
   const configRef = useRef(config);
@@ -59,10 +68,11 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     futureRef.current = future;
   }, [future]);
   useEffect(() => {
-    if (window.location.hash) clearUrlHash();
-    saveConfig(configRef.current);
+    // Viewing a shared creation must not replace the recipient's local draft.
+    if (fromSharedLink) clearUrlHash();
+    else saveConfig(configRef.current);
     return () => clearTimeout(sceneTimerRef.current);
-  }, []);
+  }, [fromSharedLink]);
 
   useEffect(() => {
     if (iconPacksReadyForConfig(configRef.current)) return;
@@ -112,6 +122,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const undo = useCallback(() => {
     const next = takeUndo(historyRef.current, futureRef.current, configRef.current);
     if (!next) return;
+    clearTimeout(sceneTimerRef.current);
     setHistory(next.history);
     setFuture(next.future);
     configRef.current = next.current;
@@ -123,12 +134,18 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const redo = useCallback(() => {
     const next = takeRedo(historyRef.current, futureRef.current, configRef.current);
     if (!next) return;
+    clearTimeout(sceneTimerRef.current);
     setHistory(next.history);
     setFuture(next.future);
     configRef.current = next.current;
     setConfig(next.current);
     saveConfig(next.current);
     applyGeneratedScene(next.current);
+  }, [applyGeneratedScene]);
+
+  const regenerateScene = useCallback(() => {
+    clearTimeout(sceneTimerRef.current);
+    applyGeneratedScene(configRef.current);
   }, [applyGeneratedScene]);
 
   return {
@@ -141,6 +158,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     config,
     configRef,
     redo,
+    regenerateScene,
     scene,
     setScene,
     undo,

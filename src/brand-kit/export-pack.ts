@@ -137,24 +137,24 @@ export function createBrandPackManifest(
   const failedLabels = new Set(failed);
   const exportedNames = options.exportedFilenames;
 
-  const files: BrandPackFileEntry[] = items
-    .filter((item) => {
-      if (failedLabels.has(item.label)) return false;
-      if (exportedNames && !exportedNames.has(item.filename)) return false;
-      return true;
-    })
-    .map((item) => ({
-      formatId: item.formatId,
-      label: item.label,
-      filename: item.filename,
-      width: item.config.canvas.width,
-      height: item.config.canvas.height,
-      aspectRatio: item.config.canvas.aspectRatio,
-      rasterScale: BRAND_PACK_RASTER_SCALE,
-      seed: item.config.seed,
-      paletteId: item.config.paletteId,
-      logoMark,
-    }));
+  const files: BrandPackFileEntry[] = items.flatMap((item) => {
+    if (failedLabels.has(item.label)) return [];
+    if (exportedNames && !exportedNames.has(item.filename)) return [];
+    return [
+      {
+        formatId: item.formatId,
+        label: item.label,
+        filename: item.filename,
+        width: item.config.canvas.width,
+        height: item.config.canvas.height,
+        aspectRatio: item.config.canvas.aspectRatio,
+        rasterScale: BRAND_PACK_RASTER_SCALE,
+        seed: item.config.seed,
+        paletteId: item.config.paletteId,
+        logoMark,
+      },
+    ];
+  });
 
   return {
     kind: BRAND_PACK_MANIFEST_KIND,
@@ -206,22 +206,31 @@ export async function exportBrandPackPngs(
   const exportedFilenames = new Set<string>();
   const zipEntries: Array<{ name: string; bytes: Uint8Array }> = [];
 
-  for (let index = 0; index < items.length; index++) {
-    const item = items[index]!;
-    options.onProgress?.(index + 1, items.length, item.label);
-    try {
-      const svg = renderBrandPackSvg(item.config, kit, options.logoPlacement);
-      const blob = await rasterizePng(svg);
-      if (!isRasterBlob(blob, 'image/png')) {
-        failed.push(item.label);
-        continue;
+  let completed = 0;
+  const renderedItems = await Promise.all(
+    items.map(async (item) => {
+      try {
+        const svg = renderBrandPackSvg(item.config, kit, options.logoPlacement);
+        const blob = await rasterizePng(svg);
+        if (!isRasterBlob(blob, 'image/png')) return { item, bytes: null };
+        return { item, bytes: new Uint8Array(await blob.arrayBuffer()) };
+      } catch {
+        return { item, bytes: null };
+      } finally {
+        completed += 1;
+        options.onProgress?.(completed, items.length, item.label);
       }
-      zipEntries.push({ name: item.filename, bytes: new Uint8Array(await blob.arrayBuffer()) });
-      exportedFilenames.add(item.filename);
-      exported += 1;
-    } catch {
+    }),
+  );
+
+  for (const { item, bytes } of renderedItems) {
+    if (!bytes) {
       failed.push(item.label);
+      continue;
     }
+    zipEntries.push({ name: item.filename, bytes });
+    exportedFilenames.add(item.filename);
+    exported += 1;
   }
 
   const manifest = createBrandPackManifest(base, kit, items, {

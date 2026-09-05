@@ -1,14 +1,17 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import { parseSvg, saveImportedIcon, getImportedIcons, deleteImportedIcon } from '../utils/svg-parser.js';
 import type { ImportedIcon, VectorPrimitive } from '../utils/svg-parser.js';
 import { primitiveToSvg } from '../renderers/svg/SvgRenderer.js';
 import { importStyles, buttonStyles, checkboxStyles } from '../styles/components.stylex';
+import { syncImportedPatterns } from './icon-pack-runtime.js';
 
 interface ImportIconsProps {
   onImport: () => void;
 }
+
+type ImportCandidate = { icon: ImportedIcon; error?: never } | { error: string; icon?: never };
 
 const AUTO_MAP_COLORS = new Set(['#000', '#000000', 'black', '#fff', '#ffffff', 'white']);
 
@@ -39,6 +42,8 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [previewIcon, setPreviewIcon] = useState<ImportedIcon | null>(null);
   const [autoMap, setAutoMap] = useState(true);
+  const [importError, setImportError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const showPreview = useCallback((icon: ImportedIcon) => {
     setPreviewIcon(icon);
@@ -46,34 +51,56 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
 
   const handleFiles = useCallback(
     (files: FileList | null) => {
-      if (!files) return;
-
-      void Promise.all(
-        Array.from(files).map(async (file) => {
-          if (file.type !== 'image/svg+xml' && !file.name.endsWith('.svg')) return;
-
-          try {
-            const svgString = await file.text();
-            if (!svgString) return;
-
-            const result = parseSvg(svgString);
-            const primitives = autoMap ? result.primitives.map(autoMapPrimitiveColors) : result.primitives;
-            const icon: ImportedIcon = {
-              id: `imported-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-              name: file.name.replace('.svg', ''),
-              primitives,
-              viewBox: result.viewBox,
-              createdAt: Date.now(),
-            };
-            saveImportedIcon(icon);
-            setIcons(getImportedIcons());
-            setPreviewIcon(icon);
-            onImport();
-          } catch (err) {
-            console.error('Failed to parse SVG:', err);
+      if (!files || files.length === 0) return;
+      setImportError('');
+      void (async () => {
+        const candidates: ImportCandidate[] = await Promise.all(
+          Array.from(files).map(async (file, index) => {
+            if (file.type !== 'image/svg+xml' && !file.name.toLowerCase().endsWith('.svg')) {
+              return { error: `${file.name}: choose an SVG file.` };
+            }
+            try {
+              const svgString = await file.text();
+              if (!svgString) throw new Error('The file is empty.');
+              const result = parseSvg(svgString);
+              const primitives = autoMap ? result.primitives.map(autoMapPrimitiveColors) : result.primitives;
+              return {
+                icon: {
+                  id: `imported-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+                  name: file.name.replace(/\.svg$/iu, ''),
+                  primitives,
+                  viewBox: result.viewBox,
+                  createdAt: Date.now(),
+                } satisfies ImportedIcon,
+              };
+            } catch (error) {
+              return {
+                error: `${file.name}: ${error instanceof Error ? error.message : 'The SVG could not be imported.'}`,
+              };
+            }
+          }),
+        );
+        const errors: string[] = [];
+        let lastImported: ImportedIcon | null = null;
+        for (const candidate of candidates) {
+          if (candidate.error !== undefined) {
+            errors.push(candidate.error);
+            continue;
           }
-        }),
-      );
+          if (!saveImportedIcon(candidate.icon)) {
+            errors.push(`${candidate.icon.name}: the icon could not be saved.`);
+            continue;
+          }
+          lastImported = candidate.icon;
+        }
+        if (lastImported) {
+          syncImportedPatterns();
+          setIcons(getImportedIcons());
+          setPreviewIcon(lastImported);
+          onImport();
+        }
+        setImportError(errors.join(' '));
+      })();
     },
     [onImport, autoMap],
   );
@@ -99,6 +126,7 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
   const handleDelete = useCallback(
     (id: string) => {
       deleteImportedIcon(id);
+      syncImportedPatterns();
       const remaining = getImportedIcons();
       setIcons(remaining);
       setPreviewIcon((prev) => (prev?.id === id ? (remaining[0] ?? null) : prev));
@@ -116,21 +144,33 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
         onDragLeave={handleDragLeave}
       >
         <input
+          ref={fileInputRef}
           type="file"
           accept=".svg,image/svg+xml"
           multiple
           onChange={(e) => handleFiles(e.target.files)}
           {...stylex.props(importStyles.fileInput)}
-          id="svg-import"
         />
-        <label htmlFor="svg-import" {...stylex.props(importStyles.dropLabel)}>
-          <div {...stylex.props(importStyles.dropContent)}>
-            <div {...stylex.props(importStyles.dropIcon)}>⬇</div>
-            <div {...stylex.props(importStyles.dropText)}>Drop SVG files here or click to browse</div>
-            <div {...stylex.props(importStyles.dropHint)}>Supports Phosphor, Font Awesome, and other SVG icons</div>
+        <div {...stylex.props(importStyles.dropContent)}>
+          <div {...stylex.props(importStyles.dropText)}>Drop SVG files here</div>
+          <Button
+            {...stylex.props(buttonStyles.base)}
+            onClick={() => fileInputRef.current?.click()}
+            aria-describedby="svg-import-hint"
+          >
+            Browse SVG files
+          </Button>
+          <div id="svg-import-hint" {...stylex.props(importStyles.dropHint)}>
+            Safe paths and basic vector shapes, up to 1 MB per file
           </div>
-        </label>
+        </div>
       </div>
+
+      {importError && (
+        <div role="alert" {...stylex.props(importStyles.error)}>
+          {importError}
+        </div>
+      )}
 
       <label {...stylex.props(checkboxStyles.controlRow)} style={{ marginTop: 8, cursor: 'pointer' }}>
         <span {...stylex.props(checkboxStyles.controlLabel)} style={{ fontSize: 12 }}>
@@ -174,31 +214,26 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
               <div
                 key={icon.id}
                 {...stylex.props(importStyles.item, previewIcon?.id === icon.id && importStyles.itemSelected)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select ${icon.name}`}
-                onClick={() => showPreview(icon)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    showPreview(icon);
-                  }
-                }}
               >
-                <div
-                  {...stylex.props(importStyles.itemPreview)}
-                  className="imported-item-preview"
-                  dangerouslySetInnerHTML={{ __html: renderPreviewSvg(icon) }}
-                />
-                <div {...stylex.props(importStyles.name)}>{icon.name}</div>
+                <button
+                  type="button"
+                  {...stylex.props(importStyles.itemSelect)}
+                  aria-pressed={previewIcon?.id === icon.id}
+                  onClick={() => showPreview(icon)}
+                >
+                  <span
+                    {...stylex.props(importStyles.itemPreview)}
+                    className="imported-item-preview"
+                    dangerouslySetInnerHTML={{ __html: renderPreviewSvg(icon) }}
+                  />
+                  <span {...stylex.props(importStyles.name)}>{icon.name}</span>
+                </button>
                 <Button
                   {...stylex.props(buttonStyles.iconBtn)}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete(icon.id);
-                  }}
+                  aria-label={`Delete ${icon.name}`}
+                  onClick={() => handleDelete(icon.id)}
                 >
-                  ✕
+                  Delete
                 </Button>
               </div>
             ))}

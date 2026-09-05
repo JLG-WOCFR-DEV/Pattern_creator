@@ -32,6 +32,8 @@ type PatternSource = 'built-in' | 'custom' | 'packs' | 'animated';
 interface PatternCatalogProps {
   enabledPatterns: string[];
   onToggle: (patternId: string) => void;
+  onSetEnabled: (patternIds: readonly string[], enabled: boolean) => void;
+  onPatternsChanged: () => void;
   paletteId: string;
   open: boolean;
   onClose: () => void;
@@ -108,6 +110,8 @@ function CatalogTabs({ activeSource, animatedCount, customCount, onSourceChange,
 export function PatternCatalog({
   enabledPatterns,
   onToggle,
+  onSetEnabled,
+  onPatternsChanged,
   paletteId,
   open,
   onClose,
@@ -127,7 +131,10 @@ export function PatternCatalog({
     return getImportedIcons();
   }, [open, importRefresh]);
 
-  const handleImported = useCallback(() => setImportRefresh((c) => c + 1), []);
+  const handleImported = useCallback(() => {
+    setImportRefresh((count) => count + 1);
+    onPatternsChanged();
+  }, [onPatternsChanged]);
 
   useEffect(() => {
     if (!open) return;
@@ -271,9 +278,10 @@ export function PatternCatalog({
 
   const toggleAll = () => {
     const allEnabled = filteredPatterns.every((pattern) => enabledSet.has(pattern.id));
-    for (const pattern of filteredPatterns) {
-      if (enabledSet.has(pattern.id) === allEnabled) onToggle(pattern.id);
-    }
+    onSetEnabled(
+      filteredPatterns.map((pattern) => pattern.id),
+      !allEnabled,
+    );
   };
 
   return (

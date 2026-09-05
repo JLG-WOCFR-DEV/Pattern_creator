@@ -1,11 +1,21 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
+import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
 import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
-import { appStyles, assetGeneratorContainerStyles, paletteEditorContainerStyles } from '../styles/components.stylex';
+import {
+  appStyles,
+  assetGeneratorContainerStyles,
+  paletteEditorContainerStyles,
+  buttonStyles,
+  inputStyles,
+} from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
+import { studioStyles } from '../styles/studio.stylex';
 import { appendClassName } from './append-class-name.js';
 import { CanvasViewport } from './CanvasViewport.js';
+import { CellEditor } from './CellEditor.js';
+import { ContextPreview, type PreviewContext } from './ContextPreview.js';
 import { VariantComparator } from './VariantComparator.js';
 import type { AppMode, MobileView } from './workspace-types.js';
 
@@ -19,11 +29,15 @@ interface WorkspaceCanvasProps {
   canUndo: boolean;
   compareOpen: boolean;
   config: GeneratorConfig;
+  contextSvg: string;
   mobileView: MobileView;
   mode: AppMode;
   onChooseVariant: (config: GeneratorConfig) => void;
+  onConfigChange: (config: GeneratorConfig) => void;
+  onStartCellEditing: () => void;
   onCloseComparator: () => void;
   onClosePaletteEditor: () => void;
+  onPaletteChange: (palette?: SceneSpec['palette']) => void;
   onCopySeed: () => void;
   onStatusMessage?: (message: string) => void;
   onRedo: () => void;
@@ -34,49 +48,36 @@ interface WorkspaceCanvasProps {
   previewMountKey: string;
   seamGrid: { enabled: boolean; repeats: number; tileHeight: number; tileWidth: number };
   seamlessPreviewSvg: string;
+  shareView?: boolean;
 }
 
-export function WorkspaceCanvas({
-  activePaletteId,
-  canRedo,
-  canUndo,
-  compareOpen,
-  config,
-  mobileView,
-  mode,
-  onChooseVariant,
-  onCloseComparator,
-  onClosePaletteEditor,
-  onCopySeed,
-  onRedo,
-  onSelectPalette,
-  onStatusMessage,
-  onUndo,
-  scene,
-  previewAnimState,
-  previewMountKey,
-  seamGrid,
-  seamlessPreviewSvg,
-}: WorkspaceCanvasProps) {
+export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
+  const {
+    activePaletteId,
+    compareOpen,
+    config,
+    mobileView,
+    mode,
+    onChooseVariant,
+    onCloseComparator,
+    onClosePaletteEditor,
+    onPaletteChange,
+    onSelectPalette,
+    onStatusMessage,
+    scene,
+    seamlessPreviewSvg,
+    shareView = false,
+  } = props;
   return (
     <main
       id="main-content"
-      {...stylex.props(appStyles.canvasArea, mobileView === 'controls' && workspaceStyles.mobileHidden)}
-    >
-      {mode === 'live' && !compareOpen && (
-        <CanvasViewport
-          animState={previewAnimState}
-          ariaLabel={`Generated ${config.canvas.width} by ${config.canvas.height} pattern with ${scene.blocks.length} elements`}
-          canRedo={canRedo}
-          canUndo={canUndo}
-          mountKey={previewMountKey}
-          onRedo={onRedo}
-          onUndo={onUndo}
-          scene={scene}
-          seamGrid={seamGrid}
-          svg={seamlessPreviewSvg}
-        />
+      {...stylex.props(
+        appStyles.canvasArea,
+        shareView && workspaceStyles.shareViewCanvas,
+        mobileView === 'controls' && workspaceStyles.mobileHidden,
       )}
+    >
+      {mode === 'live' && !compareOpen && <ArtworkWorkspace {...props} />}
       {mode === 'live' && compareOpen && (
         <VariantComparator
           config={config}
@@ -100,6 +101,13 @@ export function WorkspaceCanvas({
       )}
       {mode === 'palette-editor' && (
         <div {...stylex.props(paletteEditorContainerStyles.container)}>
+          <div {...stylex.props(studioStyles.mobileEditorMini)}>
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(seamlessPreviewSvg)}`}
+              alt="Current creation preview"
+              {...stylex.props(studioStyles.mobileMini)}
+            />
+          </div>
           <Suspense
             fallback={
               <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
@@ -109,8 +117,9 @@ export function WorkspaceCanvas({
           >
             <PaletteEditor
               activePaletteId={activePaletteId}
+              activePalette={scene.palette}
               onSelect={onSelectPalette}
-              onChange={() => {}}
+              onChange={onPaletteChange}
               onClose={onClosePaletteEditor}
             />
           </Suspense>
@@ -118,6 +127,13 @@ export function WorkspaceCanvas({
       )}
       {mode === 'brand-kit' && (
         <div {...stylex.props(paletteEditorContainerStyles.container)}>
+          <div {...stylex.props(studioStyles.mobileEditorMini)}>
+            <img
+              src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(seamlessPreviewSvg)}`}
+              alt="Current creation preview"
+              {...stylex.props(studioStyles.mobileMini)}
+            />
+          </div>
           <Suspense
             fallback={
               <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
@@ -129,7 +145,106 @@ export function WorkspaceCanvas({
           </Suspense>
         </div>
       )}
-      {mode === 'live' && !compareOpen && (
+    </main>
+  );
+}
+
+function ArtworkWorkspace({
+  config,
+  contextSvg,
+  canRedo,
+  canUndo,
+  onConfigChange,
+  onRedo,
+  onUndo,
+  onCopySeed,
+  onStartCellEditing,
+  scene,
+  previewAnimState,
+  previewMountKey,
+  seamGrid,
+  seamlessPreviewSvg,
+  shareView = false,
+}: WorkspaceCanvasProps) {
+  const [cellEditing, setCellEditing] = useState(false);
+  const [previewContext, setPreviewContext] = useState<PreviewContext>('artwork');
+  const [selectedPosition, setSelectedPosition] = useState<{ col: number; row: number } | null>(null);
+  const selectedCell = scene.blocks.find(
+    (block) =>
+      block.patternId !== 'cell-background' &&
+      block.col === selectedPosition?.col &&
+      block.row === selectedPosition?.row,
+  );
+  const selectCell = useCallback(
+    (id: string) => {
+      const block = scene.blocks.find((item) => item.id === id);
+      if (block) setSelectedPosition({ col: block.col, row: block.row });
+    },
+    [scene],
+  );
+  return (
+    <>
+      {(previewContext === 'artwork' || shareView) && (
+        <CanvasViewport
+          editing={cellEditing && !shareView}
+          selectedCellId={selectedCell?.id}
+          onSelectCell={selectCell}
+          animState={previewAnimState}
+          ariaLabel={`Generated ${config.canvas.width} by ${config.canvas.height} pattern with ${scene.blocks.length} elements`}
+          canRedo={canRedo}
+          canUndo={canUndo}
+          mountKey={previewMountKey}
+          onRedo={onRedo}
+          onUndo={onUndo}
+          scene={scene}
+          seamGrid={seamGrid}
+          svg={seamlessPreviewSvg}
+        />
+      )}
+      {!shareView && (
+        <>
+          <div {...stylex.props(studioStyles.viewControls)}>
+            <select
+              aria-label="Preview context"
+              value={previewContext}
+              onChange={(event) => {
+                setPreviewContext(event.target.value as PreviewContext);
+                setCellEditing(false);
+              }}
+              {...stylex.props(inputStyles.textInput, studioStyles.contextSelect)}
+            >
+              <option value="artwork">Artwork</option>
+              <option value="hero">Hero with text</option>
+              <option value="social">Social post</option>
+              <option value="repeat">Repeating background</option>
+            </select>
+            {previewContext === 'artwork' && (
+              <Button
+                {...stylex.props(buttonStyles.base, cellEditing && buttonStyles.active)}
+                aria-pressed={cellEditing}
+                onClick={() => {
+                  if (!cellEditing) onStartCellEditing();
+                  setCellEditing((editing) => !editing);
+                }}
+              >
+                Edit cells
+              </Button>
+            )}
+          </div>
+          {previewContext !== 'artwork' && <ContextPreview svg={contextSvg} context={previewContext} />}
+          {cellEditing && (
+            <CellEditor
+              config={config}
+              scene={scene}
+              selected={selectedCell}
+              onSelect={selectCell}
+              onChange={onConfigChange}
+              onClose={() => setCellEditing(false)}
+            />
+          )}
+        </>
+      )}
+      {previewContext === 'artwork' && (
         <div {...appendClassName(stylex.props(appStyles.infoOverlay), 'info-overlay')}>
           <span>
             {config.canvas.width}×{config.canvas.height}
@@ -149,6 +264,6 @@ export function WorkspaceCanvas({
           </button>
         </div>
       )}
-    </main>
+    </>
   );
 }

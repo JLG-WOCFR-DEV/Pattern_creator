@@ -2,7 +2,8 @@ import { useCallback } from 'react';
 import type { GeneratorConfig } from '../../generator/types.js';
 import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 import { createRandomSeed } from '../random-seed.js';
-import { getAllPalettes } from '../../palettes/palette-manager.js';
+import { generateVariation } from '../../generator/variation.js';
+import { getAllPalettes, getPalette, getPaletteById } from '../../palettes/palette-manager.js';
 import type { GallerySnapshot } from '../../templates/gallery-manager.js';
 import type { ConfigTemplate } from '../../templates/template-manager.js';
 import type { ConfigState } from './useConfigState.js';
@@ -35,7 +36,7 @@ export function useAppCommands({
 
   const randomSeed = useCallback(() => {
     const seed = createRandomSeed();
-    commitConfig({ ...configRef.current, seed });
+    commitConfig(generateVariation(configRef.current, seed));
     handleTransition();
   }, [commitConfig, configRef, handleTransition]);
 
@@ -68,11 +69,26 @@ export function useAppCommands({
     const palettes = getAllPalettes();
     const index = palettes.findIndex((palette) => palette.id === configRef.current.paletteId);
     const next = palettes[(index + 1) % palettes.length]!;
-    commitConfig({ ...configRef.current, paletteId: next.id });
+    const current = configRef.current;
+    commitConfig({
+      ...current,
+      paletteId: next.id,
+      resources: { ...current.resources, palette: next, icons: current.resources?.icons ?? [] },
+    });
   }, [commitConfig, configRef]);
 
   const selectPalette = useCallback(
-    (paletteId: string) => commitConfig({ ...configRef.current, paletteId }),
+    (paletteId: string) => {
+      const current = configRef.current;
+      const palette =
+        getPaletteById(paletteId) ??
+        (current.resources?.palette.id === paletteId ? current.resources.palette : getPalette(paletteId));
+      commitConfig({
+        ...current,
+        paletteId,
+        resources: { ...current.resources, palette, icons: current.resources?.icons ?? [] },
+      });
+    },
     [commitConfig, configRef],
   );
 

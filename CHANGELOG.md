@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — audit roadmap, 2026-09-05
+
+- Added a permanent creation bar, real look/saved thumbnails, stable export settings with dimensions and 1×/2× raster scale, live Palette/Brand previews and a compact mobile palette strip.
+- Added self-contained project files, explicit optional logo inclusion, atomic imports, previous-document recovery, and faithful palette/motif resources in saved creations and shared links. Removed automatic eviction of the oldest creation at 25 saves.
+- Added generation locks, persistent variant favorites/names/search/selected PNG export, and per-cell replacement/rotation/pinning with undo/redo and project/share persistence.
+- Added hero, social and repeating-background context previews. Flat preview now affects display only and survives editing-mode switches.
+- Fixed malformed nested look imports, partial hex/name input, mutable palette references, truncated SVG thumbnails, active-tab hover contrast and mobile anchor offsets. Shared preview entry no longer overwrites the recipient’s draft.
+- Simplified entrance/continuous animation controls and improved keyboard access to palettes and editable SVG cells. Local browser-test servers are managed exclusively through Portly; disposable Linux CI fixtures remain automated.
+- Validation evidence and accepted scope: `ROADMAP_IA_EFFORT.md`, `output/roadmap-2026-09-05/`.
+
 ## Unreleased
 
 ### Added
@@ -13,6 +23,14 @@
 
 - Native color pickers no longer receive 8-digit look shadow hex (`#00000026`), which spammed console warnings on every Play frame.
 - Starter templates no longer share one `Date.now()` id, so Advanced Templates stops warning about duplicate React keys.
+- Shared configurations, imported icons, stored gallery SVGs, custom palette colors, and renderer attributes are validated or escaped before SVG injection; a restrictive CSP adds a second boundary.
+- Canvas dimensions are authoritative across generation, persistence, share links, and every export; non-uniform grid and manual text fields survive round trips.
+- Custom palettes regenerate the live scene, imported icon deletion updates the runtime registry, and exports regenerate from the latest committed configuration.
+- Pattern bulk toggles and uniform-grid changes use one history/persistence commit instead of hundreds of intermediate writes.
+- Compare focus, look roving focus, gradient sliders, Palette Editor labels, SVG import controls, 200% zoom panning, mobile target sizes, and 1280px palette overflow are corrected.
+- Gallery and Catalog lazy chunks stay unloaded until opened; animation playback no longer drives the entire Create sidebar at frame rate.
+- Playwright now covers the production bundle at 390, 768, desktop, and 1920 widths; GitHub Actions runs the quality and browser release gates.
+- `lint:all` is now a usable zero-warning correctness gate; noisy complexity and generated-asset advice remains available through `lint:advisory`.
 
 ## 1.3.0 — 2026-08-13
 

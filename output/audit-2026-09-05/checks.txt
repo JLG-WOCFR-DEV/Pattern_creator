@@ -1,0 +1,15 @@
+Audit du 5 septembre 2026 — état courant du workspace, changements préexistants inclus.
+
+npm run check (via Portly tmp_efd4c9b1): PASS
+- TypeScript et build Vite: PASS
+- Vitest: 57 fichiers, 332 tests PASS
+- oxlint: PASS
+- dprint check: PASS
+
+npx vitest run --config output/audit-2026-09-05/vitest.config.ts
+(via Portly tmp_7bdc92e0): 5 témoins de défauts reproduits, 5 PASS.
+Ces assertions décrivent les bugs actuels. Leur réussite ne signifie pas que les bugs sont corrigés.
+
+Navigation manuelle: navigateur intégré Codex, aperçu Vite local sur 127.0.0.1:3007,
+supervisé par Portly tmp_d295c370. Viewports 1280×800 et 390×844.
+Les E2E Playwright existants n'ont pas été exécutés.

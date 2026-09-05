@@ -202,6 +202,7 @@ function TransitionControls({ motion, onChange }: { motion: MotionConfig; onChan
 }
 
 export interface MotionAuthoringProps {
+  entranceControls?: React.ReactNode;
   config: GeneratorConfig;
   handlers: Pick<ConfigHandlers, 'commitConfig' | 'updateConfig'>;
   /** Active Create timeline phase — emphasizes reveal vs loop groups. */
@@ -234,11 +235,12 @@ export function MotionEssentials({
   onLoopModeChange,
   onReplay,
   onTestTransition,
+  entranceControls,
 }: MotionAuthoringProps) {
   const updateMotion: UpdateMotion = (next) => handlers.updateConfig('motion', next);
   const updateReveal = (next: Partial<MotionConfig['reveal']>) =>
     updateMotion({ ...config.motion, reveal: { ...config.motion.reveal, ...next } });
-  const keepMoving = config.motion.loop.mode !== 'none';
+  const keepMoving = config.animation.mode === 'loop' && config.motion.loop.mode !== 'none';
   const instant = isInstantPlacement(config);
   const setLoopMode = (mode: MotionLoopMode) => commitLoopMode({ config, handlers, onLoopModeChange }, mode);
   const focus = phase ? motionPhaseFocus(phase) : null;
@@ -246,7 +248,7 @@ export function MotionEssentials({
   return (
     <div aria-label="Motion essentials" {...stylex.props(motionStyles.essentials)}>
       <div {...stylex.props(formControlStyles.phaseGroup, focus === 'reveal' && formControlStyles.phaseGroupActive)}>
-        <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Reveal (entrance)</span>
+        <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Entrance</span>
         {instant ? (
           <p {...stylex.props(motionStyles.hint)}>
             Appear is Instant — the grid pops in together. Switch Appear to Stagger to choose a recipe.
@@ -273,9 +275,10 @@ export function MotionEssentials({
             />
           </>
         )}
+        {entranceControls}
       </div>
       <div {...stylex.props(formControlStyles.phaseGroup, focus === 'loop' && formControlStyles.phaseGroupActive)}>
-        <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Loop (continuous)</span>
+        <span {...stylex.props(formControlStyles.phaseGroupLabel)}>Continuous motion</span>
         <CheckboxInput
           label="Keep moving"
           value={keepMoving}
@@ -290,12 +293,10 @@ export function MotionEssentials({
           />
         )}
       </div>
-      <div {...stylex.props(motionStyles.actionRow)}>
-        <MotionAction primary onClick={onReplay}>
-          Replay
-        </MotionAction>
+      <details>
+        <summary>Transition preview</summary>
         <MotionAction onClick={onTestTransition}>Test transition</MotionAction>
-      </div>
+      </details>
     </div>
   );
 }

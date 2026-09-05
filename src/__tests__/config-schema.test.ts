@@ -145,6 +145,22 @@ describe('normalizeConfig', () => {
     expect(normalizeConfig(unwrapConfig(envelope), defaults)).toEqual(defaults);
   });
 
+  it('preserves optional grid geometry and manual text placement', () => {
+    const custom = {
+      ...defaults,
+      grid: { ...defaults.grid, uniformGrid: false, columnWidths: [40, 60], rowHeights: [30, 70] },
+      text: { ...defaults.text, placement: 'manual' as const, manual: { col: 1, row: 2, colSpan: 3, rowSpan: 2 } },
+    };
+    const normalized = normalizeConfig(custom, defaults);
+    expect(normalized?.grid.columnWidths).toEqual([40, 60]);
+    expect(normalized?.grid.rowHeights).toEqual([30, 70]);
+    expect(normalized?.text.manual).toEqual({ col: 1, row: 2, colSpan: 3, rowSpan: 2 });
+    expect(compactConfig(custom, defaults)).toMatchObject({
+      grid: { columnWidths: [40, 60], rowHeights: [30, 70] },
+      text: { manual: { col: 1, row: 2, colSpan: 3, rowSpan: 2 }, placement: 'manual' },
+    });
+  });
+
   it('accepts a legacy flat payload without a version envelope', () => {
     const result = migrate({ seed: 'legacy-flat', grid: { cols: 8 } });
     expect(result.ok).toBe(true);

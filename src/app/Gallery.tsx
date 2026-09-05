@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Dialog } from '@base-ui/react/dialog';
 import { Button } from '@base-ui/react/button';
@@ -10,11 +10,15 @@ import {
   saveSnapshot,
   deleteSnapshot,
   restoreSnapshot,
+  createGalleryThumbnail,
+  isRasterThumbnail,
   type GallerySnapshot,
 } from '../templates/gallery-manager.js';
 import { persistFailureMessage } from '../utils/safe-storage.js';
 import { catalogStyles, galleryStyles, buttonStyles, templateStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
+import { generateSceneWithPacks } from './icon-pack-runtime.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 
 interface GalleryProps {
   config: GeneratorConfig;
@@ -33,26 +37,39 @@ const TAG_LABELS: Record<GalleryTag, string> = {
   custom: 'Custom',
 };
 
-export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryProps) {
-  const [snapshots, setSnapshots] = useState(() => loadGallery(DEFAULT_CONFIG));
-  const [saveName, setSaveName] = useState('');
-  const [showSave, setShowSave] = useState(false);
-  const [pendingDelete, setPendingDelete] = useState<GallerySnapshot | null>(null);
-  const [filterTag, setFilterTag] = useState<GalleryTag | 'all'>('all');
-  const [saveError, setSaveError] = useState('');
+type GalleryState = {
+  filterTag: GalleryTag | 'all';
+  pendingDelete: GallerySnapshot | null;
+  saveError: string;
+  saveName: string;
+  showSave: boolean;
+  snapshots: GallerySnapshot[];
+};
 
-  useEffect(() => {
-    if (!open) return;
-    setSnapshots(loadGallery(DEFAULT_CONFIG));
-    setShowSave(false);
-    setSaveName('');
-    setFilterTag('all');
-    setSaveError('');
-  }, [open]);
+function createGalleryState(): GalleryState {
+  return {
+    filterTag: 'all',
+    pendingDelete: null,
+    saveError: '',
+    saveName: '',
+    showSave: false,
+    snapshots: loadGallery(DEFAULT_CONFIG),
+  };
+}
+
+function galleryReducer(state: GalleryState, patch: Partial<GalleryState>): GalleryState {
+  return { ...state, ...patch };
+}
+
+export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
+  const savingRef = useRef(false);
+  const [saving, setSaving] = useState(false);
+  const [state, updateState] = useReducer(galleryReducer, undefined, createGalleryState);
+  const { filterTag, pendingDelete, saveError, saveName, showSave, snapshots } = state;
 
   useEffect(() => {
     if (!pendingDelete) return;
-    const timer = window.setTimeout(() => setPendingDelete(null), 5000);
+    const timer = window.setTimeout(() => updateState({ pendingDelete: null }), 5000);
     return () => window.clearTimeout(timer);
   }, [pendingDelete]);
 
@@ -61,41 +78,49 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
     return snapshots.filter((snap) => snap.tags.includes(filterTag));
   }, [filterTag, snapshots]);
 
-  const handleSave = () => {
-    const name = saveName.trim() || `Pattern ${snapshots.length + 1}`;
-    const saved = saveSnapshot(name, config, svgOutput, DEFAULT_CONFIG);
-    setSnapshots(loadGallery(DEFAULT_CONFIG));
-    if (!saved) {
-      setSaveError('Gallery storage is full — could not save. Remove snapshots or brand kits.');
-      return;
+  const handleSave = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      const name = saveName.trim() || `Creation ${snapshots.length + 1}`;
+      const svg = renderSettledExportSvg(await generateSceneWithPacks(config), config);
+      const thumb = await createGalleryThumbnail(svg);
+      const saved = saveSnapshot(name, config, svg, DEFAULT_CONFIG, undefined, thumb);
+      if (!saved) throw new Error('storage');
+      updateState({
+        pendingDelete: null,
+        saveError: '',
+        saveName: '',
+        showSave: false,
+        snapshots: loadGallery(DEFAULT_CONFIG),
+      });
+    } catch {
+      updateState({ saveError: 'Could not save this creation. Download a project file to keep your work.' });
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    setSaveName('');
-    setShowSave(false);
-    setSaveError('');
-    setPendingDelete(null);
   };
 
   const handleDelete = (id: string) => {
     const removed = deleteSnapshot(id, DEFAULT_CONFIG);
-    setSnapshots(loadGallery(DEFAULT_CONFIG));
+    const nextSnapshots = loadGallery(DEFAULT_CONFIG);
     if (!removed) {
-      setSaveError(persistFailureMessage('quota'));
+      updateState({ snapshots: nextSnapshots, saveError: persistFailureMessage('quota') });
       return;
     }
-    setPendingDelete(removed);
-    setSaveError('');
+    updateState({ pendingDelete: removed, saveError: '', snapshots: nextSnapshots });
   };
 
   const handleUndoDelete = () => {
     if (!pendingDelete) return;
     const restored = restoreSnapshot(pendingDelete, DEFAULT_CONFIG);
     if (!restored) {
-      setSaveError('Gallery storage is full — could not save. Remove snapshots or brand kits.');
+      updateState({ saveError: 'Browser storage is full. Download a project file to keep this creation.' });
       return;
     }
-    setPendingDelete(null);
-    setSaveError('');
-    setSnapshots(loadGallery(DEFAULT_CONFIG));
+    updateState({ pendingDelete: null, saveError: '', snapshots: loadGallery(DEFAULT_CONFIG) });
   };
 
   return (
@@ -109,15 +134,15 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
         <Dialog.Backdrop {...stylex.props(catalogStyles.overlay)} />
         <Dialog.Popup {...stylex.props(catalogStyles.panel)}>
           <div {...stylex.props(catalogStyles.header)}>
-            <Dialog.Title {...stylex.props(catalogStyles.title)}>Gallery</Dialog.Title>
-            <Dialog.Close {...stylex.props(buttonStyles.closeBtn)} aria-label="Close gallery">
+            <Dialog.Title {...stylex.props(catalogStyles.title)}>Saved creations</Dialog.Title>
+            <Dialog.Close {...stylex.props(buttonStyles.closeBtn)} aria-label="Close saved creations">
               Close
             </Dialog.Close>
           </div>
 
           <div {...stylex.props(catalogStyles.body)}>
             <div {...stylex.props(catalogStyles.controlsRow)}>
-              <Button {...stylex.props(catalogStyles.toggleAll)} onClick={() => setShowSave(!showSave)}>
+              <Button {...stylex.props(catalogStyles.toggleAll)} onClick={() => updateState({ showSave: !showSave })}>
                 {showSave ? 'Cancel' : '+ Save Current'}
               </Button>
             </div>
@@ -127,24 +152,28 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
                 <input
                   {...stylex.props(templateStyles.nameInput)}
                   type="text"
-                  placeholder="Snapshot name…"
+                  placeholder="Creation name…"
                   value={saveName}
-                  onChange={(e) => setSaveName(e.target.value)}
+                  onChange={(e) => updateState({ saveName: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-                  aria-label="Snapshot name"
+                  aria-label="Creation name"
                 />
-                <Button {...stylex.props(buttonStyles.saveBtn)} onClick={handleSave}>
-                  Save
+                <Button {...stylex.props(buttonStyles.saveBtn)} onClick={handleSave} disabled={saving}>
+                  {saving ? 'Saving…' : 'Save'}
                 </Button>
               </div>
             )}
 
             {snapshots.length > 0 && (
-              <div role="group" aria-label="Filter gallery by tag" {...stylex.props(workspaceStyles.galleryFilterRow)}>
+              <div
+                role="group"
+                aria-label="Filter saved creations by tag"
+                {...stylex.props(workspaceStyles.galleryFilterRow)}
+              >
                 <button
                   type="button"
                   aria-pressed={filterTag === 'all'}
-                  onClick={() => setFilterTag('all')}
+                  onClick={() => updateState({ filterTag: 'all' })}
                   {...stylex.props(
                     workspaceStyles.galleryFilterChip,
                     filterTag === 'all' && workspaceStyles.galleryFilterChipActive,
@@ -157,7 +186,7 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
                     key={tag}
                     type="button"
                     aria-pressed={filterTag === tag}
-                    onClick={() => setFilterTag(tag)}
+                    onClick={() => updateState({ filterTag: tag })}
                     {...stylex.props(
                       workspaceStyles.galleryFilterChip,
                       filterTag === tag && workspaceStyles.galleryFilterChipActive,
@@ -188,17 +217,23 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
 
             {snapshots.length === 0 ? (
               <div {...stylex.props(workspaceStyles.emptyState)}>
-                <span {...stylex.props(workspaceStyles.emptyStateTitle)}>No saved snapshots yet</span>
-                <span>Save the current composition to revisit it later. Snapshots stay in this browser only.</span>
-                <Button {...stylex.props(buttonStyles.base, buttonStyles.primary)} onClick={() => setShowSave(true)}>
+                <span {...stylex.props(workspaceStyles.emptyStateTitle)}>No saved creations yet</span>
+                <span>
+                  Save the current composition to revisit it later. Creations stay in this browser. Export a project
+                  file for a portable copy.
+                </span>
+                <Button
+                  {...stylex.props(buttonStyles.base, buttonStyles.primary)}
+                  onClick={() => updateState({ showSave: true })}
+                >
                   Save current pattern
                 </Button>
               </div>
             ) : visibleSnapshots.length === 0 ? (
               <div {...stylex.props(workspaceStyles.emptyState)}>
-                <span {...stylex.props(workspaceStyles.emptyStateTitle)}>No snapshots match this tag</span>
+                <span {...stylex.props(workspaceStyles.emptyStateTitle)}>No creations match this tag</span>
                 <span>Try another filter or save a new composition under this look.</span>
-                <Button {...stylex.props(buttonStyles.base)} onClick={() => setFilterTag('all')}>
+                <Button {...stylex.props(buttonStyles.base)} onClick={() => updateState({ filterTag: 'all' })}>
                   Show all
                 </Button>
               </div>
@@ -212,13 +247,17 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
                         onLoad(snap);
                         onClose();
                       }}
-                      aria-label={`Load snapshot ${snap.name}`}
+                      aria-label={`Open creation ${snap.name}`}
                     >
-                      <div
-                        {...stylex.props(galleryStyles.thumbPreview)}
-                        className="gallery-thumb-preview"
-                        dangerouslySetInnerHTML={{ __html: snap.thumb }}
-                      />
+                      {isRasterThumbnail(snap.thumb) ? (
+                        <img src={snap.thumb} alt="" {...stylex.props(galleryStyles.thumbPreview)} />
+                      ) : (
+                        <div
+                          {...stylex.props(galleryStyles.thumbPreview)}
+                          className="gallery-thumb-preview"
+                          dangerouslySetInnerHTML={{ __html: snap.thumb }}
+                        />
+                      )}
                     </Button>
                     <div {...stylex.props(galleryStyles.cardInfo)}>
                       <span {...stylex.props(galleryStyles.cardName)}>{snap.name}</span>
@@ -226,7 +265,7 @@ export function Gallery({ config, svgOutput, onLoad, open, onClose }: GalleryPro
                         {...stylex.props(buttonStyles.deleteBtn)}
                         onClick={() => handleDelete(snap.id)}
                         title="Delete"
-                        aria-label={`Delete snapshot ${snap.name}`}
+                        aria-label={`Delete creation ${snap.name}`}
                       >
                         ✕
                       </Button>

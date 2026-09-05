@@ -6,12 +6,16 @@ import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
 import { applyPreviewFrame, applySeamGridOverlay, mountPreviewSvg } from '../renderers/svg/preview-mount.js';
 import { appStyles } from '../styles/components.stylex';
 import { appendClassName } from './append-class-name.js';
+import { bindCellSelection } from './cell-selection.js';
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.25;
 
 interface CanvasViewportProps {
+  editing?: boolean;
+  selectedCellId?: string;
+  onSelectCell?: (id: string) => void;
   animState: AnimationState;
   ariaLabel: string;
   canRedo: boolean;
@@ -27,6 +31,9 @@ interface CanvasViewportProps {
 type CanvasIconName = 'redo' | 'undo' | 'zoom-in' | 'zoom-out';
 
 export function CanvasViewport({
+  editing = false,
+  selectedCellId,
+  onSelectCell,
   animState,
   ariaLabel,
   canRedo,
@@ -71,6 +78,20 @@ export function CanvasViewport({
     applySeamGridOverlay(root, seamGrid.enabled, seamGrid.tileWidth, seamGrid.tileHeight, seamGrid.repeats);
   }, [animState, mountKey, scene, seamGrid, svg]);
 
+  useLayoutEffect(() => {
+    const root = svgRef.current;
+    if (!root || !editing || !onSelectCell) return;
+    return bindCellSelection(
+      root,
+      scene,
+      selectedCellId,
+      onSelectCell,
+      seamGrid.repeats,
+      seamGrid.tileWidth,
+      seamGrid.tileHeight,
+    );
+  }, [editing, selectedCellId, onSelectCell, scene, mounts, seamGrid]);
+
   const changeZoom = (delta: number) => {
     setZoom((current) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, current + delta)));
   };
@@ -78,13 +99,18 @@ export function CanvasViewport({
   return (
     <>
       <div
-        ref={containerRef}
-        {...svgContainerProps}
-        style={{ transform: `scale(${zoom})` }}
-        role="img"
-        aria-label={ariaLabel}
-        data-preview-mounts={mounts}
-      />
+        {...stylex.props(appStyles.canvasViewport)}
+        style={{ alignItems: zoom > 1 ? 'flex-start' : 'center', justifyContent: zoom > 1 ? 'flex-start' : 'center' }}
+      >
+        <div
+          ref={containerRef}
+          {...svgContainerProps}
+          style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
+          role={editing ? 'group' : 'img'}
+          aria-label={ariaLabel}
+          data-preview-mounts={mounts}
+        />
+      </div>
       <div role="toolbar" aria-label="Canvas controls" {...stylex.props(appStyles.canvasToolbar)}>
         <CanvasIconButton label="Undo" title="Undo (Ctrl+Z)" icon="undo" onClick={onUndo} disabled={!canUndo} />
         <CanvasIconButton label="Redo" title="Redo (Ctrl+Y)" icon="redo" onClick={onRedo} disabled={!canRedo} />

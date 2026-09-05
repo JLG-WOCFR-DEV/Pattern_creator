@@ -142,7 +142,8 @@ describe('url-share', () => {
     // The pre-v9 flat list of 375 IDs exceeds SHARE_URL_MAX_HASH_LENGTH and cannot be shared.
     expect(encodeConfigToUrl(legacyFlat, { defaults: DEFAULT_CONFIG })).toBeNull();
     const hash = modernUrl!.split('#')[1]!;
-    expect(hash.length).toBeLessThan(800);
+    // Includes the creation's palette as well as the compact pattern selection.
+    expect(hash.length).toBeLessThan(1_500);
     const json = decodeURIComponent(atob(hash));
     expect(json).not.toMatch(/phosphor-airplay/u);
     expect(json).toContain(excluded);

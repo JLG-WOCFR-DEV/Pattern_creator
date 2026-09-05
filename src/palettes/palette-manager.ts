@@ -1,4 +1,6 @@
-import type { PaletteSpec } from '../generator/types.js';
+import type { ColorRole, PaletteSpec } from '../generator/types.js';
+import { reportPersistFailure, safeStorageGet, safeStorageRemove, safeStorageSet } from '../utils/safe-storage.js';
+import { sanitizeSvgPaint } from '../utils/svg-safety.js';
 import { COLOR_SETS } from './palettes.js';
 
 const STORAGE_KEY = 'pattern-creator-custom-palettes:v1';
@@ -6,20 +8,62 @@ const STORAGE_KEY = 'pattern-creator-custom-palettes:v1';
 export type StoredPalette = PaletteSpec & { isBuiltIn?: boolean };
 
 const BUILT_IN_IDS = new Set(COLOR_SETS.map((p) => p.id));
+const COLOR_ROLES: ColorRole[] = [
+  'canvasBg',
+  'panelBg',
+  'panelBgAlt',
+  'foreground',
+  'mutedText',
+  'accentA',
+  'accentB',
+  'accentC',
+  'warning',
+  'line',
+  'shadow',
+  'glow',
+];
+let customPaletteCache: PaletteSpec[] | null = null;
+
+export function normalizePalette(value: unknown, allowBuiltIn = false): PaletteSpec | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const source = value as Partial<PaletteSpec>;
+  if (typeof source.id !== 'string' || typeof source.name !== 'string' || !source.colors) return null;
+  const id = source.id.replaceAll(/[^a-z0-9:_-]/giu, '-').slice(0, 128);
+  if (!id || (!allowBuiltIn && BUILT_IN_IDS.has(id))) return null;
+  const colors = Object.fromEntries(
+    COLOR_ROLES.map((role) => [role, sanitizeSvgPaint(source.colors?.[role], COLOR_SETS[0]!.colors[role])]),
+  ) as Record<ColorRole, string>;
+  return { id, name: source.name.trim().slice(0, 120) || 'Untitled palette', colors };
+}
 
 export function loadCustomPalettes(): PaletteSpec[] {
+  if (customPaletteCache) return customPaletteCache;
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    if (!data) return [];
-    const parsed = JSON.parse(data) as PaletteSpec[];
-    return Array.isArray(parsed) ? parsed : [];
+    const data = safeStorageGet(STORAGE_KEY);
+    if (!data) {
+      customPaletteCache = [];
+      return customPaletteCache;
+    }
+    const parsed: unknown = JSON.parse(data);
+    customPaletteCache = Array.isArray(parsed)
+      ? parsed
+          .map((palette) => normalizePalette(palette))
+          .filter((palette): palette is PaletteSpec => palette !== null)
+          .slice(-200)
+      : [];
+    return customPaletteCache;
   } catch {
+    customPaletteCache = [];
     return [];
   }
 }
 
-function saveCustomPalettes(palettes: PaletteSpec[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(palettes));
+function saveCustomPalettes(palettes: PaletteSpec[]): boolean {
+  const result = safeStorageSet(STORAGE_KEY, JSON.stringify(palettes));
+  reportPersistFailure(result);
+  if (!result.ok) return false;
+  customPaletteCache = palettes;
+  return true;
 }
 
 export function getAllPalettes(): StoredPalette[] {
@@ -41,29 +85,37 @@ export function getPalette(id: string): PaletteSpec {
   return getPaletteById(id) ?? COLOR_SETS[0]!;
 }
 
-export function addCustomPalette(palette: PaletteSpec): void {
-  const palettes = loadCustomPalettes().filter((p) => p.id !== palette.id);
-  palettes.push(palette);
-  saveCustomPalettes(palettes);
+export function addCustomPalette(palette: PaletteSpec): boolean {
+  const normalized = normalizePalette(palette);
+  if (!normalized) return false;
+  const palettes = loadCustomPalettes().filter((p) => p.id !== normalized.id);
+  palettes.push(normalized);
+  return saveCustomPalettes(palettes);
 }
 
-export function updateCustomPalette(palette: PaletteSpec): void {
+export function updateCustomPalette(palette: PaletteSpec): boolean {
   if (isBuiltInPalette(palette.id)) {
     throw new Error('Cannot edit built-in palette directly. Duplicate it first.');
   }
-  const palettes = loadCustomPalettes().filter((p) => p.id !== palette.id);
-  palettes.push(palette);
-  saveCustomPalettes(palettes);
+  const normalized = normalizePalette(palette);
+  if (!normalized) return false;
+  const palettes = loadCustomPalettes().filter((p) => p.id !== normalized.id);
+  palettes.push(normalized);
+  return saveCustomPalettes(palettes);
 }
 
-export function deleteCustomPalette(id: string): void {
-  if (isBuiltInPalette(id)) return;
+export function deleteCustomPalette(id: string): boolean {
+  if (isBuiltInPalette(id)) return false;
   const palettes = loadCustomPalettes().filter((p) => p.id !== id);
-  saveCustomPalettes(palettes);
+  return saveCustomPalettes(palettes);
 }
 
-export function resetCustomPalettes(): void {
-  localStorage.removeItem(STORAGE_KEY);
+export function resetCustomPalettes(): boolean {
+  const result = safeStorageRemove(STORAGE_KEY);
+  reportPersistFailure(result);
+  if (!result.ok) return false;
+  customPaletteCache = [];
+  return true;
 }
 
 export function duplicatePalette(palette: PaletteSpec): PaletteSpec {

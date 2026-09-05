@@ -47,10 +47,6 @@ export function getMaskRecipe(id: MaskRecipeId): MaskRecipe {
   return recipe;
 }
 
-export function isMaskRecipeId(value: string): value is MaskRecipeId {
-  return MASK_RECIPES.some((recipe) => recipe.id === value);
-}
-
 export function applyMask(config: GeneratorConfig, id: MaskRecipeId): GeneratorConfig {
   return {
     ...config,

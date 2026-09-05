@@ -1,5 +1,6 @@
 import type { GeneratorConfig } from '../generator/types.js';
 import { compactConfig, migrate, normalizeConfig, wrapConfig } from './config-schema.js';
+import { captureDocument } from './document-resources.js';
 
 /**
  * Hash payload ceiling. Typical browsers start to struggle well below this;
@@ -32,7 +33,8 @@ function encodeHashPayload(json: string): string | null {
  * current `window.location.href`.
  */
 export function encodeConfigToUrl(config: GeneratorConfig, options: EncodeConfigToUrlOptions = {}): string | null {
-  const payload = options.defaults ? compactConfig(config, options.defaults) : config;
+  const document = captureDocument(config);
+  const payload = options.defaults ? compactConfig(document, options.defaults) : document;
   const json = JSON.stringify(wrapConfig(payload));
   const b64 = encodeHashPayload(json);
   if (!b64 || b64.length > SHARE_URL_MAX_HASH_LENGTH) return null;

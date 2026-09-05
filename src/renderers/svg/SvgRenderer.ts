@@ -10,7 +10,7 @@ import type {
   PaletteSpec,
 } from '../../generator/types.js';
 import { computeCellRects, getBlockRect, getCanvasSize } from '../../generator/grid.js';
-import { getPatternDefinition } from '../../patterns/index.js';
+import { resolveDocumentPattern as getPatternDefinition } from '../../templates/document-resources.js';
 import { getPalette } from '../../palettes/palette-manager.js';
 import { createRng, rngPick } from '../../generator/prng.js';
 import { getEasing } from '../../utils/easing.js';
@@ -20,6 +20,7 @@ import { resolveMotionReveal, type MotionRevealState } from '../motion/recipes.j
 import { emitBackgroundMaterialSvg } from './background-material.js';
 import { emitMaskOverlaySvg } from './mask-overlay.js';
 import { withSeamlessWrapStamps } from './seamless-wrap.js';
+import { escapeXmlAttribute } from '../../utils/svg-safety.js';
 
 export type AnimationState = {
   progress: number;
@@ -130,17 +131,18 @@ function animationTiming(
 function emitGradientDefs(spec: GradientSpec, palette: PaletteSpec, id: string): string {
   const colorStops = spec.stops
     .map(
-      (s) => `<stop offset="${(s.offset * 100).toFixed(0)}%" stop-color="${resolveGradientColor(s.color, palette)}" />`,
+      (s) =>
+        `<stop offset="${(s.offset * 100).toFixed(0)}%" stop-color="${escapeXmlAttribute(resolveGradientColor(s.color, palette))}" />`,
     )
     .join('\n    ');
   if (spec.type === 'radial') {
-    return `<radialGradient id="${id}" cx="50%" cy="50%" r="75%">\n    ${colorStops}\n  </radialGradient>`;
+    return `<radialGradient id="${escapeXmlAttribute(id)}" cx="50%" cy="50%" r="75%">\n    ${colorStops}\n  </radialGradient>`;
   }
-  return `<linearGradient id="${id}" x1="0%" y1="0%" x2="${Math.cos(((spec.angle - 90) * Math.PI) / 180) * 100 + 50}%" y2="${Math.sin(((spec.angle - 90) * Math.PI) / 180) * 100 + 50}%">\n    ${colorStops}\n  </linearGradient>`;
+  return `<linearGradient id="${escapeXmlAttribute(id)}" x1="0%" y1="0%" x2="${Math.cos(((spec.angle - 90) * Math.PI) / 180) * 100 + 50}%" y2="${Math.sin(((spec.angle - 90) * Math.PI) / 180) * 100 + 50}%">\n    ${colorStops}\n  </linearGradient>`;
 }
 
 function emitShadowFilterDef(id: string, spec: DropShadowSpec): string {
-  return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="${spec.dx}" dy="${spec.dy}" stdDeviation="${spec.blur}" flood-color="${spec.color}" /></filter>`;
+  return `<filter id="${escapeXmlAttribute(id)}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="${spec.dx}" dy="${spec.dy}" stdDeviation="${spec.blur}" flood-color="${escapeXmlAttribute(spec.color)}" /></filter>`;
 }
 
 export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, options: SvgRenderOptions = {}): string {
@@ -152,7 +154,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
   const layersById = new Map(scene.layers.map((layer) => [layer.id, layer]));
   const prefix = options.idPrefix ?? '';
   const previewDom = options.previewDom === true;
-  const refId = (name: string) => `${prefix}${name}`;
+  const refId = (name: string) => sanitizeCssIdent(`${prefix}${name}`);
   if (animState?.motion) {
     for (const block of blocks) {
       const rect = getBlockRect(cellRects, block.col, block.row, block.colSpan, block.rowSpan, grid);
@@ -218,7 +220,8 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
       if (!cssAnimation || cssAnimation.animType === 'none') continue;
 
       const { iconId, animType, duration, motions } = cssAnimation;
-      const selectorRoot = `[data-icon-id="${iconId}"]`;
+      const safeIconId = sanitizeCssIdent(iconId);
+      const selectorRoot = `[data-icon-id="${safeIconId}"]`;
 
       if (motions && motions.length > 0) {
         for (const motion of motions) {
@@ -344,7 +347,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
   const globalBlend = vd?.globalBlendMode && vd.globalBlendMode !== 'normal' ? vd.globalBlendMode : undefined;
 
   parts.push(
-    `<rect x="0" y="0" width="${canvasSize.width}" height="${canvasSize.height}" fill="${scene.canvas.background}" />`,
+    `<rect x="0" y="0" width="${canvasSize.width}" height="${canvasSize.height}" fill="${escapeXmlAttribute(scene.canvas.background)}" />`,
   );
 
   if (materialParts.body) {
@@ -376,7 +379,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
     const layerBlend = layer?.blendMode && layer.blendMode !== 'normal' ? layer.blendMode : undefined;
     const style =
       layerBlend || extraStyle ? ` style="${layerBlend ? `mix-blend-mode:${layerBlend};` : ''}${extraStyle}"` : '';
-    return `<g id="${refId(id)}" clip-path="url(#${clipId})" data-layer="${layerId ?? 'none'}"${opacity}${style}>`;
+    return `<g id="${refId(id)}" clip-path="url(#${clipId})" data-layer="${escapeXmlAttribute(layerId ?? 'none')}"${opacity}${style}>`;
   };
 
   // Cell backgrounds (cellBg layer)
@@ -396,6 +399,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         animState?.motion?.loop.mode,
         prefix,
         previewDom,
+        scene.resources,
       ),
     );
   }
@@ -428,6 +432,7 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         animState?.motion?.loop.mode,
         prefix,
         previewDom,
+        scene.resources,
       );
       parts.push(
         wrapMargin > 0
@@ -634,7 +639,7 @@ function renderGridOverlay(
   let x = 0;
   for (let col = 0; col <= grid.cols; col++) {
     lines.push(
-      `<line x1="${x}" y1="0" x2="${x}" y2="${canvasSize.height}" stroke="${color}" stroke-width="1" opacity="${opacity}" />`,
+      `<line x1="${x}" y1="0" x2="${x}" y2="${canvasSize.height}" stroke="${escapeXmlAttribute(color)}" stroke-width="1" opacity="${opacity}" />`,
     );
     if (col < grid.cols) x += grid.columnWidths?.[col] ?? grid.cellSize;
   }
@@ -642,7 +647,7 @@ function renderGridOverlay(
   let y = 0;
   for (let row = 0; row <= grid.rows; row++) {
     lines.push(
-      `<line x1="0" y1="${y}" x2="${canvasSize.width}" y2="${y}" stroke="${color}" stroke-width="1" opacity="${opacity}" />`,
+      `<line x1="0" y1="${y}" x2="${canvasSize.width}" y2="${y}" stroke="${escapeXmlAttribute(color)}" stroke-width="1" opacity="${opacity}" />`,
     );
     if (row < grid.rows) y += grid.rowHeights?.[row] ?? grid.cellSize;
   }
@@ -773,9 +778,11 @@ function renderBlock(
   motionLoopMode?: GeneratorConfig['motion']['loop']['mode'],
   idPrefix = '',
   previewDom = false,
+  resources?: SceneSpec['resources'],
 ): string {
+  seed = block.renderSeed ?? seed;
   const rect = getBlockRect(cellRects, block.col, block.row, block.colSpan, block.rowSpan, grid);
-  const patternDef = getPatternDefinition(block.patternId);
+  const patternDef = getPatternDefinition(block.patternId, resources);
   if (!patternDef) return '';
 
   const blockRng = createRng(seed + block.id);
@@ -817,7 +824,9 @@ function renderBlock(
   const blockTransform = layoutAndLoopTransform(block, rect, motionLoop);
   let primsSvg = adjusted.map(primitiveToSvg).join('\n');
 
-  const dataAttr = patternDef?.cssAnimation ? ` data-icon-id="${patternDef.cssAnimation.iconId}"` : '';
+  const dataAttr = patternDef?.cssAnimation
+    ? ` data-icon-id="${escapeXmlAttribute(sanitizeCssIdent(patternDef.cssAnimation.iconId))}"`
+    : '';
   if (patternDef?.cssAnimation) {
     const { viewBox } = patternDef.cssAnimation;
     const vbParts = viewBox.split(' ');
@@ -849,7 +858,7 @@ function renderBlock(
   let blockSvg = `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${dataAttr}${shadowAttr}>\n${primsSvg}\n`;
 
   if (block.overlayPatternId) {
-    const overlayDef = getPatternDefinition(block.overlayPatternId);
+    const overlayDef = getPatternDefinition(block.overlayPatternId, resources);
     if (overlayDef) {
       const overlayRng = createRng(seed + block.id + '-overlay');
       const overlayPrims = overlayDef.render({
@@ -884,23 +893,25 @@ function renderTextElement(
   textBlock: TextBlockSpec,
   idPrefix = '',
 ): string[] {
-  const attr = `x="${x}" y="${y}" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}" text-anchor="${textAnchor}" dominant-baseline="middle" letter-spacing="${letterSpacing}em"`;
+  const attr = `x="${x}" y="${y}" font-family="${escapeXmlAttribute(fontFamily)}" font-size="${fontSize}" font-weight="${fontWeight}" text-anchor="${escapeXmlAttribute(textAnchor)}" dominant-baseline="middle" letter-spacing="${letterSpacing}em"`;
   const escaped = escapeXml(text);
   const els: string[] = [];
 
   if (textBlock.glow && textBlock.glowColor && textBlock.glowBlur) {
     const blurBase = textBlock.glowBlur <= 4 ? 'text-glow-4' : textBlock.glowBlur <= 8 ? 'text-glow-8' : 'text-glow-12';
     const blurId = `${idPrefix}${blurBase}`;
-    els.push(`<text ${attr} fill="${textBlock.glowColor}" filter="url(#${blurId})" opacity="0.6">${escaped}</text>`);
+    els.push(
+      `<text ${attr} fill="${escapeXmlAttribute(textBlock.glowColor)}" filter="url(#${escapeXmlAttribute(blurId)})" opacity="0.6">${escaped}</text>`,
+    );
   }
 
   if (textBlock.stroke && textBlock.strokeWidth) {
     els.push(
-      `<text ${attr} fill="none" stroke="${textBlock.stroke}" stroke-width="${textBlock.strokeWidth}">${escaped}</text>`,
+      `<text ${attr} fill="none" stroke="${escapeXmlAttribute(textBlock.stroke)}" stroke-width="${textBlock.strokeWidth}">${escaped}</text>`,
     );
   }
 
-  els.push(`<text ${attr} fill="${fill}">${escaped}</text>`);
+  els.push(`<text ${attr} fill="${escapeXmlAttribute(fill)}">${escaped}</text>`);
 
   return els;
 }
@@ -920,7 +931,9 @@ function renderTextBlock(
   const parts: string[] = [];
 
   if (bgFill) {
-    parts.push(`<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${bgFill}" />`);
+    parts.push(
+      `<rect x="${rect.x}" y="${rect.y}" width="${rect.width}" height="${rect.height}" fill="${escapeXmlAttribute(bgFill)}" />`,
+    );
   }
 
   let textAreaY = rect.y;
@@ -1022,35 +1035,30 @@ function renderTextBlock(
 }
 
 function transformAttr(p: VectorPrimitive): string {
-  return p.transform ? ` transform="${p.transform}"` : '';
+  return p.transform ? ` transform="${escapeXmlAttribute(p.transform)}"` : '';
 }
 
 export function primitiveToSvg(p: VectorPrimitive): string {
   const t = transformAttr(p);
-  const cls = 'className' in p && p.className ? ` class="${p.className}"` : '';
+  const cls = 'className' in p && p.className ? ` class="${escapeXmlAttribute(p.className)}"` : '';
   switch (p.type) {
     case 'rect':
-      return `<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? 'none'}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}" rx="${p.rx ?? 0}"${t}${cls} />`;
+      return `<rect x="${p.x}" y="${p.y}" width="${p.width}" height="${p.height}" fill="${escapeXmlAttribute(p.fill ?? 'none')}" stroke="${escapeXmlAttribute(p.stroke ?? 'none')}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}" rx="${p.rx ?? 0}"${t}${cls} />`;
     case 'circle':
-      return `<circle cx="${p.cx}" cy="${p.cy}" r="${p.r}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? 'none'}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}" stroke-dasharray="${p.strokeDasharray ?? 'none'}"${t}${cls} />`;
+      return `<circle cx="${p.cx}" cy="${p.cy}" r="${p.r}" fill="${escapeXmlAttribute(p.fill ?? 'none')}" stroke="${escapeXmlAttribute(p.stroke ?? 'none')}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}" stroke-dasharray="${escapeXmlAttribute(p.strokeDasharray ?? 'none')}"${t}${cls} />`;
     case 'line':
-      return `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${p.stroke ?? 'none'}" stroke-width="${p.strokeWidth ?? 1}" opacity="${p.opacity ?? 1}" stroke-dasharray="${p.strokeDasharray ?? 'none'}"${t}${cls} />`;
+      return `<line x1="${p.x1}" y1="${p.y1}" x2="${p.x2}" y2="${p.y2}" stroke="${escapeXmlAttribute(p.stroke ?? 'none')}" stroke-width="${p.strokeWidth ?? 1}" opacity="${p.opacity ?? 1}" stroke-dasharray="${escapeXmlAttribute(p.strokeDasharray ?? 'none')}"${t}${cls} />`;
     case 'polygon':
-      return `<polygon points="${p.points}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? 'none'}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}"${t}${cls} />`;
+      return `<polygon points="${escapeXmlAttribute(p.points)}" fill="${escapeXmlAttribute(p.fill ?? 'none')}" stroke="${escapeXmlAttribute(p.stroke ?? 'none')}" stroke-width="${p.strokeWidth ?? 0}" opacity="${p.opacity ?? 1}"${t}${cls} />`;
     case 'path':
-      return `<path d="${p.d}" fill="${p.fill ?? 'none'}" stroke="${p.stroke ?? 'none'}" stroke-width="${p.strokeWidth ?? 1}" opacity="${p.opacity ?? 1}" stroke-linecap="${p.strokeLinecap ?? 'butt'}"${t}${cls} />`;
+      return `<path d="${escapeXmlAttribute(p.d)}" fill="${escapeXmlAttribute(p.fill ?? 'none')}" stroke="${escapeXmlAttribute(p.stroke ?? 'none')}" stroke-width="${p.strokeWidth ?? 1}" opacity="${p.opacity ?? 1}" stroke-linecap="${escapeXmlAttribute(p.strokeLinecap ?? 'butt')}"${t}${cls} />`;
     case 'text':
-      return `<text x="${p.x}" y="${p.y}" fill="${p.fill ?? 'currentColor'}" font-family="${p.fontFamily ?? 'monospace'}" font-size="${p.fontSize ?? 12}" font-weight="${p.fontWeight ?? 400}" text-anchor="${p.textAnchor ?? 'start'}" dominant-baseline="${p.dominantBaseline ?? 'auto'}" letter-spacing="${p.letterSpacing ?? 0}em" opacity="${p.opacity ?? 1}"${t}${cls}>${escapeXml(p.value)}</text>`;
+      return `<text x="${p.x}" y="${p.y}" fill="${escapeXmlAttribute(p.fill ?? 'currentColor')}" font-family="${escapeXmlAttribute(p.fontFamily ?? 'monospace')}" font-size="${p.fontSize ?? 12}" font-weight="${p.fontWeight ?? 400}" text-anchor="${escapeXmlAttribute(p.textAnchor ?? 'start')}" dominant-baseline="${escapeXmlAttribute(p.dominantBaseline ?? 'auto')}" letter-spacing="${p.letterSpacing ?? 0}em" opacity="${p.opacity ?? 1}"${t}${cls}>${escapeXml(p.value)}</text>`;
   }
 }
 
 export function escapeXml(str: string): string {
-  return str
-    .replaceAll(/&/gu, '&amp;')
-    .replaceAll(/</gu, '&lt;')
-    .replaceAll(/>/gu, '&gt;')
-    .replaceAll(/"/gu, '&quot;')
-    .replaceAll(/'/gu, '&apos;');
+  return escapeXmlAttribute(str);
 }
 
 export function renderPatternPreview(

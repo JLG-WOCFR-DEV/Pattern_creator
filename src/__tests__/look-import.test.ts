@@ -31,4 +31,14 @@ describe('look import', () => {
     expect(parseLookPackText('{').ok).toBe(false);
     expect(parseLookPackText('x'.repeat(2_000_000)).ok).toBe(false);
   });
+
+  it('rejects incomplete nested visual settings before applying the look', () => {
+    const pack = createLookPack(getUsagePreset('soft-dawn'));
+    expect(parseLookPack({ ...pack, look: { ...pack.look, patch: { ...pack.look.patch, visualDepth: {} } } }).ok).toBe(
+      false,
+    );
+    expect(
+      parseLookPack({ ...pack, look: { ...pack.look, patch: { ...pack.look.patch, motion: { loop: null } } } }).ok,
+    ).toBe(false);
+  });
 });

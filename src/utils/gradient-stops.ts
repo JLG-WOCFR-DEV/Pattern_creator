@@ -1,4 +1,5 @@
 import type { GradientStop } from '../generator/types.js';
+import { sanitizeSvgPaint } from './svg-safety.js';
 
 export const MIN_GRADIENT_STOPS = 2;
 export const MAX_GRADIENT_STOPS = 6;
@@ -23,12 +24,14 @@ export function normalizeGradientStops(
 ): [GradientStop, GradientStop, ...GradientStop[]] {
   const cleaned = stops
     .map((stop) => ({
-      color: typeof stop.color === 'string' && stop.color.trim() ? stop.color : 'accentA',
+      color: sanitizeSvgPaint(stop.color, 'accentA'),
       offset: clamp01(stop.offset),
     }))
     .slice(0, MAX_GRADIENT_STOPS);
   if (cleaned.length >= MIN_GRADIENT_STOPS) return asGradientStops(cleaned);
-  return asGradientStops(fallback.map((stop) => ({ color: stop.color, offset: clamp01(stop.offset) })));
+  return asGradientStops(
+    fallback.map((stop) => ({ color: sanitizeSvgPaint(stop.color, 'accentA'), offset: clamp01(stop.offset) })),
+  );
 }
 
 export function nextGradientStopColor(stops: readonly GradientStop[]): string {

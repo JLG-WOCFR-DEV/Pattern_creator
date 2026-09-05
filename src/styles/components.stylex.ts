@@ -27,7 +27,7 @@ export const appStyles = stylex.create({
     minWidth: 0,
     '@media (max-width: 800px)': {
       width: '100%',
-      height: 'calc(100dvh - 56px - env(safe-area-inset-bottom))',
+      height: 'calc(100dvh - 120px - env(safe-area-inset-bottom))',
       alignItems: 'stretch',
       justifyContent: 'center',
       paddingTop: '52px',
@@ -36,15 +36,25 @@ export const appStyles = stylex.create({
       paddingLeft: '8px',
     },
   },
+  canvasViewport: {
+    width: '100%',
+    height: '100%',
+    overflow: 'auto',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 0,
+    minHeight: 0,
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${tokens.border} transparent`,
+  },
   svgContainer: {
     width: '100%',
     height: '100%',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    transformOrigin: 'center',
-    transition: `transform ${tokens.transition} ease-out`,
-    willChange: 'transform',
+    flexShrink: 0,
     minHeight: 0,
   },
   canvasToolbar: {
@@ -66,8 +76,8 @@ export const appStyles = stylex.create({
     boxShadow: '0 8px 24px rgba(9, 9, 11, 0.14)',
     color: tokens.text,
     '@media (max-width: 800px)': {
-      top: '12px',
-      bottom: 'auto',
+      top: 'auto',
+      bottom: '44px',
     },
   },
   canvasToolbarButton: {
@@ -147,7 +157,7 @@ export const appStyles = stylex.create({
     },
     '@media (max-width: 800px)': {
       width: '100%',
-      height: 'calc(100dvh - 56px - env(safe-area-inset-bottom))',
+      height: 'calc(100dvh - 120px - env(safe-area-inset-bottom))',
       borderLeft: 0,
       paddingBottom: '32px',
       scrollPaddingBottom: '8px',
@@ -560,6 +570,7 @@ export const motionStyles = stylex.create({
 export const inputStyles = stylex.create({
   textInput: {
     flex: 1,
+    minWidth: 0,
     minHeight: '36px',
     paddingTop: '7px',
     paddingRight: '10px',
@@ -1187,6 +1198,7 @@ export const buttonStyles = stylex.create({
     color: tokens.bg,
     ':hover': {
       backgroundColor: tokens.accentDim,
+      color: tokens.bg,
     },
   },
   themeToggle: {
@@ -1906,7 +1918,6 @@ export const importStyles = stylex.create({
     paddingLeft: '24px',
     textAlign: 'center',
     transition: `border-color 0.2s, background 0.2s`,
-    cursor: 'pointer',
   },
   dropZoneDragging: {
     borderColor: tokens.accent,
@@ -1918,6 +1929,13 @@ export const importStyles = stylex.create({
   dropLabel: {
     cursor: 'pointer',
     display: 'block',
+  },
+  error: {
+    marginTop: '8px',
+    color: tokens.warning,
+    fontSize: '12px',
+    lineHeight: 1.5,
+    overflowWrap: 'anywhere',
   },
   dropContent: {
     display: 'flex',
@@ -1978,11 +1996,27 @@ export const importStyles = stylex.create({
     paddingLeft: '8px',
     backgroundColor: tokens.surface2,
     borderRadius: tokens.radiusMd,
-    cursor: 'pointer',
     transition: `background ${tokens.transition}, border-color ${tokens.transition}`,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'transparent',
+  },
+  itemSelect: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '8px',
+    flex: 1,
+    minWidth: 0,
+    paddingTop: 0,
+    paddingRight: 0,
+    paddingBottom: 0,
+    paddingLeft: 0,
+    borderWidth: 0,
+    backgroundColor: 'transparent',
+    color: 'inherit',
+    fontFamily: 'inherit',
+    cursor: 'pointer',
+    textAlign: 'left',
   },
   itemSelected: {
     borderColor: tokens.accent,
@@ -2038,13 +2072,13 @@ export const importStyles = stylex.create({
 export const paletteEditorStyles = stylex.create({
   container: {
     width: '100%',
-    height: '100%',
-    overflowY: 'auto',
+    minHeight: '100%',
     paddingTop: '24px',
     paddingRight: '24px',
     paddingBottom: '24px',
     paddingLeft: '24px',
     backgroundColor: tokens.surface,
+    '@media (max-width: 800px)': { paddingTop: '12px', paddingBottom: '12px', paddingLeft: 0, paddingRight: 0 },
   },
   editor: {
     maxWidth: '900px',
@@ -2058,6 +2092,8 @@ export const paletteEditorStyles = stylex.create({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: '8px',
+    flexWrap: 'wrap',
   },
   title: {
     marginBlock: 0,
@@ -2067,8 +2103,9 @@ export const paletteEditorStyles = stylex.create({
   },
   layout: {
     display: 'grid',
-    gridTemplateColumns: '280px 1fr',
+    gridTemplateColumns: 'minmax(200px, 280px) minmax(0, 1fr)',
     gap: '20px',
+    minWidth: 0,
     '@media (max-width: 800px)': {
       gridTemplateColumns: '1fr',
     },
@@ -2087,11 +2124,18 @@ export const paletteEditorStyles = stylex.create({
     paddingBottom: '12px',
     paddingLeft: '12px',
     height: 'fit-content',
+    minWidth: 0,
   },
   listActions: {
     display: 'flex',
     gap: '8px',
     marginBottom: '4px',
+  },
+  listOptions: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    '@media (max-width: 800px)': { flexDirection: 'row', overflowX: 'auto', paddingBottom: '4px' },
   },
   listItem: {
     display: 'flex',
@@ -2109,6 +2153,7 @@ export const paletteEditorStyles = stylex.create({
     cursor: 'pointer',
     textAlign: 'left',
     fontFamily: 'inherit',
+    '@media (max-width: 800px)': { minWidth: '210px', flexShrink: 0 },
   },
   listItemSelected: {
     borderColor: tokens.accent,
@@ -2154,6 +2199,7 @@ export const paletteEditorStyles = stylex.create({
     paddingRight: '16px',
     paddingBottom: '16px',
     paddingLeft: '16px',
+    minWidth: 0,
   },
   formHeader: {
     display: 'flex',
@@ -2189,6 +2235,7 @@ export const paletteEditorStyles = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     gap: '6px',
+    minWidth: 0,
   },
   colorLabel: {
     fontSize: '12px',
@@ -2198,6 +2245,7 @@ export const paletteEditorStyles = stylex.create({
     display: 'flex',
     gap: '8px',
     alignItems: 'center',
+    minWidth: 0,
   },
   contrast: {
     display: 'flex',
@@ -2355,6 +2403,42 @@ export const brandKitStyles = stylex.create({
     color: tokens.textDim,
     fontSize: '12px',
     lineHeight: 1.5,
+  },
+  emptyState: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '24px',
+    minHeight: '180px',
+    paddingTop: '28px',
+    paddingRight: '28px',
+    paddingBottom: '28px',
+    paddingLeft: '28px',
+    backgroundColor: tokens.surface2,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: tokens.border,
+    borderRadius: tokens.radiusMd,
+    '@media (max-width: 640px)': {
+      alignItems: 'stretch',
+      flexDirection: 'column',
+      minHeight: 0,
+      paddingTop: '20px',
+      paddingRight: '20px',
+      paddingBottom: '20px',
+      paddingLeft: '20px',
+    },
+  },
+  emptyTitle: {
+    maxWidth: '460px',
+    marginTop: 0,
+    marginRight: 0,
+    marginBottom: '8px',
+    marginLeft: 0,
+    color: tokens.text,
+    fontSize: '20px',
+    lineHeight: 1.25,
+    letterSpacing: '-0.02em',
   },
   roleList: {
     display: 'grid',
@@ -2811,6 +2895,12 @@ export const paletteEditorContainerStyles = stylex.create({
     paddingBottom: '24px',
     paddingLeft: '24px',
     backgroundColor: tokens.surface,
+    '@media (max-width: 800px)': {
+      paddingTop: '12px',
+      paddingBottom: '12px',
+      paddingLeft: '12px',
+      paddingRight: '12px',
+    },
   },
 });
 

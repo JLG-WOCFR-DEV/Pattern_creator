@@ -14,16 +14,6 @@ export const GRADIENT_STOP_CHIP_ROLES = [
 
 export const GRADIENT_ANGLE_PRESETS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 
-export const GRADIENT_STOP_SELECT_OPTIONS = [
-  { value: 'canvasBg', label: 'Canvas BG' },
-  { value: 'panelBg', label: 'Panel BG' },
-  { value: 'foreground', label: 'Foreground' },
-  { value: 'accentA', label: 'Accent A' },
-  { value: 'accentB', label: 'Accent B' },
-  { value: 'accentC', label: 'Accent C' },
-  { value: 'transparent', label: 'Transparent' },
-] as const;
-
 /**
  * CSS gradient string for the Advanced stop editor preview strip.
  * Pure — used by UI and unit tests.

@@ -13,6 +13,7 @@ import {
   createEmptyPalette,
 } from '../palettes/palette-manager.js';
 import { checkPaletteContrast, formatContrast } from '../utils/contrast.js';
+import { applyColorInputValue, toColorInputValue } from '../utils/color-input.js';
 import { paletteEditorStyles, buttonStyles, inputStyles, panelStyles } from '../styles/components.stylex';
 
 const COLOR_ROLES: { role: ColorRole; label: string }[] = [
@@ -43,14 +44,21 @@ const PREVIEW_COLOR_ROLES: ColorRole[] = [
 
 interface PaletteEditorProps {
   activePaletteId: string;
+  activePalette?: PaletteSpec;
   onSelect: (id: string) => void;
-  onChange: () => void;
+  onChange: (palette?: PaletteSpec) => void;
   onClose: () => void;
 }
 
-export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: PaletteEditorProps) {
+export function PaletteEditor({ activePaletteId, activePalette, onSelect, onChange, onClose }: PaletteEditorProps) {
   const [selectedId, setSelectedId] = useState(activePaletteId);
-  const [palettes, setPalettes] = useState(() => getAllPalettes());
+  const [palettes, setPalettes] = useState(() => {
+    const library = getAllPalettes();
+    if (!activePalette) return library;
+    return library.some((palette) => palette.id === activePalette.id)
+      ? library.map((palette) => (palette.id === activePalette.id ? { ...palette, ...activePalette } : palette))
+      : [...library, { ...activePalette, isBuiltIn: false }];
+  });
 
   const selectedPalette = useMemo(() => {
     return palettes.find((p) => p.id === selectedId) ?? (palettes[0] as PaletteSpec);
@@ -58,9 +66,9 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
 
   const isBuiltIn = isBuiltInPalette(selectedPalette.id);
 
-  const triggerRefresh = () => {
+  const triggerRefresh = (palette?: PaletteSpec) => {
     setPalettes(getAllPalettes());
-    onChange();
+    onChange(palette);
   };
 
   const handleSelect = (id: string) => {
@@ -74,35 +82,35 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
       ...selectedPalette,
       colors: { ...selectedPalette.colors, [role]: value },
     };
-    updateCustomPalette(updated);
-    triggerRefresh();
+    if (!updateCustomPalette(updated)) return;
+    triggerRefresh(updated);
   };
 
   const handleNameChange = (name: string) => {
     if (isBuiltIn) return;
     const updated: PaletteSpec = { ...selectedPalette, name };
-    updateCustomPalette(updated);
-    triggerRefresh();
+    if (!updateCustomPalette(updated)) return;
+    triggerRefresh(updated);
   };
 
   /** Apply brand kit colors to the live scene — auto-duplicate built-ins. */
   const handleDuplicate = () => {
     const copy = duplicatePalette(selectedPalette);
-    addCustomPalette(copy);
+    if (!addCustomPalette(copy)) return;
     triggerRefresh();
     handleSelect(copy.id);
   };
 
   const handleNew = () => {
     const palette = createEmptyPalette();
-    addCustomPalette(palette);
+    if (!addCustomPalette(palette)) return;
     triggerRefresh();
     handleSelect(palette.id);
   };
 
   const handleDelete = () => {
     if (isBuiltIn) return;
-    deleteCustomPalette(selectedPalette.id);
+    if (!deleteCustomPalette(selectedPalette.id)) return;
     const remaining = getAllPalettes();
     const nextId = remaining[0]?.id ?? 'monochrome';
     triggerRefresh();
@@ -111,7 +119,7 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
 
   const handleReset = () => {
     if (!window.confirm('Delete all custom palettes? This cannot be undone.')) return;
-    resetCustomPalettes();
+    if (!resetCustomPalettes()) return;
     triggerRefresh();
     handleSelect('monochrome');
   };
@@ -136,44 +144,70 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
                 Reset All
               </Button>
             </div>
-            {palettes.map((palette) => {
-              const isSelected = palette.id === selectedId;
-              return (
-                <Button
-                  key={palette.id}
-                  {...stylex.props(paletteEditorStyles.listItem, isSelected && paletteEditorStyles.listItemSelected)}
-                  onClick={() => handleSelect(palette.id)}
-                >
-                  <div {...stylex.props(paletteEditorStyles.listPreview)}>
-                    {PREVIEW_COLOR_ROLES.map((role) => (
-                      <div
-                        key={role}
-                        {...stylex.props(paletteEditorStyles.listSwatch)}
-                        style={{ backgroundColor: palette.colors[role] }}
-                      />
-                    ))}
-                  </div>
-                  <div {...stylex.props(paletteEditorStyles.listInfo)}>
-                    <span {...stylex.props(paletteEditorStyles.listName)}>{palette.name}</span>
-                    <span {...stylex.props(paletteEditorStyles.listBadge)}>
-                      {palette.isBuiltIn ? 'built-in' : 'custom'}
-                    </span>
-                  </div>
-                </Button>
-              );
-            })}
+            <div role="listbox" aria-label="Palettes" {...stylex.props(paletteEditorStyles.listOptions)}>
+              {palettes.map((palette) => {
+                const isSelected = palette.id === selectedId;
+                return (
+                  <Button
+                    key={palette.id}
+                    {...stylex.props(paletteEditorStyles.listItem, isSelected && paletteEditorStyles.listItemSelected)}
+                    onClick={() => handleSelect(palette.id)}
+                    role="option"
+                    aria-selected={isSelected}
+                    tabIndex={isSelected ? 0 : -1}
+                    onKeyDown={(event) => {
+                      const index = palettes.findIndex((item) => item.id === palette.id);
+                      const nextIndex =
+                        event.key === 'Home'
+                          ? 0
+                          : event.key === 'End'
+                            ? palettes.length - 1
+                            : ['ArrowDown', 'ArrowRight'].includes(event.key)
+                              ? (index + 1) % palettes.length
+                              : ['ArrowUp', 'ArrowLeft'].includes(event.key)
+                                ? (index - 1 + palettes.length) % palettes.length
+                                : -1;
+                      if (nextIndex < 0) return;
+                      event.preventDefault();
+                      handleSelect(palettes[nextIndex]!.id);
+                      const list = event.currentTarget.closest('[role="listbox"]');
+                      list?.querySelectorAll<HTMLElement>('[role="option"]')[nextIndex]?.focus();
+                    }}
+                  >
+                    <div {...stylex.props(paletteEditorStyles.listPreview)}>
+                      {PREVIEW_COLOR_ROLES.map((role) => (
+                        <div
+                          key={role}
+                          {...stylex.props(paletteEditorStyles.listSwatch)}
+                          style={{ backgroundColor: palette.colors[role] }}
+                        />
+                      ))}
+                    </div>
+                    <div {...stylex.props(paletteEditorStyles.listInfo)}>
+                      <span {...stylex.props(paletteEditorStyles.listName)}>{palette.name}</span>
+                      <span {...stylex.props(paletteEditorStyles.listBadge)}>
+                        {palette.isBuiltIn ? 'built-in' : 'custom'}
+                      </span>
+                    </div>
+                  </Button>
+                );
+              })}
+            </div>
           </div>
 
           <div {...stylex.props(paletteEditorStyles.form)}>
             <div {...stylex.props(paletteEditorStyles.formHeader)}>
               <div {...stylex.props(panelStyles.controlRow)}>
-                <label {...stylex.props(panelStyles.controlLabel)}>Name</label>
-                <input
+                <label htmlFor="palette-name" {...stylex.props(panelStyles.controlLabel)}>
+                  Name
+                </label>
+                <PaletteDraftInput
+                  key={`${selectedId}-name-${selectedPalette.name}`}
+                  id="palette-name"
                   type="text"
                   value={selectedPalette.name}
                   disabled={isBuiltIn}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  {...stylex.props(inputStyles.textInput)}
+                  onCommit={handleNameChange}
                 />
               </div>
               <div {...stylex.props(paletteEditorStyles.formActions)}>
@@ -197,21 +231,27 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
             <div {...stylex.props(paletteEditorStyles.colorGrid)}>
               {COLOR_ROLES.map(({ role, label }) => (
                 <div key={role} {...stylex.props(paletteEditorStyles.colorRow)}>
-                  <label {...stylex.props(paletteEditorStyles.colorLabel)}>{label}</label>
+                  <label htmlFor={`palette-${role}-value`} {...stylex.props(paletteEditorStyles.colorLabel)}>
+                    {label}
+                  </label>
                   <div {...stylex.props(paletteEditorStyles.colorInput)}>
                     <input
                       type="color"
-                      aria-label={label}
-                      value={selectedPalette.colors[role]}
+                      aria-label={`${label} color picker`}
+                      value={toColorInputValue(selectedPalette.colors[role])}
                       disabled={isBuiltIn}
-                      onChange={(e) => handleColorChange(role, e.target.value)}
+                      onChange={(e) =>
+                        handleColorChange(role, applyColorInputValue(e.target.value, selectedPalette.colors[role]))
+                      }
                     />
-                    <input
+                    <PaletteDraftInput
+                      key={`${selectedId}-${role}-${selectedPalette.colors[role]}`}
+                      id={`palette-${role}-value`}
                       type="text"
                       value={selectedPalette.colors[role]}
                       disabled={isBuiltIn}
-                      onChange={(e) => handleColorChange(role, e.target.value)}
-                      {...stylex.props(inputStyles.textInput)}
+                      color
+                      onCommit={(value) => handleColorChange(role, value)}
                     />
                   </div>
                 </div>
@@ -222,6 +262,73 @@ export function PaletteEditor({ activePaletteId, onSelect, onChange, onClose }: 
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function PaletteDraftInput({
+  id,
+  value,
+  disabled,
+  onCommit,
+  color = false,
+}: {
+  id: string;
+  value: string;
+  disabled: boolean;
+  onCommit: (value: string) => void;
+  color?: boolean;
+  type?: string;
+}) {
+  const [draft, setDraft] = useState(value);
+  const [error, setError] = useState('');
+  const commit = () => {
+    if (draft === value) return;
+    const next = draft.trim();
+    if (color && !/^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/iu.test(next)) {
+      setError('Use a hex color: #RGB, #RRGGBB or #RRGGBBAA.');
+      return;
+    }
+    if (!next) {
+      setError('Enter a palette name.');
+      return;
+    }
+    setError('');
+    onCommit(next);
+  };
+  return (
+    <div>
+      <input
+        id={id}
+        type="text"
+        value={draft}
+        disabled={disabled}
+        spellCheck={false}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setError('');
+        }}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            commit();
+          }
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setDraft(value);
+            setError('');
+          }
+        }}
+        {...stylex.props(inputStyles.textInput)}
+      />
+      {error && (
+        <span id={`${id}-error`} role="alert" {...stylex.props(paletteEditorStyles.contrastItemCritical)}>
+          {error}
+        </span>
+      )}
     </div>
   );
 }

@@ -146,4 +146,29 @@ describe('gallery-manager', () => {
     const [snap] = loadGallery(DEFAULT_CONFIG);
     expect(snap?.config.seed).toBe('enveloped');
   });
+
+  it('replaces executable legacy SVG and thumbnail markup before display', () => {
+    globalThis.localStorage.setItem(
+      'pattern-creator-gallery:v1',
+      JSON.stringify([
+        {
+          id: 'hostile-1',
+          name: 'Legacy hostile',
+          createdAt: 1,
+          config,
+          svg: '<svg><script>alert(1)</script></svg>',
+          thumb: '<svg><rect onload="alert(1)"/></svg>',
+        },
+      ]),
+    );
+    const [snap] = loadGallery(DEFAULT_CONFIG);
+    expect(snap?.svg).not.toContain('<script');
+    expect(snap?.thumb).not.toContain('onload');
+    expect(snap?.thumb).toContain('Preview');
+  });
+
+  it('refuses to persist an unsafe SVG snapshot', () => {
+    expect(saveSnapshot('Unsafe', config, '<svg><foreignObject/></svg>', DEFAULT_CONFIG)).toBeNull();
+    expect(loadGallery(DEFAULT_CONFIG)).toHaveLength(0);
+  });
 });

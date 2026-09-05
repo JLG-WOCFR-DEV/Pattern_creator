@@ -148,10 +148,6 @@ export function getAtmosphereRecipe(id: AtmosphereId): AtmosphereRecipe {
   return ATMOSPHERE_RECIPES.find((recipe) => recipe.id === id) ?? ATMOSPHERE_RECIPES[0]!;
 }
 
-export function isAtmosphereId(value: string): value is AtmosphereId {
-  return ATMOSPHERE_RECIPES.some((recipe) => recipe.id === value);
-}
-
 function stopsEqual(a: GradientSpec['stops'], b: GradientSpec['stops']): boolean {
   if (a.length !== b.length) return false;
   return a.every((stop, index) => stop.color === b[index]?.color && Object.is(stop.offset, b[index]?.offset));

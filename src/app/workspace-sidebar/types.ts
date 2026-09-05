@@ -18,6 +18,9 @@ export type WorkspacePlaybackControls = {
 };
 
 export type WorkspaceConfigValue = {
+  previewSvg: string;
+  flatPreview: boolean;
+  setFlatPreview: Dispatch<SetStateAction<boolean>>;
   canvasPreset: string;
   config: GeneratorConfig;
   configRef: ConfigState['configRef'];
@@ -39,13 +42,20 @@ export type WorkspacePlaybackValue = {
   stopPlayback: () => void;
 };
 
+export type WorkspacePlaybackCommandsValue = Pick<
+  WorkspacePlaybackValue,
+  'setAnimationProgress' | 'setIsPlaying' | 'stopPlayback'
+>;
+
 export type WorkspaceExportsValue = {
+  onOpenExport: () => void;
   hasAnimatedExport: boolean;
   onCopyCss: () => void;
   onCopySvg: () => void;
   onExportAnimatedSvg: () => void;
   onExportCss: () => void;
-  onExportJson: () => void;
+  onExportJson: (includeLogo?: boolean) => void;
+  onImportProject: (file: File | undefined) => Promise<void>;
   onExportPdf: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;

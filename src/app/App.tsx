@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
-import { injectBrandLogoMark } from '../brand-kit/logo-placement.js';
-import { getBrandPreviewLogo, subscribeBrandPreviewLogo, type BrandPreviewMark } from '../brand-kit/preview-logo.js';
-import { renderSeamlessPreviewSvg } from '../renderers/svg/seamless.js';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
-import { getCanvasSize } from '../generator/grid.js';
-import type { PaletteSpec } from '../generator/types.js';
-import { getAllPalettes, getPaletteById } from '../palettes/palette-manager.js';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
-import { iconPacksReadyForConfig } from './icon-pack-runtime.js';
-import { previewMountKey, sceneBlockSignature } from '../renderers/svg/preview-mount.js';
-import { renderSceneToSvg } from '../renderers/svg/SvgRenderer.js';
 import { appStyles, buttonStyles } from '../styles/components.stylex';
 import { lightTheme } from '../styles/theme.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { clearShareViewQuery, isShareViewMode } from '../templates/url-share.js';
 import { DEFAULT_CONFIG } from './app-config.js';
+import { StudioActions } from './StudioActions.js';
+import { studioStyles } from '../styles/studio.stylex';
+import { createGalleryThumbnail, saveSnapshot } from '../templates/gallery-manager.js';
+import { generateSceneWithPacks } from './icon-pack-runtime.js';
+import { flattenLook } from './look-flat.js';
+import { useCreationPreview } from './hooks/useCreationPreview.js';
+import { saveConfig, wasConfigRecovered } from '../templates/config-persistence.js';
 import { useAppCommands } from './hooks/useAppCommands.js';
 import { useAppShortcuts } from './hooks/useAppShortcuts.js';
 import { useConfigHandlers } from './hooks/useConfigHandlers.js';
@@ -30,14 +28,11 @@ import { WorkspaceSidebar } from './WorkspaceSidebar.js';
 import {
   WorkspaceConfigProvider,
   WorkspaceExportsProvider,
+  WorkspacePlaybackCommandsProvider,
   WorkspacePlaybackProvider,
 } from './workspace-sidebar/workspace-contexts.js';
-import type {
-  WorkspaceConfigValue,
-  WorkspaceExportsValue,
-  WorkspacePlaybackValue,
-  WorkspaceSidebarProps,
-} from './workspace-sidebar/types.js';
+import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
+import { useWorkspaceBindings } from './hooks/useWorkspaceBindings.js';
 
 function App() {
   const state = useConfigState(DEFAULT_CONFIG);
@@ -49,55 +44,33 @@ function App() {
     () => ({ begin: state.beginConfigEdit, cancel: state.cancelConfigEdit, complete: state.completeConfigEdit }),
     [state.beginConfigEdit, state.cancelConfigEdit, state.completeConfigEdit],
   );
-  const { handlers: panelHandlers, togglePattern } = useConfigHandlers(state.configRef, state.commitConfig, configEdit);
+  const {
+    handlers: panelHandlers,
+    setPatternsEnabled,
+    togglePattern,
+  } = useConfigHandlers(state.configRef, state.commitConfig, configEdit);
   const animation = usePatternAnimation(state.config, state.configRef, state.commitConfig);
   const workspace = useWorkspaceUiState();
-  const palettes = getAllPalettes();
-  const activePalette = useMemo(
-    () => getPaletteById(state.config.paletteId) ?? (palettes[0] as PaletteSpec),
-    [palettes, state.config.paletteId],
+  const notify = workspace.setStatusMessage;
+  const [flatPreview, setFlatPreview] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const previewConfig = useMemo(
+    () => (flatPreview ? flattenLook(state.config) : state.config),
+    [flatPreview, state.config],
   );
-  const [previewLogo, setPreviewLogo] = useState<BrandPreviewMark | null>(() => getBrandPreviewLogo());
-  useEffect(() => subscribeBrandPreviewLogo(setPreviewLogo), []);
-  const tileSize = getCanvasSize(state.scene.grid);
-  const previewRepeats = state.config.seamless.enabled && state.config.seamless.preview ? 3 : 1;
-  const mountKey = previewMountKey({
-    sceneId: state.scene.id,
-    seed: state.scene.seed,
-    blocks: sceneBlockSignature(state.scene),
-    canvas: `${tileSize.width}x${tileSize.height}:${state.scene.grid.cols}x${state.scene.grid.rows}:${state.scene.grid.cellSize}`,
-    seamless: `${state.config.seamless.enabled}:${state.config.seamless.mode}:${state.config.seamless.preview}`,
-    paletteId: state.scene.palette.id,
-    phosphorWeight: state.config.phosphorWeight,
-    iconMode: state.config.iconMode,
-    atmosphere: JSON.stringify({
-      visualDepth: state.config.visualDepth,
-      backgroundMaterial: state.config.backgroundMaterial,
-      maskOverlay: state.config.maskOverlay,
-    }),
-    logo: previewLogo ? `${previewLogo.logo.name}:${previewLogo.corner}:${previewLogo.logo.svg.length}` : '',
-    packsReady: iconPacksReadyForConfig(state.config) ? '1' : '0',
-  });
-  const remountSvgRef = useRef({ key: '', svg: '' });
-  if (remountSvgRef.current.key !== mountKey) {
-    remountSvgRef.current = {
-      key: mountKey,
-      svg: renderSceneToSvg(state.scene, animation.animState, {
-        seamless: state.config.seamless.enabled,
-        seamlessMode: state.config.seamless.mode ?? 'gutter',
-        previewDom: true,
-      }),
-    };
-  }
-  const previewTileSvg = remountSvgRef.current.svg;
-  const seamlessPreviewSvg = useMemo(() => {
-    const wrapped =
-      previewRepeats === 3 ? renderSeamlessPreviewSvg(previewTileSvg, tileSize.width, tileSize.height) : previewTileSvg;
-    if (!previewLogo) return wrapped;
-    return injectBrandLogoMark(wrapped, previewLogo.logo, { corner: previewLogo.corner });
-  }, [previewLogo, previewRepeats, previewTileSvg, tileSize.height, tileSize.width]);
-  const gallerySvg = useMemo(() => renderSettledExportSvg(state.scene, state.config), [state.config, state.scene]);
-  const exports = useExportActions(state.config, state.configRef, state.scene, gallerySvg, workspace.setStatusMessage);
+  useEffect(() => {
+    if (wasConfigRecovered()) notify('Your previous creation was recovered from the backup.');
+  }, [notify]);
+  const { activePalette, tileSize, previewRepeats, mountKey, seamlessPreviewSvg, gallerySvg, contextSvg } =
+    useCreationPreview(state, previewConfig);
+  const exports = useExportActions(
+    state.config,
+    state.configRef,
+    state.scene,
+    gallerySvg,
+    workspace.setStatusMessage,
+    state.commitConfig,
+  );
   const commands = useAppCommands({
     closeComparator: workspace.closeComparator,
     commitConfig: state.commitConfig,
@@ -134,18 +107,38 @@ function App() {
     canUndo: state.canUndo,
     compareOpen: workspace.compareOpen,
     config: state.config,
+    contextSvg,
     mobileView: workspace.mobileView,
     mode: workspace.mode,
     onChooseVariant: commands.chooseVariant,
+    onConfigChange: state.commitConfig,
+    onStartCellEditing: () => {
+      animation.stopPlayback();
+      animation.setAnimationProgress(1);
+    },
     onCloseComparator: workspace.closeComparator,
     onClosePaletteEditor: () => workspace.setMode('live'),
+    onPaletteChange: (palette) => {
+      if (!palette) return;
+      const current = state.configRef.current;
+      state.commitConfig({
+        ...current,
+        paletteId: palette.id,
+        resources: { ...current.resources, palette, icons: current.resources?.icons ?? [] },
+      });
+    },
     onCopySeed: commands.copySeed,
     onRedo: state.redo,
     onSelectPalette: commands.selectPalette,
     onStatusMessage: workspace.setStatusMessage,
     onUndo: state.undo,
     scene: state.scene,
-    previewAnimState: animation.animState,
+    previewAnimState: {
+      ...animation.animState,
+      visualDepth: previewConfig.visualDepth,
+      backgroundMaterial: previewConfig.backgroundMaterial,
+      maskOverlay: previewConfig.maskOverlay,
+    },
     previewMountKey: mountKey,
     seamGrid: {
       enabled: workspace.showSeamGrid && state.config.seamless.enabled,
@@ -155,98 +148,18 @@ function App() {
     },
     seamlessPreviewSvg,
   };
-  const workspaceConfig = useMemo<WorkspaceConfigValue>(
-    () => ({
-      canvasPreset: workspace.canvasPreset,
-      config: state.config,
-      configRef: state.configRef,
-      handlers: panelHandlers,
-      onLoadTemplate: commands.loadTemplate,
-      onRandomSeed: commands.randomSeed,
-      onRegenerate: commands.regenerate,
-      setCanvasPreset: workspace.setCanvasPreset,
-      setShowSeamGrid: workspace.setShowSeamGrid,
-      showSeamGrid: workspace.showSeamGrid,
-    }),
-    [
-      commands.loadTemplate,
-      commands.randomSeed,
-      commands.regenerate,
-      panelHandlers,
-      state.config,
-      state.configRef,
-      workspace.canvasPreset,
-      workspace.setCanvasPreset,
-      workspace.setShowSeamGrid,
-      workspace.showSeamGrid,
-    ],
-  );
-  const workspacePlayback = useMemo<WorkspacePlaybackValue>(
-    () => ({
-      animationProgress: animation.animationProgress,
-      onScrubProgress: animation.handleScrub,
-      playback: {
-        isPlaying: animation.isPlaying,
-        isRepeating: animation.isRepeating,
-        isSlideshow: animation.isSlideshow,
-        onLoopModeChange: animation.handleLoopModeChange,
-        onPlay: animation.handlePlay,
-        onReplay: animation.handleReplay,
-        onRepeat: animation.handleRepeat,
-        onSlideshow: animation.handleSlideshow,
-        onTransition: animation.handleTransition,
-      },
-      setAnimationProgress: animation.setAnimationProgress,
-      setIsPlaying: animation.setIsPlaying,
-      stopPlayback: animation.stopPlayback,
-    }),
-    [
-      animation.animationProgress,
-      animation.handleLoopModeChange,
-      animation.handlePlay,
-      animation.handleReplay,
-      animation.handleRepeat,
-      animation.handleScrub,
-      animation.handleSlideshow,
-      animation.handleTransition,
-      animation.isPlaying,
-      animation.isRepeating,
-      animation.isSlideshow,
-      animation.setAnimationProgress,
-      animation.setIsPlaying,
-      animation.stopPlayback,
-    ],
-  );
-  const workspaceExports = useMemo<WorkspaceExportsValue>(
-    () => ({
-      hasAnimatedExport: exports.hasAnimatedExport,
-      onCopyCss: exports.handleCopyCss,
-      onCopySvg: exports.handleCopySvg,
-      onExportAnimatedSvg: exports.handleExportAnimatedSvg,
-      onExportCss: exports.handleExportCss,
-      onExportJson: exports.handleExportJson,
-      onExportPdf: exports.handleExportPdf,
-      onExportPng: exports.handleExportPng,
-      onExportSvg: exports.handleExportSvg,
-      onExportWebM: exports.handleExportWebM,
-      onExportWebP: exports.handleExportWebP,
-      onShare: exports.handleShare,
-    }),
-    [
-      exports.handleCopyCss,
-      exports.handleCopySvg,
-      exports.handleExportAnimatedSvg,
-      exports.handleExportCss,
-      exports.handleExportJson,
-      exports.handleExportPdf,
-      exports.handleExportPng,
-      exports.handleExportSvg,
-      exports.handleExportWebM,
-      exports.handleExportWebP,
-      exports.handleShare,
-      exports.hasAnimatedExport,
-    ],
-  );
+  const { workspaceConfig, workspacePlayback, workspacePlaybackCommands, workspaceExports } = useWorkspaceBindings({
+    state,
+    panelHandlers,
+    animation,
+    workspace,
+    commands,
+    exports,
+    flatPreview,
+    setFlatPreview,
+    seamlessPreviewSvg,
+    setExportOpen,
+  });
   const sidebarProps: WorkspaceSidebarProps = {
     compareOpen: workspace.compareOpen,
     mobileView: workspace.mobileView,
@@ -257,31 +170,69 @@ function App() {
     onOpenGallery: workspace.openGallery,
     onShowPreview: workspace.showPreview,
     onStatusMessage: workspace.setStatusMessage,
-    setMode: workspace.setMode,
+    setMode: (mode) => {
+      workspace.setMode(mode);
+      workspace.showPreview();
+    },
     setTheme: workspace.setTheme,
     theme: workspace.theme,
   };
 
   const openInEditor = () => {
+    saveConfig(state.configRef.current);
     clearShareViewQuery();
     setShareView(false);
   };
 
   return (
-    <div {...stylex.props(workspace.theme === 'light' && lightTheme)}>
-      <div {...stylex.props(appStyles.app, shareView && workspaceStyles.shareViewApp)}>
+    <div {...stylex.props(studioStyles.shell, workspace.theme === 'light' && lightTheme)}>
+      {!shareView && (
+        <StudioActions
+          config={state.config}
+          actions={exports}
+          onGenerate={() => {
+            commands.randomSeed();
+            workspace.showPreview();
+          }}
+          onOpenSaved={workspace.openGallery}
+          exportOpen={exportOpen}
+          setExportOpen={setExportOpen}
+          theme={workspace.theme}
+          onSave={async () => {
+            try {
+              const config = state.configRef.current;
+              const svg = renderSettledExportSvg(await generateSceneWithPacks(config), config);
+              const thumb = await createGalleryThumbnail(svg);
+              const saved = saveSnapshot(`Creation ${config.seed}`, config, svg, DEFAULT_CONFIG, undefined, thumb);
+              workspace.setStatusMessage(
+                saved
+                  ? 'Creation saved. Find it in Saved.'
+                  : 'Could not save: browser storage is full. Download a project file to keep this creation.',
+              );
+            } catch {
+              workspace.setStatusMessage('Could not save the creation. Try downloading a project file.');
+            }
+          }}
+        />
+      )}
+      <div
+        {...stylex.props(appStyles.app, !shareView && studioStyles.content, shareView && workspaceStyles.shareViewApp)}
+      >
         <WorkspaceCanvas
           {...canvasProps}
+          shareView={shareView}
           mobileView={shareView ? 'preview' : canvasProps.mobileView}
           compareOpen={shareView ? false : canvasProps.compareOpen}
         />
         {!shareView && (
           <WorkspaceConfigProvider value={workspaceConfig}>
-            <WorkspacePlaybackProvider value={workspacePlayback}>
-              <WorkspaceExportsProvider value={workspaceExports}>
-                <WorkspaceSidebar {...sidebarProps} />
-              </WorkspaceExportsProvider>
-            </WorkspacePlaybackProvider>
+            <WorkspacePlaybackCommandsProvider value={workspacePlaybackCommands}>
+              <WorkspacePlaybackProvider value={workspacePlayback}>
+                <WorkspaceExportsProvider value={workspaceExports}>
+                  <WorkspaceSidebar {...sidebarProps} />
+                </WorkspaceExportsProvider>
+              </WorkspacePlaybackProvider>
+            </WorkspacePlaybackCommandsProvider>
           </WorkspaceConfigProvider>
         )}
         {!shareView && (
@@ -294,6 +245,8 @@ function App() {
             onCloseGallery={workspace.closeGallery}
             onLoadSnapshot={commands.loadSnapshot}
             onTogglePattern={togglePattern}
+            onSetPatternsEnabled={setPatternsEnabled}
+            onPatternsChanged={state.regenerateScene}
             setMobileView={workspace.setMobileView}
             statusMessage={workspace.statusMessage}
             svgOutput={gallerySvg}

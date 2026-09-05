@@ -1,5 +1,10 @@
 import type { ColorRole, PaletteSpec } from '../generator/types.js';
-import { reportPersistFailure, safeStorageSet, type StorageWriteResult } from '../utils/safe-storage.js';
+import {
+  reportPersistFailure,
+  safeStorageGet,
+  safeStorageSet,
+  type StorageWriteResult,
+} from '../utils/safe-storage.js';
 import { BRAND_KIT_VERSION, type BrandKit, type BrandSemanticRole, type LogoCorner } from './types.js';
 import { BRAND_FORMATS } from './formats.js';
 import { sanitizeBrandLogo } from './logo.js';
@@ -132,7 +137,7 @@ export function createBrandKit(palette: PaletteSpec): BrandKit {
 
 export function loadBrandKits(): BrandKit[] {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = safeStorageGet(STORAGE_KEY);
     if (!stored) return [];
     const parsed: unknown = JSON.parse(stored);
     return (Array.isArray(parsed) ? parsed : []).flatMap((kit) => {

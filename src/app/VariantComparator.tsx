@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
@@ -13,6 +13,18 @@ import { PlaybackSlider } from './components/PlaybackSlider.js';
 import { exportVariantsAsPng } from './batch-export.js';
 import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
+import { DEFAULT_CONFIG } from './app-config.js';
+import { generateVariation } from '../generator/variation.js';
+import {
+  deleteSavedVariant,
+  loadVariantHistory,
+  rememberVariants,
+  updateSavedVariant,
+  variantKey,
+  type SavedVariant,
+} from '../templates/comparison-history.js';
+import { VariantHistory } from './VariantHistory.js';
+import { studioStyles } from '../styles/studio.stylex';
 
 interface VariantComparatorProps {
   config: GeneratorConfig;
@@ -22,6 +34,8 @@ interface VariantComparatorProps {
 }
 
 interface ComparisonGridProps {
+  onFavorite: (config: GeneratorConfig, label: string) => void;
+  favoriteIds: ReadonlySet<string>;
   config: GeneratorConfig;
   mode: ComparisonMode;
   onChoose: VariantComparatorProps['onChoose'];
@@ -43,17 +57,67 @@ const MODE_DESCRIPTIONS: Record<ComparisonMode, string> = {
 export function VariantComparator({ config, onChoose, onClose, onStatus }: VariantComparatorProps) {
   const [mode, setMode] = useState<ComparisonMode>('visual');
   const [exporting, setExporting] = useState(false);
+  const [round, setRound] = useState(0);
+  const [records, setRecords] = useState(() => loadVariantHistory(DEFAULT_CONFIG));
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const comparisonBase = useMemo(
+    () => (round ? generateVariation(config, `${config.seed}-set${round}`) : config),
+    [config, round],
+  );
+  const favoriteIds = useMemo(
+    () => new Set(records.flatMap((record) => (record.favorite ? [record.id] : []))),
+    [records],
+  );
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
-  const handleExportAllPng = async () => {
+  useEffect(() => {
+    let cancelled = false;
+    void ensureIconPacksForConfig(comparisonBase).then(() => {
+      if (cancelled) return;
+      const next = rememberVariants(createComparisonVariants(comparisonBase, mode), DEFAULT_CONFIG);
+      if (next) setRecords(next);
+      else onStatus?.('Variant history could not be saved. Download your favorites to keep them.');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [comparisonBase, mode, onStatus]);
+
+  const updateRecord = (id: string, patch: Partial<Pick<SavedVariant, 'name' | 'favorite'>>) => {
+    const next = updateSavedVariant(id, patch, DEFAULT_CONFIG);
+    if (next) setRecords(next);
+    else onStatus?.('Variant history could not be saved.');
+  };
+  const favorite = (variant: GeneratorConfig, label: string) => {
+    const id = variantKey(variant);
+    if (
+      !records.some((record) => record.id === id) &&
+      !rememberVariants([{ config: variant, label }], DEFAULT_CONFIG)
+    ) {
+      onStatus?.('Variant could not be saved.');
+      return;
+    }
+    updateRecord(id, { favorite: !favoriteIds.has(id) });
+  };
+
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
+
+  const handleExportAllPng = async (selection?: SavedVariant[]) => {
     if (exporting) return;
     setExporting(true);
-    onStatus?.('Exporting 4 PNG variants…');
+    onStatus?.(`Exporting ${selection?.length ?? 4} PNG variants…`);
     try {
-      const items = createComparisonVariants(config, mode).map((variant) => ({
-        config: variant.config,
-        label: variant.label,
-      }));
-      const result = await exportVariantsAsPng(items);
+      const items = selection
+        ? selection.map((record) => ({ config: record.config, label: record.name }))
+        : createComparisonVariants(comparisonBase, mode).map((variant) => ({
+            config: variant.config,
+            label: variant.label,
+          }));
+      const result = await exportVariantsAsPng(items, {
+        onProgress: (index, total) => onStatus?.(`Exporting PNG ${index} of ${total}…`),
+      });
       if (result.failed.length === 0) {
         onStatus?.(`Exported ${result.exported} PNG variants.`);
       } else if (result.exported === 0) {
@@ -77,18 +141,66 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
         onExportAllPng={() => {
           void handleExportAllPng();
         }}
+        titleRef={titleRef}
       />
       <ComparisonModeControl mode={mode} onChange={setMode} />
+      <div {...stylex.props(studioStyles.group)}>
+        <Button {...stylex.props(buttonStyles.base)} onClick={() => setRound((value) => value + 1)}>
+          New set
+        </Button>
+        <span {...stylex.props(studioStyles.hint)}>Sets stay in your history. Star the ones you want to keep.</span>
+      </div>
       {mode === 'visual' && (
         <p {...stylex.props(workspaceStyles.compareHint)}>
           Switch to Motion to compare timing on the same composition.
         </p>
       )}
       {mode === 'visual' ? (
-        <ComparisonGrid config={config} mode={mode} onChoose={onChoose} progress={1} />
+        <ComparisonGrid
+          config={comparisonBase}
+          mode={mode}
+          onChoose={onChoose}
+          progress={1}
+          onFavorite={favorite}
+          favoriteIds={favoriteIds}
+        />
       ) : (
-        <AnimatedComparison key={mode} config={config} mode={mode} onChoose={onChoose} />
+        <AnimatedComparison
+          key={mode}
+          config={comparisonBase}
+          mode={mode}
+          onChoose={onChoose}
+          onFavorite={favorite}
+          favoriteIds={favoriteIds}
+        />
       )}
+      <VariantHistory
+        records={records}
+        selected={selected}
+        exporting={exporting}
+        onChoose={onChoose}
+        onUpdate={updateRecord}
+        onSelect={(id) =>
+          setSelected((previous) => {
+            const next = new Set(previous);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          })
+        }
+        onDelete={(id) => {
+          const next = deleteSavedVariant(id, DEFAULT_CONFIG);
+          if (!next) {
+            onStatus?.('Variant could not be removed.');
+            return;
+          }
+          setRecords(next);
+          setSelected((previous) => new Set([...previous].filter((value) => value !== id)));
+        }}
+        onExport={() => {
+          void handleExportAllPng(records.filter((record) => selected.has(record.id)));
+        }}
+      />
     </section>
   );
 }
@@ -98,16 +210,18 @@ function ComparatorHeader({
   mode,
   onClose,
   onExportAllPng,
+  titleRef,
 }: {
   exporting: boolean;
   mode: ComparisonMode;
   onClose: () => void;
   onExportAllPng: () => void;
+  titleRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
   return (
     <div {...stylex.props(workspaceStyles.compareHeader)}>
       <div {...stylex.props(workspaceStyles.compareHeaderCopy)}>
-        <h2 id="compare-title" {...stylex.props(workspaceStyles.compareTitle)}>
+        <h2 ref={titleRef} tabIndex={-1} id="compare-title" {...stylex.props(workspaceStyles.compareTitle)}>
           Variation Lab
         </h2>
         <p {...stylex.props(workspaceStyles.compareDescription)}>{MODE_DESCRIPTIONS[mode]}</p>
@@ -182,7 +296,7 @@ function AnimatedComparison(props: Omit<ComparisonGridProps, 'progress'>) {
   );
 }
 
-function ComparisonGrid({ config, mode, onChoose, progress }: ComparisonGridProps) {
+function ComparisonGrid({ config, mode, onChoose, progress, onFavorite, favoriteIds }: ComparisonGridProps) {
   const [packReady, setPackReady] = useState(() => iconPacksReadyForConfig(config));
   useEffect(() => {
     let cancelled = false;
@@ -200,7 +314,7 @@ function ComparisonGrid({ config, mode, onChoose, progress }: ComparisonGridProp
     return createComparisonVariants(config, mode).map((variant) => {
       const scene = scenes.get(variant.config.seed) ?? generateScene(variant.config);
       scenes.set(variant.config.seed, scene);
-      return { ...variant, scene };
+      return { ...variant, scene, key: variantKey(variant.config) };
     });
   }, [config, mode, packReady]);
   const renderedVariants = useMemo(
@@ -225,19 +339,27 @@ function ComparisonGrid({ config, mode, onChoose, progress }: ComparisonGridProp
   return (
     <div {...stylex.props(workspaceStyles.compareGrid)}>
       {renderedVariants.map((variant) => (
-        <button
-          key={variant.label}
-          type="button"
-          {...stylex.props(workspaceStyles.compareCard)}
-          onClick={() => onChoose(variant.config)}
-          aria-label={`Choose variant ${variant.label}: ${variant.summary}`}
-        >
-          <span
-            {...appendClassName(stylex.props(workspaceStyles.compareSvg), 'compare-svg')}
-            dangerouslySetInnerHTML={{ __html: variant.svg }}
-          />
-          <span {...stylex.props(workspaceStyles.compareCaption)}>{variant.summary}</span>
-        </button>
+        <div key={variant.label} {...stylex.props(studioStyles.variantCard)}>
+          <button
+            type="button"
+            {...stylex.props(workspaceStyles.compareCard)}
+            onClick={() => onChoose(variant.config)}
+            aria-label={`Choose variant ${variant.label}: ${variant.summary}`}
+          >
+            <span
+              {...appendClassName(stylex.props(workspaceStyles.compareSvg), 'compare-svg')}
+              dangerouslySetInnerHTML={{ __html: variant.svg }}
+            />
+            <span {...stylex.props(workspaceStyles.compareCaption)}>{variant.summary}</span>
+          </button>
+          <Button
+            {...stylex.props(buttonStyles.base)}
+            aria-pressed={favoriteIds.has(variant.key)}
+            onClick={() => onFavorite(variant.config, variant.label)}
+          >
+            {favoriteIds.has(variant.key) ? '★ Favorited' : '☆ Favorite'} {variant.label}
+          </Button>
+        </div>
       ))}
     </div>
   );

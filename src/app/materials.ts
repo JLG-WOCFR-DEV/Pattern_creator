@@ -63,27 +63,12 @@ export function getMaterialRecipe(id: MaterialRecipeId): MaterialRecipe {
   return recipe;
 }
 
-export function isMaterialRecipeId(value: string): value is MaterialRecipeId {
-  return MATERIAL_RECIPES.some((recipe) => recipe.id === value);
-}
-
 export function applyMaterial(config: GeneratorConfig, id: MaterialRecipeId): GeneratorConfig {
   const recipe = getMaterialRecipe(id);
   return {
     ...config,
     backgroundMaterial: structuredClone(recipe.material),
   };
-}
-
-/** Best-effort match of current backgroundMaterial to a named recipe. */
-export function findMatchingMaterialId(spec: BackgroundMaterialConfig): MaterialRecipeId | undefined {
-  return MATERIAL_RECIPES.find(
-    (recipe) =>
-      recipe.material.kind === spec.kind &&
-      Object.is(recipe.material.intensity, spec.intensity) &&
-      Object.is(recipe.material.scale, spec.scale) &&
-      recipe.material.blendMode === spec.blendMode,
-  )?.id;
 }
 
 /** Match by kind only (for UI chips when intensity was fine-tuned). */

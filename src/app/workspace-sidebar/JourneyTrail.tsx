@@ -35,12 +35,7 @@ function scrollToId(targetId: string) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   const focusable = el.querySelector<HTMLElement>('button, [href], input, summary, [tabindex="0"]');
-  focusable?.focus();
-}
-
-export function focusCreateStep(step: CreateStep) {
-  const target = ALL_STEPS.find((item) => item.id === step);
-  if (target) scrollToId(target.targetId);
+  focusable?.focus({ preventScroll: true });
 }
 
 function nearestStep(): CreateStep {
@@ -85,7 +80,7 @@ export function CreatePath() {
       </span>
       <button
         type="button"
-        aria-label={step.jump}
+        aria-label={`${step.label}: ${step.jump}`}
         aria-current={current === step.id ? 'step' : undefined}
         {...stylex.props(workspaceStyles.createPathStep, current === step.id && workspaceStyles.createPathStepCurrent)}
         onClick={() => jump(step)}
@@ -101,7 +96,7 @@ export function CreatePath() {
       <span {...stylex.props(workspaceStyles.createPathItem)}>
         <button
           type="button"
-          aria-label={first.jump}
+          aria-label={`${first.label}: ${first.jump}`}
           aria-current={current === first.id ? 'step' : undefined}
           {...stylex.props(
             workspaceStyles.createPathStep,

@@ -8,12 +8,12 @@ test.describe('Pattern Creator tablet (768px)', () => {
 
     const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
     await expect(nav).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
     await expect(playButton(page)).toBeVisible();
 
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(canvasSvg(page)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
   test('no horizontal overflow at 768px', async ({ page }) => {

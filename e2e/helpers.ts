@@ -40,12 +40,12 @@ export async function openApp(
     await page.getByRole('button', { name: 'Controls', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('Pattern Creator')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
     return;
   }
 
   await expect(page.getByText('Pattern Creator')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   await expect(page.locator('#main-content svg').first()).toBeVisible();
 }
 
@@ -98,11 +98,11 @@ export async function canvasSvgMarkup(page: Page): Promise<string> {
 }
 
 export function playButton(page: Page) {
-  return page.getByRole('button', { name: 'Play', exact: true });
+  return page.getByRole('button', { name: 'Play entrance', exact: true });
 }
 
 export function pauseButton(page: Page) {
-  return page.getByRole('button', { name: 'Pause', exact: true });
+  return page.getByRole('button', { name: 'Pause entrance', exact: true });
 }
 
 export function scrubber(page: Page) {
@@ -148,7 +148,7 @@ export async function showMobilePreview(page: Page) {
 export async function showMobileControls(page: Page) {
   await page.getByRole('button', { name: 'Controls', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Controls', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 }
 
 /** Enable the Seamless Texture usage preset from the Create look cards. */
@@ -170,10 +170,27 @@ export async function applySunsetLook(page: Page) {
   await expect(page.getByRole('option', { name: 'Sunset', exact: true })).toHaveAttribute('aria-selected', 'true');
 }
 
-/** Open the Export "More formats" menu (PDF / JSON / Copy link / CSS live there). */
+/** Open the stable export panel and optionally choose its format. */
+export async function openExportFormat(page: Page, format?: string) {
+  const panel = page.getByRole('dialog', { name: 'Export creation' });
+  const trigger = page.getByRole('button', { name: 'Export', exact: true });
+  // The departing popup can stay visible for a frame after Close. Use its open state.
+  if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  if (format) {
+    const select = panel.getByLabel('Format', { exact: true });
+    await select.selectOption(format);
+    await expect(select).toHaveValue(format);
+  }
+}
+export async function downloadFormat(page: Page, format: string) {
+  await openExportFormat(page, format);
+  const label = format === 'project' ? 'project' : format === 'animated-svg' ? 'animated SVG' : format.toUpperCase();
+  await page.getByRole('button', { name: `Download ${label}`, exact: true }).click();
+}
 export async function openMoreExportFormats(page: Page) {
-  await page.getByRole('button', { name: 'More formats', exact: true }).click();
-  await expect(page.getByRole('menu')).toBeVisible();
+  await openExportFormat(page);
 }
 
 /** Enable seamless via usage preset and reveal export controls that depend on it. */
@@ -181,7 +198,7 @@ export async function ensureSeamlessEnabled(page: Page) {
   await applySeamlessTexturePreset(page);
   // CSS/WebP actions sit under the collapsed "More formats" disclosure.
   await openMoreExportFormats(page);
-  await expect(page.getByRole('menuitem', { name: 'Copy CSS' })).toBeVisible({ timeout: 8_000 });
+  await expect(page.getByRole('button', { name: 'Copy CSS' })).toBeVisible({ timeout: 8_000 });
 }
 
 /** Click an export control and assert a real browser download is produced. */

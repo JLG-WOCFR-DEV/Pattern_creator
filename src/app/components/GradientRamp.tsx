@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { GradientSpec, PaletteSpec } from '../../generator/types.js';
 import { formControlStyles } from '../../styles/components.stylex';
@@ -34,11 +34,8 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
   const rampRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
   const dragIndex = useRef<number | null>(null);
-  const selectedStop = spec.stops[selected] ?? spec.stops[0]!;
-
-  useEffect(() => {
-    if (selected > spec.stops.length - 1) setSelected(Math.max(0, spec.stops.length - 1));
-  }, [selected, spec.stops.length]);
+  const selectedIndex = Math.min(selected, spec.stops.length - 1);
+  const selectedStop = spec.stops[selectedIndex] ?? spec.stops[0]!;
 
   const preview = gradientCssPreview(spec, palette);
 
@@ -101,13 +98,14 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
       >
         {spec.stops.map((stop, index) => {
           const fill = resolveGradientColor(stop.color, palette);
-          const active = index === selected;
+          const active = index === selectedIndex;
+          const sameColorBefore = spec.stops.slice(0, index).filter((item) => item.color === stop.color).length;
           return (
             <button
-              key={`${stop.color}-${index}`}
+              key={`${stop.color}-${sameColorBefore}`}
               type="button"
+              role="slider"
               aria-label={`Stop ${index + 1}, ${Math.round(stop.offset * 100)} percent`}
-              aria-pressed={active}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(stop.offset * 100)}
@@ -124,6 +122,7 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
               onPointerMove={onDrag}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onFocus={() => setSelected(index)}
               onKeyDown={(event) => {
                 if (event.key === 'ArrowLeft') {
                   event.preventDefault();
@@ -145,7 +144,7 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
 
       <div {...stylex.props(formControlStyles.gradientStopToolbar)}>
         <span {...stylex.props(formControlStyles.gradientStopMeta)}>
-          Stop {selected + 1} · {Math.round(selectedStop.offset * 100)}%
+          Stop {selectedIndex + 1} · {Math.round(selectedStop.offset * 100)}%
         </span>
         <div {...stylex.props(formControlStyles.gradientStopActions)}>
           <button
@@ -169,8 +168,8 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
             disabled={spec.stops.length <= MIN_GRADIENT_STOPS}
             {...stylex.props(formControlStyles.gradientStopAction)}
             onClick={() => {
-              onChangeStops(removeGradientStop(spec.stops, selected));
-              setSelected(Math.max(0, selected - 1));
+              onChangeStops(removeGradientStop(spec.stops, selectedIndex));
+              setSelected(Math.max(0, selectedIndex - 1));
             }}
           >
             −
@@ -180,7 +179,7 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
 
       <div
         role="group"
-        aria-label={`Stop ${selected + 1} palette role`}
+        aria-label={`Stop ${selectedIndex + 1} palette role`}
         {...stylex.props(formControlStyles.gradientChipRow)}
       >
         {GRADIENT_STOP_CHIP_ROLES.map((role) => {
@@ -198,7 +197,7 @@ export function GradientRamp({ spec, palette, opacity, onChangeStops }: Gradient
               onClick={() =>
                 onChangeStops(
                   normalizeGradientStops(
-                    spec.stops.map((stop, i) => (i === selected ? { ...stop, color: role.value } : stop)),
+                    spec.stops.map((stop, i) => (i === selectedIndex ? { ...stop, color: role.value } : stop)),
                   ),
                 )
               }

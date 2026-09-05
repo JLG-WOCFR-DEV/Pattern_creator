@@ -1,4 +1,5 @@
 import type { GeneratorConfig, MotionConfig } from '../generator/types.js';
+import { generateVariation } from '../generator/variation.js';
 
 export type ComparisonMode = 'mixed' | 'motion' | 'visual';
 
@@ -43,7 +44,7 @@ function motionVariant(config: GeneratorConfig, index: number): GeneratorConfig 
 
 export function createComparisonVariants(config: GeneratorConfig, mode: ComparisonMode): ComparisonVariant[] {
   return LABELS.map((label, index) => {
-    const visualConfig = mode === 'motion' ? config : { ...config, seed: `${config.seed}-${index + 1}` };
+    const visualConfig = mode === 'motion' ? config : generateVariation(config, `${config.seed}-${index + 1}`);
     const variantConfig = mode === 'visual' ? visualConfig : motionVariant(visualConfig, index);
     const loopLabel = variantConfig.motion.loop.mode === 'none' ? 'still' : variantConfig.motion.loop.mode;
     const summary =

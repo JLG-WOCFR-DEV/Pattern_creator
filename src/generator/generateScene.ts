@@ -12,20 +12,23 @@ import type {
 } from './types.js';
 import { createRng, rngPick, rngBool } from './prng.js';
 import { createOccupancy, canPlaceBlock, reserveBlock, findFreePositions } from './occupancy.js';
-import { getPalette } from '../palettes/palettes.js';
+import { resolveDocumentPalette, resolveDocumentPatterns } from '../templates/document-resources.js';
 import { getPreset } from '../palettes/art-direction.js';
-import { getAllPatternDefinitions, getPatternDefinition } from '../patterns/index.js';
 import { generateId } from '../utils/ids.js';
 import { contrastRatio } from '../utils/contrast.js';
+import { fitGridToCanvas } from './grid.js';
+import { applyCellEdits } from './cell-edits.js';
 
 const BG_ROLES: ColorRole[] = ['panelBg', 'panelBgAlt'];
 const FG_ROLES: ColorRole[] = ['foreground', 'accentA', 'accentB', 'accentC'];
 const REVEAL_DIRECTIONS = ['left', 'right', 'top', 'bottom', 'center'] as const;
 const FILL_MODES = ['clip', 'scale', 'fade', 'draw'] as const;
 
-export function generateScene(config: GeneratorConfig): SceneSpec {
+export function generateScene(rawConfig: GeneratorConfig): SceneSpec {
+  const config: GeneratorConfig = { ...rawConfig, grid: fitGridToCanvas(rawConfig.grid, rawConfig.canvas) };
   const rng = createRng(config.seed);
-  const palette = getPalette(config.paletteId);
+  const palette = resolveDocumentPalette(config);
+  const patterns = resolveDocumentPatterns(config);
   const preset = getPreset(config.artDirectionPresetId);
 
   const defaultLayers: LayerConfig[] = [
@@ -97,8 +100,29 @@ export function generateScene(config: GeneratorConfig): SceneSpec {
   const visibleLayerIds = new Set(layers.filter((l) => l.visible).map((l) => l.id));
 
   const occupancy = createOccupancy(config.grid.rows, config.grid.cols);
-  const blocks: PatternBlockSpec[] = [];
+  let blocks: PatternBlockSpec[] = [];
   const textBlocks: TextBlockSpec[] = [];
+
+  // Keep authored motifs clear when text is placed on a new composition.
+  const reserved =
+    config.lockedPlacements ??
+    (config.cellEdits ?? [])
+      .filter((edit) => edit.pinned && edit.block.renderSeed !== config.seed)
+      .map((edit) => edit.block);
+  for (const position of reserved) {
+    if (
+      canPlaceBlock(
+        occupancy,
+        position.col,
+        position.row,
+        position.colSpan,
+        position.rowSpan,
+        config.grid.rows,
+        config.grid.cols,
+      )
+    )
+      reserveBlock(occupancy, 'authored', position.col, position.row, position.colSpan, position.rowSpan);
+  }
 
   if (config.text.enabled) {
     const count = Math.min(config.text.textCount, 3);
@@ -109,8 +133,43 @@ export function generateScene(config: GeneratorConfig): SceneSpec {
   }
 
   const usedIcons = config.uniqueIcons ? new Set<string>() : undefined;
-  placeLargeBlocks(config, rng, preset, occupancy, blocks, usedIcons);
-  placeSmallBlocks(config, rng, preset, occupancy, blocks, usedIcons);
+  if (config.lockedPlacements?.length) {
+    for (const position of config.lockedPlacements) {
+      const pattern = pickWeightedPattern(rng, preset, patterns, usedIcons);
+      if (!pattern) continue;
+      usedIcons?.add(pattern.id);
+      blocks.push(
+        createBlock(
+          generateId(`${config.seed}-locked-${position.col}-${position.row}`),
+          pattern,
+          position.col,
+          position.row,
+          position.colSpan,
+          position.rowSpan,
+          rng,
+        ),
+      );
+    }
+  } else {
+    placeLargeBlocks(config, rng, preset, occupancy, blocks, patterns, usedIcons);
+    placeSmallBlocks(config, rng, preset, occupancy, blocks, patterns, usedIcons);
+  }
+
+  for (const block of blocks) {
+    if (block.patternId !== 'cell-background') {
+      block.animation = createBlockAnimation(block, config, rng);
+      if (config.density.overlayDensity > 0 && rng() < config.density.overlayDensity) {
+        const overlayPattern = pickWeightedPattern(rng, preset, patterns);
+        if (overlayPattern && overlayPattern.id !== block.patternId) {
+          block.overlayPatternId = overlayPattern.id;
+          block.overlayVariant = rng();
+          block.overlayRotation = rngPick(rng, [0, 90, 180, 270] as const);
+        }
+      }
+    }
+  }
+
+  blocks = applyCellEdits(blocks, config);
 
   if (config.cellBackground.enabled) {
     for (const block of blocks) {
@@ -142,26 +201,13 @@ export function generateScene(config: GeneratorConfig): SceneSpec {
     }
   }
 
-  for (const block of blocks) {
-    if (block.patternId !== 'cell-background') {
-      block.animation = createBlockAnimation(block, config, rng);
-      if (config.density.overlayDensity > 0 && rng() < config.density.overlayDensity) {
-        const overlayPattern = pickWeightedPattern(rng, preset, config.enabledPatterns);
-        if (overlayPattern && overlayPattern.id !== block.patternId) {
-          block.overlayPatternId = overlayPattern.id;
-          block.overlayVariant = rng();
-          block.overlayRotation = rngPick(rng, [0, 90, 180, 270] as const);
-        }
-      }
-    }
-  }
-
   return {
     id: generateId(config.seed + '-scene'),
     seed: config.seed,
     canvas: config.canvas,
     grid: config.grid,
     palette,
+    resources: config.resources,
     layers,
     blocks: blocks.filter((b) => visibleLayerIds.has(b.layerId)),
     textBlocks: textBlocks.filter((b) => visibleLayerIds.has(b.layerId)),
@@ -184,7 +230,10 @@ function placeTextBlock(
 
   let col: number, row: number, colSpan: number, rowSpan: number;
 
-  if (blockIndex > 0) {
+  const locked = config.lockedTextPlacements?.[blockIndex];
+  if (locked) {
+    ({ col, row, colSpan, rowSpan } = locked);
+  } else if (blockIndex > 0) {
     colSpan = Math.min(2, grid.cols);
     rowSpan = 1;
     const positions = findFreePositions(occupancy, colSpan, rowSpan, grid.rows, grid.cols);
@@ -215,7 +264,7 @@ function placeTextBlock(
 
   const textValue = text.uppercase ? text.value.toUpperCase() : text.value;
 
-  if (blockIndex === 0 && rowSpan === 1 && textValue.length > 6 && text.placement !== 'manual') {
+  if (!locked && blockIndex === 0 && rowSpan === 1 && textValue.length > 6 && text.placement !== 'manual') {
     const tryRowSpan = 2;
     const tryRow = Math.max(0, Math.min(row - 1, grid.rows - tryRowSpan));
     if (canPlaceBlock(occupancy, col, tryRow, colSpan, tryRowSpan, grid.rows, grid.cols)) {
@@ -250,7 +299,7 @@ function placeTextBlock(
     fontWeight: text.fontWeight,
     align: text.align,
     valign: text.valign,
-    colorRole: text.colorRole === 'auto' ? pickContrastColorRole(config.paletteId) : text.colorRole,
+    colorRole: text.colorRole === 'auto' ? pickContrastColorRole(config) : text.colorRole,
     backgroundRole: text.showBackground ? 'panelBg' : undefined,
     reserved: true,
     allowPatternBehind: false,
@@ -320,6 +369,7 @@ function placeLargeBlocks(
   preset: ReturnType<typeof getPreset>,
   occupancy: ReturnType<typeof createOccupancy>,
   blocks: PatternBlockSpec[],
+  patterns: PatternDefinition[],
   usedIcons?: Set<string>,
 ): void {
   const { grid, density } = config;
@@ -340,7 +390,7 @@ function placeLargeBlocks(
     if (positions.length === 0) continue;
 
     const pos = rngPick(rng, positions);
-    const pattern = pickWeightedPattern(rng, preset, config.enabledPatterns, usedIcons);
+    const pattern = pickWeightedPattern(rng, preset, patterns, usedIcons);
     if (!pattern) continue;
     usedIcons?.add(pattern.id);
     const matchingSpans = pattern.allowedSpans.filter((s) => s.colSpan >= span.colSpan && s.rowSpan >= span.rowSpan);
@@ -353,7 +403,7 @@ function placeLargeBlocks(
     const blockId = generateId(config.seed + '-large-' + attempt + '-' + pos.col + '-' + pos.row);
     reserveBlock(occupancy, blockId, pos.col, pos.row, actualSpan.colSpan, actualSpan.rowSpan);
 
-    blocks.push(createBlock(blockId, pattern.id, pos.col, pos.row, actualSpan.colSpan, actualSpan.rowSpan, rng));
+    blocks.push(createBlock(blockId, pattern, pos.col, pos.row, actualSpan.colSpan, actualSpan.rowSpan, rng));
   }
 }
 
@@ -363,6 +413,7 @@ function placeSmallBlocks(
   preset: ReturnType<typeof getPreset>,
   occupancy: ReturnType<typeof createOccupancy>,
   blocks: PatternBlockSpec[],
+  patterns: PatternDefinition[],
   usedIcons?: Set<string>,
 ): void {
   const { grid, density } = config;
@@ -373,7 +424,7 @@ function placeSmallBlocks(
       if (rng() > density.patternDensity) continue;
       if (rng() < density.emptySpaceProbability) continue;
 
-      const pattern = pickWeightedPattern(rng, preset, config.enabledPatterns, usedIcons);
+      const pattern = pickWeightedPattern(rng, preset, patterns, usedIcons);
       if (!pattern) continue;
       usedIcons?.add(pattern.id);
       const unitSpans = pattern.allowedSpans.filter((s) => s.colSpan === 1 && s.rowSpan === 1);
@@ -385,7 +436,7 @@ function placeSmallBlocks(
 
       const blockId = generateId(config.seed + '-small-' + col + '-' + row);
       reserveBlock(occupancy, blockId, col, row, span.colSpan, span.rowSpan);
-      blocks.push(createBlock(blockId, pattern.id, col, row, span.colSpan, span.rowSpan, rng));
+      blocks.push(createBlock(blockId, pattern, col, row, span.colSpan, span.rowSpan, rng));
     }
   }
 }
@@ -393,20 +444,19 @@ function placeSmallBlocks(
 function pickWeightedPattern(
   rng: () => number,
   preset: ReturnType<typeof getPreset>,
-  enabledPatterns: string[],
+  definitions: PatternDefinition[],
   usedPatterns?: Set<string>,
 ): PatternDefinition | undefined {
-  if (enabledPatterns.length === 0) return undefined;
+  if (definitions.length === 0) return undefined;
   const weights = preset.patternWeights;
-  const definitions = getAllPatternDefinitions();
-  let filtered = definitions.filter((p) => enabledPatterns.includes(p.id));
+  let filtered = definitions;
 
   if (usedPatterns && usedPatterns.size > 0) {
     const remaining = filtered.filter((p) => !usedPatterns.has(p.id));
     if (remaining.length > 0) filtered = remaining;
   }
 
-  const pool = filtered.length > 0 ? filtered : definitions.filter((p) => enabledPatterns.includes(p.id));
+  const pool = filtered.length > 0 ? filtered : definitions;
   if (pool.length === 0) return undefined;
 
   const weighted = pool.map((p) => ({
@@ -427,7 +477,7 @@ function pickWeightedPattern(
 
 function createBlock(
   id: string,
-  patternId: string,
+  patternDef: PatternDefinition,
   col: number,
   row: number,
   colSpan: number,
@@ -444,7 +494,6 @@ function createBlock(
       )
     : undefined;
 
-  const patternDef = getPatternDefinition(patternId);
   const supportsRotation = patternDef?.supportsRotation ?? true;
   const supportsFlip = patternDef?.supportsFlip ?? true;
 
@@ -452,7 +501,7 @@ function createBlock(
 
   return {
     id,
-    patternId,
+    patternId: patternDef.id,
     col,
     row,
     colSpan,
@@ -486,8 +535,8 @@ function createBlockAnimation(block: PatternBlockSpec, config: GeneratorConfig, 
   };
 }
 
-function pickContrastColorRole(paletteId: string): ColorRole {
-  const palette = getPalette(paletteId);
+function pickContrastColorRole(config: GeneratorConfig): ColorRole {
+  const palette = resolveDocumentPalette(config);
   const bgHex = palette.colors.panelBg;
 
   const candidates: ColorRole[] = ['foreground', 'canvasBg', 'accentA', 'accentB', 'accentC'];

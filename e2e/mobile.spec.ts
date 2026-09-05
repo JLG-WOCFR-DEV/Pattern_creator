@@ -15,17 +15,17 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await openApp(page, { mobile: true });
 
     // openApp leaves us on Controls for Generate.
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Still', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Export', exact: true })).toBeVisible();
 
     await showMobilePreview(page);
     await expect(canvasSvg(page)).toBeVisible();
     // Inspector Generate is hidden while Preview is active.
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     await showMobileControls(page);
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
   test('Generate on Controls updates seed visible on Preview', async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
     const before = await readSeed(page);
 
     await showMobileControls(page);
-    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
 
     await showMobilePreview(page);
     await expect
@@ -84,7 +84,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
     const box = await play.boundingBox();
     expect(box).toBeTruthy();
     // Product targets ≥44px primary controls on small screens.
-    expect(box!.height).toBeGreaterThanOrEqual(36);
+    expect(box!.height).toBeGreaterThanOrEqual(44);
 
     await setScrubber(page, 0.4);
     const progress = Number(await scrubber(page).getAttribute('aria-valuenow'));
@@ -100,8 +100,8 @@ test.describe('Pattern Creator mobile (390px)', () => {
     await expect(craft).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByRole('group', { name: 'Atmosphere' })).toBeHidden();
 
-    const generate = page.getByRole('button', { name: 'Generate' });
-    const exportSvg = page.getByRole('button', { name: 'Export SVG' });
+    const generate = page.getByRole('button', { name: 'Generate', exact: true });
+    const exportSvg = page.getByRole('button', { name: 'Export', exact: true });
     const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
     await expect(generate).toBeVisible();
     await expect(exportSvg).toBeVisible();
@@ -124,27 +124,17 @@ test.describe('Pattern Creator mobile (390px)', () => {
     expect(chipBox!.height).toBeGreaterThanOrEqual(44);
   });
 
-  test('More formats sits fully above the mobile tab bar', async ({ page }) => {
+  test('export panel stays within the mobile viewport', async ({ page }) => {
     await openApp(page, { mobile: true });
-
-    const more = page.getByRole('button', { name: 'More formats', exact: true });
-    const nav = page.getByRole('navigation', { name: 'Mobile workspace view' });
-    await expect(more).toBeVisible();
-    await expect(nav).toBeVisible();
-
-    const moreBox = await more.boundingBox();
-    const navBox = await nav.boundingBox();
-    expect(moreBox).toBeTruthy();
-    expect(navBox).toBeTruthy();
-    expect(moreBox!.y).toBeGreaterThan(0);
-    expect(moreBox!.y + moreBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
-
-    await more.click();
-    const pdf = page.getByRole('menuitem', { name: 'PDF', exact: true });
-    await expect(pdf).toBeVisible();
-    const pdfBox = await pdf.boundingBox();
-    expect(pdfBox).toBeTruthy();
-    expect(pdfBox!.y + pdfBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
+    await page.getByRole('button', { name: 'Export', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Export creation' });
+    await expect(panel).toBeVisible();
+    const box = await panel.boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(391);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(844);
+    await panel.getByLabel('Format', { exact: true }).selectOption('webp');
+    await expect(page.getByRole('button', { name: 'Download WEBP' })).toBeVisible();
   });
 
   test('no horizontal overflow at 390px', async ({ page }) => {

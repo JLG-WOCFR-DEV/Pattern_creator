@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3004';
+const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
+const baseURL = externalBaseURL ?? 'http://127.0.0.1:3004';
 const channel = process.env.PLAYWRIGHT_CHANNEL ?? 'chrome';
 
 export default defineConfig({
@@ -12,14 +13,18 @@ export default defineConfig({
   reporter: [['list']],
   timeout: 45_000,
   expect: { timeout: 10_000 },
-  // Ephemeral Vite for this process only. Reuses Portly (or any healthy listener)
-  // on :3004; never a persistent dev server (see AGENTS.md).
-  webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 3004 --strictPort',
-    url: 'http://127.0.0.1:3004',
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  // A disposable Linux CI runner owns its test fixture. Local servers always belong to Portly.
+  webServer:
+    !externalBaseURL && process.env.CI && process.platform === 'linux'
+      ? {
+          command: 'npm run preview -- --host 127.0.0.1 --port 3004 --strictPort',
+          url: baseURL,
+          reuseExistingServer: false,
+          timeout: 60_000,
+        }
+      : undefined,
+  // Exercise the production bundle. An explicit base URL delegates server ownership to Portly.
+  // Development and preview servers are owned by Portly; pass PLAYWRIGHT_BASE_URL.
   use: {
     baseURL,
     trace: 'on-first-retry',
@@ -29,10 +34,19 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /smoke\.spec\.ts/,
+      testMatch: /(smoke|roadmap)\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         // Prefer system Chrome when Playwright's bundled chromium build is not installed yet.
+        ...(channel ? { channel } : {}),
+      },
+    },
+    {
+      name: 'desktop-1920',
+      testMatch: /responsive-1920\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
         ...(channel ? { channel } : {}),
       },
     },

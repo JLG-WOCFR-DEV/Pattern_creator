@@ -1,4 +1,22 @@
-import type { CellRect, GridSpec } from './types.js';
+import type { CanvasSpec, CellRect, GridSpec } from './types.js';
+
+function fitAxis(count: number, total: number, sizes?: readonly number[]): number[] {
+  const source = Array.from({ length: count }, (_, index) => sizes?.[index] ?? 1);
+  const sourceTotal = source.reduce((sum, size) => sum + size, 0);
+  const scale = sourceTotal > 0 ? total / sourceTotal : total / count;
+  const fitted = source.map((size) => Math.round(size * scale * 10_000) / 10_000);
+  fitted[count - 1] = total - fitted.slice(0, -1).reduce((sum, size) => sum + size, 0);
+  return fitted;
+}
+
+/** Canvas dimensions are authoritative; grid proportions are fitted exactly inside them. */
+export function fitGridToCanvas(grid: GridSpec, canvas: Pick<CanvasSpec, 'width' | 'height'>): GridSpec {
+  return {
+    ...grid,
+    columnWidths: fitAxis(grid.cols, canvas.width, grid.uniformGrid ? undefined : grid.columnWidths),
+    rowHeights: fitAxis(grid.rows, canvas.height, grid.uniformGrid ? undefined : grid.rowHeights),
+  };
+}
 
 export function computeCellRects(grid: GridSpec): CellRect[][] {
   const cells: CellRect[][] = [];

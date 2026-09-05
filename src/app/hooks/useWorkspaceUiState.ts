@@ -1,7 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { lightTheme } from '../../styles/theme.stylex';
-import { subscribePersistStatus } from '../../utils/safe-storage.js';
+import {
+  reportPersistFailure,
+  safeStorageGet,
+  safeStorageSet,
+  subscribePersistStatus,
+} from '../../utils/safe-storage.js';
 import type { AppMode, MobileView } from '../workspace-types.js';
 
 export type AppTheme = 'dark' | 'light';
@@ -15,9 +20,8 @@ export function useWorkspaceUiState() {
   const [mode, setMode] = useState<AppMode>('live');
   const [showSeamGrid, setShowSeamGrid] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
-  const [theme, setTheme] = useState<AppTheme>(
-    () => (localStorage.getItem('pattern-creator-theme') as AppTheme) ?? 'light',
-  );
+  const [theme, setTheme] = useState<AppTheme>(() => (safeStorageGet('pattern-creator-theme') as AppTheme) ?? 'light');
+  const restoreComparatorFocusRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -25,7 +29,7 @@ export function useWorkspaceUiState() {
     for (const className of lightThemeClassNames) {
       document.documentElement.classList.toggle(className, theme === 'light');
     }
-    localStorage.setItem('pattern-creator-theme', theme);
+    reportPersistFailure(safeStorageSet('pattern-creator-theme', theme));
   }, [theme]);
 
   useEffect(() => {
@@ -36,8 +40,20 @@ export function useWorkspaceUiState() {
 
   useEffect(() => subscribePersistStatus(setStatusMessage), []);
 
+  useEffect(() => {
+    if (compareOpen || !restoreComparatorFocusRef.current) return;
+    restoreComparatorFocusRef.current = false;
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>('#compare-variants-trigger')?.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [compareOpen]);
+
   const closeCatalog = useCallback(() => setCatalogOpen(false), []);
-  const closeComparator = useCallback(() => setCompareOpen(false), []);
+  const closeComparator = useCallback(() => {
+    restoreComparatorFocusRef.current = true;
+    setCompareOpen(false);
+  }, []);
   const closeGallery = useCallback(() => setGalleryOpen(false), []);
   const openCatalog = useCallback(() => setCatalogOpen(true), []);
   const openComparator = useCallback(() => {

@@ -12,7 +12,15 @@ export const workspaceStyles = stylex.create({
     width: '100%',
   },
   shareViewApp: {
-    // Full-bleed canvas: hide mobile bottom chrome padding when share-only.
+    '@media (max-width: 800px)': {
+      paddingBottom: 0,
+    },
+  },
+  shareViewCanvas: {
+    '@media (max-width: 800px)': {
+      height: '100dvh',
+      paddingTop: '8px',
+    },
   },
   shareViewBar: {
     position: 'fixed',
@@ -119,6 +127,12 @@ export const workspaceStyles = stylex.create({
     flexWrap: 'wrap',
     gap: '2px',
     minHeight: '28px',
+    '@media (max-width: 800px)': {
+      flexWrap: 'nowrap',
+      minHeight: '44px',
+      overflowX: 'auto',
+      scrollbarWidth: 'none',
+    },
   },
   createPathItem: {
     display: 'inline-flex',
@@ -150,13 +164,18 @@ export const workspaceStyles = stylex.create({
       color: tokens.text,
       backgroundColor: tokens.surface2,
     },
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
+      paddingRight: '8px',
+      paddingLeft: '8px',
+    },
   },
   createPathStepCurrent: {
     color: tokens.text,
     backgroundColor: tokens.surface2,
   },
   createStepAnchor: {
-    scrollMarginTop: '132px',
+    scrollMarginTop: 'var(--create-header-height, 132px)',
   },
   workspaceCrumb: {
     display: 'flex',
@@ -251,13 +270,16 @@ export const workspaceStyles = stylex.create({
     boxShadow: '0 0 0 1px currentColor',
   },
   lookSwatch: {
-    height: '22px',
+    display: 'block',
+    width: '100%',
+    height: '54px',
+    objectFit: 'contain',
     borderRadius: tokens.radiusSm,
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: tokens.border,
     '@media (max-width: 800px)': {
-      height: '16px',
+      height: '58px',
     },
   },
   lookCardName: {
@@ -282,6 +304,9 @@ export const workspaceStyles = stylex.create({
     fontFamily: tokens.fontSans,
     ':hover': {
       color: tokens.text,
+    },
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
     },
   },
   atmosphereRow: {
@@ -956,21 +981,21 @@ export const workspaceStyles = stylex.create({
     textAlign: 'right',
   },
   compareGrid: {
-    flex: 1,
-    minHeight: 0,
+    flex: '0 0 auto',
     display: 'grid',
     gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-    gridTemplateRows: 'repeat(2, minmax(180px, 1fr))',
+    gridAutoRows: 'clamp(230px, 28vw, 340px)',
     gap: '8px',
     '@media (max-width: 560px)': {
       gridTemplateColumns: '1fr',
-      gridTemplateRows: 'repeat(4, minmax(180px, auto))',
     },
   },
   compareCard: {
     position: 'relative',
     minWidth: 0,
     minHeight: 0,
+    width: '100%',
+    flex: 1,
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',

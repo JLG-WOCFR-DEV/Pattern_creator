@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ComponentProps, type Dispatch, type SetStateAction } from 'react';
+import { lazy, memo, Suspense, type ComponentProps, type Dispatch, type SetStateAction } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../generator/types.js';
 import { workspaceStyles } from '../styles/workspace.stylex';
@@ -17,12 +17,14 @@ interface WorkspaceOverlaysProps {
   onCloseGallery: () => void;
   onLoadSnapshot: (snapshot: GallerySnapshot) => void;
   onTogglePattern: ComponentProps<typeof PatternCatalog>['onToggle'];
+  onSetPatternsEnabled: ComponentProps<typeof PatternCatalog>['onSetEnabled'];
+  onPatternsChanged: ComponentProps<typeof PatternCatalog>['onPatternsChanged'];
   setMobileView: Dispatch<SetStateAction<MobileView>>;
   statusMessage: string;
   svgOutput: string;
 }
 
-export function WorkspaceOverlays({
+export const WorkspaceOverlays = memo(function WorkspaceOverlays({
   catalogOpen,
   config,
   galleryOpen,
@@ -31,6 +33,8 @@ export function WorkspaceOverlays({
   onCloseGallery,
   onLoadSnapshot,
   onTogglePattern,
+  onSetPatternsEnabled,
+  onPatternsChanged,
   setMobileView,
   statusMessage,
   svgOutput,
@@ -87,42 +91,38 @@ export function WorkspaceOverlays({
         </div>
       )}
 
-      <Suspense
-        fallback={
-          catalogOpen ? (
+      {catalogOpen && (
+        <Suspense
+          fallback={
             <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.toast)}>
               Loading catalog…
             </div>
-          ) : null
-        }
-      >
-        <PatternCatalog
-          enabledPatterns={config.enabledPatterns}
-          onToggle={onTogglePattern}
-          paletteId={config.paletteId}
-          open={catalogOpen}
-          onClose={onCloseCatalog}
-          phosphorWeight={config.phosphorWeight}
-        />
-      </Suspense>
+          }
+        >
+          <PatternCatalog
+            enabledPatterns={config.enabledPatterns}
+            onToggle={onTogglePattern}
+            onSetEnabled={onSetPatternsEnabled}
+            onPatternsChanged={onPatternsChanged}
+            paletteId={config.paletteId}
+            open
+            onClose={onCloseCatalog}
+            phosphorWeight={config.phosphorWeight}
+          />
+        </Suspense>
+      )}
 
-      <Suspense
-        fallback={
-          galleryOpen ? (
+      {galleryOpen && (
+        <Suspense
+          fallback={
             <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.toast)}>
               Loading gallery…
             </div>
-          ) : null
-        }
-      >
-        <Gallery
-          config={config}
-          svgOutput={svgOutput}
-          onLoad={onLoadSnapshot}
-          open={galleryOpen}
-          onClose={onCloseGallery}
-        />
-      </Suspense>
+          }
+        >
+          <Gallery config={config} svgOutput={svgOutput} onLoad={onLoadSnapshot} open onClose={onCloseGallery} />
+        </Suspense>
+      )}
     </>
   );
-}
+});

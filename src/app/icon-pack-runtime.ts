@@ -1,11 +1,20 @@
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
 import { generateScene } from '../generator/generateScene.js';
-import { registerCustomPatterns } from '../patterns/index.js';
+import { registerCustomPatterns, replaceCustomPatternGroup } from '../patterns/index.js';
+import { createCustomPattern } from '../patterns/custom-patterns.js';
+import { getImportedIcons } from '../utils/svg-parser.js';
 
 let phosphorReady = false;
 let itshoverReady = false;
 let phosphorPromise: Promise<void> | null = null;
 let itshoverPromise: Promise<void> | null = null;
+
+export function syncImportedPatterns(): void {
+  replaceCustomPatternGroup(
+    'imported-icons',
+    getImportedIcons().map((icon) => createCustomPattern(icon)),
+  );
+}
 
 export function configNeedsPhosphorPack(enabledPatterns: readonly string[]): boolean {
   return enabledPatterns.some((id) => id.startsWith('phosphor-'));
@@ -25,8 +34,10 @@ export function iconPacksReadyForConfig(config: Pick<GeneratorConfig, 'enabledPa
 export function ensurePhosphorPatternsRegistered(): Promise<void> {
   if (phosphorReady) return Promise.resolve();
   phosphorPromise ??= (async () => {
-    const { loadPhosphorIcons } = await import('../assets/phosphor-icons.js');
-    const { createPhosphorPattern } = await import('../patterns/custom-patterns.js');
+    const [{ loadPhosphorIcons }, { createPhosphorPattern }] = await Promise.all([
+      import('../assets/phosphor-icons.js'),
+      import('../patterns/custom-patterns.js'),
+    ]);
     const icons = loadPhosphorIcons().filter((icon) => icon.categories?.includes('system') ?? false);
     registerCustomPatterns(icons.map((icon) => createPhosphorPattern(icon)));
     phosphorReady = true;
@@ -38,8 +49,10 @@ export function ensurePhosphorPatternsRegistered(): Promise<void> {
 export function ensureItsHoverPatternsRegistered(): Promise<void> {
   if (itshoverReady) return Promise.resolve();
   itshoverPromise ??= (async () => {
-    const { ITSHOVER_ICONS } = await import('../assets/itshover-icons.js');
-    const { createAnimatedPattern } = await import('../patterns/custom-patterns.js');
+    const [{ ITSHOVER_ICONS }, { createAnimatedPattern }] = await Promise.all([
+      import('../assets/itshover-icons.js'),
+      import('../patterns/custom-patterns.js'),
+    ]);
     registerCustomPatterns(ITSHOVER_ICONS.map((icon) => createAnimatedPattern(icon)));
     itshoverReady = true;
   })();

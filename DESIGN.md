@@ -138,7 +138,7 @@ The palette is semantic and dual-theme: light mode is the default, while dark mo
 
 ## Layout
 
-The desktop workspace is a full-viewport two-column shell: a dominant flexible canvas and a right inspector/sidebar fixed at `360px` (`280px` between 801px and 900px). The canvas is centered with responsive padding from `16px` to `40px`; the inspector scrolls independently. Main actions are grouped near the top, while advanced controls are progressively disclosed with native `details` sections.
+The desktop workspace is a full-viewport two-column shell: a dominant flexible canvas and a right inspector/sidebar fixed at `360px` (`280px` between 801px and 900px). The canvas is centered with responsive padding from `16px` to `40px`; the inspector scrolls independently. A permanent 64px creation bar sits above the workspace; while advanced controls are progressively disclosed with native `details` sections.
 
 At widths up to `800px`, the shell becomes a single mobile view with a fixed bottom navigation bar (`56px` plus safe-area inset). The preview and controls occupy separate mobile views; primary fields and actions use at least `44px` heights. The compare grid changes from two columns to one below `560px`. Validate the built world at `390px`, `768px`, `1280px`, and `1920px` before adding new surfaces.
 
@@ -179,9 +179,9 @@ Forms are gently rounded rather than pill-shaped: `6px` for compact controls and
 
 ### Navigation
 
-- **Desktop:** Product identity, theme control, and three semantic workspace tabs (`Create`, `Assets`, `Palettes`) sit at the top of the 360px inspector.
+- **Desktop:** Product identity, theme control, and four semantic workspace tabs (`Create`, `Assets`, `Palettes`, `Brand`) sit at the top of the 360px inspector.
 - **Mobile:** A fixed, two-column bottom navigation switches between `Preview` and `Controls`, with the active view using the accent fill.
-- **Advanced treatment:** `details`/`summary` sections keep Motion, Canvas, and Export controls discoverable without making the first view noisy.
+- **Progressive disclosure:** Craft, generation locks and advanced settings use `details`/`summary`. Export opens one stable Base UI popover with format, size, scale and progress; entrance playback stays with Motion.
 
 ### Signature Component: Generated Canvas
 
@@ -209,3 +209,15 @@ Brand Kit is a contextual workspace section, not a global chrome layer. It group
 - **Don't** add dense permanent controls when a contextual `details` section is sufficient.
 - **Don't** use a new radius, shadow, or spacing value when an existing token or scale step covers the need.
 - **Don't** claim that local Brand Kit data is shared; the current implementation explicitly keeps it local.
+
+## Creation studio additions — 2026-09-05
+
+The 64px top bar carries Generate, Save, Saved and Export in a fixed order. Mobile keeps this bar and the 56px Preview/Controls navigation visible. Export is a viewport-constrained popover with native format/scale selects and explicit labels. Its controls do not change position based on the selected look.
+
+Look cards use generated thumbnails in the active palette. The compact Create header includes a small live preview; its measured height drives anchor offsets. Palette choices become a horizontal strip below 800px, with one outer vertical scroll. Palette/Brand modes retain a preview on both device classes and Brand has a preview-format selector.
+
+Artwork controls expose preview contexts and cell editing. A selected cell has a two-tone outline; keyboard arrows, Home/End and Enter/Space operate the SVG motifs. The cell panel is bounded by the canvas viewport. Editing settles playback. Context mockups are clearly previews and leave downloads unchanged.
+
+Variation Lab uses two columns above 560px, one below, with fixed minimum card space, separate favorite buttons, and a history area that cannot overlap the cards. History supports editable names, search, favorites and export selection. All chrome continues to use the existing neutral tokens and light/dark themes.
+
+`src/styles/studio.stylex.ts` owns the new surfaces. `useCreationPreview` owns rendering and brand preview composition; `useWorkspaceBindings` owns memoized inspector contexts. The existing Base UI/StyleX design language remains authoritative.

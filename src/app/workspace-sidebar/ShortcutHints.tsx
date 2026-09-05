@@ -8,7 +8,7 @@ const SHORTCUTS = [
   ['P', 'Palette'],
   ['E', 'SVG'],
   ['C', 'Catalog'],
-  ['V', 'Gallery'],
+  ['V', 'Saved'],
   ['4', 'Brand'],
   ['Ctrl+Z', 'Undo'],
 ] as const;

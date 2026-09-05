@@ -1,4 +1,14 @@
 import type { VectorPrimitive } from '../generator/types.js';
+import { reportPersistFailure, safeStorageGet, safeStorageSet } from './safe-storage.js';
+import {
+  finiteSvgNumber,
+  sanitizeStrokeDasharray,
+  sanitizeSvgPaint,
+  sanitizeSvgPathData,
+  sanitizeSvgPoints,
+  sanitizeSvgTransform,
+} from './svg-safety.js';
+
 export type { VectorPrimitive };
 
 interface SvgParseResult {
@@ -9,203 +19,246 @@ interface SvgParseResult {
 }
 
 const LEAF_TAGS = new Set(['path', 'rect', 'circle', 'line', 'polygon', 'polyline']);
-const SKIP_TAGS = new Set(['defs', 'clipPath', 'mask', 'style', 'script', 'title', 'desc']);
+const CONTAINER_TAGS = new Set(['g', 'svg', 'symbol']);
+const MAX_SOURCE_LENGTH = 1_000_000;
+const MAX_PRIMITIVES = 2_000;
+const MAX_DEPTH = 64;
 
-function collectTransforms(element: Element): string {
-  return element.getAttribute('transform')?.trim() ?? '';
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function optionalNumber(value: unknown, min = -1_000_000, max = 1_000_000): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const number = finiteSvgNumber(value, Number.NaN, min, max);
+  return Number.isFinite(number) ? number : undefined;
+}
+
+function readNumber(element: Element, name: string, fallback = 0, min = -1_000_000, max = 1_000_000): number {
+  return finiteSvgNumber(element.getAttribute(name), fallback, min, max);
+}
+
+function readOptionalNumber(element: Element, name: string, min = -1_000_000, max = 1_000_000) {
+  return optionalNumber(element.getAttribute(name), min, max);
+}
+
+function readPaint(element: Element, name: 'fill' | 'stroke'): string | undefined {
+  const value = element.getAttribute(name);
+  return value === null ? undefined : sanitizeSvgPaint(value);
+}
+
+function joinTransforms(own: string | undefined, parent: string | undefined): string | undefined {
+  if (own && parent) return sanitizeSvgTransform(`${own} ${parent}`);
+  return own ?? parent;
+}
+
+function sanitizePrimitive(value: unknown): VectorPrimitive | null {
+  if (!isRecord(value) || typeof value.type !== 'string') return null;
+  const transform = sanitizeSvgTransform(value.transform);
+  const fill = typeof value.fill === 'string' ? sanitizeSvgPaint(value.fill) : undefined;
+  const stroke = typeof value.stroke === 'string' ? sanitizeSvgPaint(value.stroke) : undefined;
+  const strokeWidth = optionalNumber(value.strokeWidth, 0, 10_000);
+  const opacity = optionalNumber(value.opacity, 0, 1);
+  const shared = { fill, opacity, stroke, strokeWidth, transform };
+
+  switch (value.type) {
+    case 'path': {
+      const d = sanitizeSvgPathData(value.d);
+      if (!d) return null;
+      const strokeLinecap = ['round', 'square', 'butt'].includes(String(value.strokeLinecap))
+        ? (value.strokeLinecap as 'round' | 'square' | 'butt')
+        : undefined;
+      return { type: 'path', d, ...shared, strokeLinecap };
+    }
+    case 'rect':
+      return {
+        type: 'rect',
+        x: finiteSvgNumber(value.x),
+        y: finiteSvgNumber(value.y),
+        width: finiteSvgNumber(value.width, 0, 0),
+        height: finiteSvgNumber(value.height, 0, 0),
+        rx: optionalNumber(value.rx, 0),
+        ...shared,
+      };
+    case 'circle':
+      return {
+        type: 'circle',
+        cx: finiteSvgNumber(value.cx),
+        cy: finiteSvgNumber(value.cy),
+        r: finiteSvgNumber(value.r, 0, 0),
+        strokeDasharray: sanitizeStrokeDasharray(value.strokeDasharray),
+        ...shared,
+      };
+    case 'line': {
+      const strokeLinecap = ['round', 'square', 'butt'].includes(String(value.strokeLinecap))
+        ? (value.strokeLinecap as 'round' | 'square' | 'butt')
+        : undefined;
+      return {
+        type: 'line',
+        x1: finiteSvgNumber(value.x1),
+        y1: finiteSvgNumber(value.y1),
+        x2: finiteSvgNumber(value.x2),
+        y2: finiteSvgNumber(value.y2),
+        stroke,
+        strokeWidth,
+        opacity,
+        strokeDasharray: sanitizeStrokeDasharray(value.strokeDasharray),
+        strokeLinecap,
+        transform,
+      };
+    }
+    case 'polygon': {
+      const points = sanitizeSvgPoints(value.points);
+      return points ? { type: 'polygon', points, ...shared } : null;
+    }
+    default:
+      return null;
+  }
 }
 
 export function parseSvg(svgString: string): SvgParseResult {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(svgString, 'text/xml');
-  const svg = doc.querySelector('svg');
-
-  if (!svg) {
-    throw new Error('No SVG element found');
+  if (svgString.length === 0 || svgString.length > MAX_SOURCE_LENGTH) {
+    throw new Error('SVG must be smaller than 1 MB.');
   }
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(svgString, 'image/svg+xml');
+  if (doc.querySelector('parsererror')) throw new Error('SVG markup is invalid.');
+  const svg = doc.documentElement.tagName.toLowerCase() === 'svg' ? doc.documentElement : doc.querySelector('svg');
+  if (!svg) throw new Error('No SVG element found.');
 
   const viewBox = svg.getAttribute('viewBox');
   let width = 256;
   let height = 256;
-
   if (viewBox) {
-    const parts = viewBox.split(/\s+/u).map(Number);
-    if (parts.length === 4 && !isNaN(parts[2]!) && !isNaN(parts[3]!)) {
-      width = parts[2]!;
-      height = parts[3]!;
+    const parts = viewBox
+      .trim()
+      .split(/[\s,]+/u)
+      .map(Number);
+    if (parts.length === 4 && Number.isFinite(parts[2]) && Number.isFinite(parts[3])) {
+      width = finiteSvgNumber(parts[2], 256, 1, 10_000);
+      height = finiteSvgNumber(parts[3], 256, 1, 10_000);
     }
   } else {
-    const w = svg.getAttribute('width');
-    const h = svg.getAttribute('height');
-    if (w && !isNaN(parseFloat(w))) width = parseFloat(w);
-    if (h && !isNaN(parseFloat(h))) height = parseFloat(h);
+    width = finiteSvgNumber(svg.getAttribute('width'), 256, 1, 10_000);
+    height = finiteSvgNumber(svg.getAttribute('height'), 256, 1, 10_000);
   }
 
   const primitives: VectorPrimitive[] = [];
+  const activeReferences = new Set<string>();
 
-  function resolveIdRef(ref: string): Element | null {
-    const id = ref
-      .replace(/^url\(#/u, '')
-      .replace(/^#/u, '')
-      .replace(/\)$/u, '');
-    return doc.querySelector(`#${CSS.escape(id)}`);
-  }
-
-  function walk(node: Element, parentTransform: string): void {
+  function walk(node: Element, parentTransform?: string, depth = 0): void {
+    if (depth > MAX_DEPTH || primitives.length >= MAX_PRIMITIVES) return;
     const tag = node.tagName.toLowerCase();
-
-    if (SKIP_TAGS.has(tag)) return;
-
-    const ownTransform = collectTransforms(node);
-    const cumulativeTransform =
-      parentTransform && ownTransform ? ownTransform + ' ' + parentTransform : parentTransform || ownTransform;
+    const ownTransform = sanitizeSvgTransform(node.getAttribute('transform'));
+    const cumulativeTransform = joinTransforms(ownTransform, parentTransform);
 
     if (tag === 'use') {
-      const href = node.getAttribute('href') || node.getAttribute('xlink:href');
-      const x = node.getAttribute('x');
-      const y = node.getAttribute('y');
-      if (href) {
-        const ref = resolveIdRef(href);
-        if (ref) {
-          let useTransform = cumulativeTransform;
-          if (x || y) {
-            const tx = parseFloat(x ?? '0');
-            const ty = parseFloat(y ?? '0');
-            const translateStr = `translate(${tx}, ${ty})`;
-            useTransform = translateStr + (useTransform ? ' ' + useTransform : '');
-          }
-          walk(ref, useTransform);
-        }
-      }
+      const href = node.getAttribute('href') ?? node.getAttribute('xlink:href');
+      if (!href?.startsWith('#') || activeReferences.has(href)) return;
+      const reference = doc.getElementById(href.slice(1));
+      if (!reference) return;
+      const x = readNumber(node, 'x');
+      const y = readNumber(node, 'y');
+      const useTransform = joinTransforms(`translate(${x}, ${y})`, cumulativeTransform);
+      activeReferences.add(href);
+      walk(reference, useTransform, depth + 1);
+      activeReferences.delete(href);
       return;
     }
 
     if (LEAF_TAGS.has(tag)) {
-      const fill = node.getAttribute('fill') ?? undefined;
-      const stroke = node.getAttribute('stroke') ?? undefined;
-      const strokeWidth = node.getAttribute('stroke-width')
-        ? parseFloat(node.getAttribute('stroke-width')!)
+      const fill = readPaint(node, 'fill');
+      const stroke = readPaint(node, 'stroke');
+      const strokeWidth = readOptionalNumber(node, 'stroke-width', 0, 10_000);
+      const opacity = readOptionalNumber(node, 'opacity', 0, 1);
+      const strokeLinecapValue = node.getAttribute('stroke-linecap');
+      const strokeLinecap = ['round', 'square', 'butt'].includes(strokeLinecapValue ?? '')
+        ? (strokeLinecapValue as 'round' | 'square' | 'butt')
         : undefined;
-      const opacity = node.getAttribute('opacity') ? parseFloat(node.getAttribute('opacity')!) : undefined;
-      const className = node.getAttribute('class') ?? undefined;
-      const strokeLinecap =
-        (node.getAttribute('stroke-linecap') as 'round' | 'square' | 'butt' | undefined) ?? undefined;
-      const strokeDasharray = node.getAttribute('stroke-dasharray') ?? undefined;
+      const strokeDasharray = sanitizeStrokeDasharray(node.getAttribute('stroke-dasharray'));
+      let primitive: VectorPrimitive | null = null;
 
-      switch (tag) {
-        case 'path': {
-          const d = node.getAttribute('d');
-          if (d) {
-            primitives.push({
-              type: 'path',
-              d,
-              fill,
-              stroke,
-              strokeWidth,
-              opacity,
-              strokeLinecap,
-              className,
-              transform: cumulativeTransform || undefined,
-            } as VectorPrimitive);
-          }
-          break;
-        }
-        case 'rect': {
-          const x = parseFloat(node.getAttribute('x') ?? '0');
-          const y = parseFloat(node.getAttribute('y') ?? '0');
-          const w = parseFloat(node.getAttribute('width') ?? '0');
-          const h = parseFloat(node.getAttribute('height') ?? '0');
-          const rx = node.getAttribute('rx') ? parseFloat(node.getAttribute('rx')!) : undefined;
-          primitives.push({
-            type: 'rect',
-            x,
-            y,
-            width: w,
-            height: h,
+      if (tag === 'path') {
+        const d = sanitizeSvgPathData(node.getAttribute('d'));
+        if (d) {
+          primitive = {
+            type: 'path',
+            d,
             fill,
             stroke,
             strokeWidth,
             opacity,
-            rx,
-            className,
-            transform: cumulativeTransform || undefined,
-          } as VectorPrimitive);
-          break;
-        }
-        case 'circle': {
-          const cx = parseFloat(node.getAttribute('cx') ?? '0');
-          const cy = parseFloat(node.getAttribute('cy') ?? '0');
-          const r = parseFloat(node.getAttribute('r') ?? '0');
-          primitives.push({
-            type: 'circle',
-            cx,
-            cy,
-            r,
-            fill,
-            stroke,
-            strokeWidth,
-            opacity,
-            strokeDasharray,
-            className,
-            transform: cumulativeTransform || undefined,
-          } as VectorPrimitive);
-          break;
-        }
-        case 'line': {
-          const x1 = parseFloat(node.getAttribute('x1') ?? '0');
-          const y1 = parseFloat(node.getAttribute('y1') ?? '0');
-          const x2 = parseFloat(node.getAttribute('x2') ?? '0');
-          const y2 = parseFloat(node.getAttribute('y2') ?? '0');
-          primitives.push({
-            type: 'line',
-            x1,
-            y1,
-            x2,
-            y2,
-            stroke,
-            strokeWidth,
-            opacity,
-            strokeDasharray,
             strokeLinecap,
-            transform: cumulativeTransform || undefined,
-          } as VectorPrimitive);
-          break;
+            transform: cumulativeTransform,
+          };
         }
-        case 'polygon':
-        case 'polyline': {
-          const points = node.getAttribute('points');
-          if (points) {
-            primitives.push({
-              type: 'polygon',
-              points,
-              fill: tag === 'polyline' ? 'none' : fill,
-              stroke,
-              strokeWidth,
-              opacity,
-              transform: cumulativeTransform || undefined,
-            } as VectorPrimitive);
-          }
-          break;
+      } else if (tag === 'rect') {
+        primitive = {
+          type: 'rect',
+          x: readNumber(node, 'x'),
+          y: readNumber(node, 'y'),
+          width: readNumber(node, 'width', 0, 0),
+          height: readNumber(node, 'height', 0, 0),
+          rx: readOptionalNumber(node, 'rx', 0),
+          fill,
+          stroke,
+          strokeWidth,
+          opacity,
+          transform: cumulativeTransform,
+        };
+      } else if (tag === 'circle') {
+        primitive = {
+          type: 'circle',
+          cx: readNumber(node, 'cx'),
+          cy: readNumber(node, 'cy'),
+          r: readNumber(node, 'r', 0, 0),
+          fill,
+          stroke,
+          strokeWidth,
+          opacity,
+          strokeDasharray,
+          transform: cumulativeTransform,
+        };
+      } else if (tag === 'line') {
+        primitive = {
+          type: 'line',
+          x1: readNumber(node, 'x1'),
+          y1: readNumber(node, 'y1'),
+          x2: readNumber(node, 'x2'),
+          y2: readNumber(node, 'y2'),
+          stroke,
+          strokeWidth,
+          opacity,
+          strokeDasharray,
+          strokeLinecap,
+          transform: cumulativeTransform,
+        };
+      } else {
+        const points = sanitizeSvgPoints(node.getAttribute('points'));
+        if (points) {
+          primitive = {
+            type: 'polygon',
+            points,
+            fill: tag === 'polyline' ? 'none' : fill,
+            stroke,
+            strokeWidth,
+            opacity,
+            transform: cumulativeTransform,
+          };
         }
       }
+      if (primitive) primitives.push(primitive);
       return;
     }
 
-    for (let i = 0; i < node.children.length; i++) {
-      walk(node.children[i]!, cumulativeTransform);
-    }
+    if (!CONTAINER_TAGS.has(tag)) return;
+    for (const child of node.children) walk(child, cumulativeTransform, depth + 1);
   }
 
-  for (let i = 0; i < svg.children.length; i++) {
-    walk(svg.children[i]!, '');
-  }
-
-  return {
-    primitives,
-    width,
-    height,
-    viewBox: { width, height },
-  };
+  for (const child of svg.children) walk(child);
+  if (primitives.length === 0) throw new Error('SVG contains no supported vector shapes.');
+  return { primitives, width, height, viewBox: { width, height } };
 }
 
 export type ImportedIcon = {
@@ -219,22 +272,57 @@ export type ImportedIcon = {
 
 const STORAGE_KEY = 'pattern-creator-imported-icons:v1';
 
-export function saveImportedIcon(icon: ImportedIcon): void {
-  const icons = getImportedIcons();
-  icons.push(icon);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(icons));
+export function normalizeImportedIcon(value: unknown): ImportedIcon | null {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.name !== 'string' ||
+    !Array.isArray(value.primitives)
+  ) {
+    return null;
+  }
+  const primitives = value.primitives
+    .slice(0, MAX_PRIMITIVES)
+    .map(sanitizePrimitive)
+    .filter((item): item is VectorPrimitive => item !== null);
+  if (primitives.length === 0) return null;
+  const viewBox = isRecord(value.viewBox) ? value.viewBox : {};
+  return {
+    id: value.id.replaceAll(/[^a-z0-9:_-]/giu, '-').slice(0, 128),
+    name: value.name.trim().slice(0, 160) || 'Imported icon',
+    primitives,
+    viewBox: {
+      width: finiteSvgNumber(viewBox.width, 256, 1, 10_000),
+      height: finiteSvgNumber(viewBox.height, 256, 1, 10_000),
+    },
+    createdAt: finiteSvgNumber(value.createdAt, Date.now(), 0, Number.MAX_SAFE_INTEGER),
+    categories: Array.isArray(value.categories)
+      ? value.categories.filter((category): category is string => typeof category === 'string').slice(0, 32)
+      : undefined,
+  };
+}
+
+export function saveImportedIcon(icon: ImportedIcon): boolean {
+  const normalized = normalizeImportedIcon(icon);
+  if (!normalized) return false;
+  const result = safeStorageSet(STORAGE_KEY, JSON.stringify([...getImportedIcons(), normalized].slice(-500)));
+  reportPersistFailure(result);
+  return result.ok;
 }
 
 export function getImportedIcons(): ImportedIcon[] {
   try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    const data = safeStorageGet(STORAGE_KEY);
+    const parsed: unknown = data ? JSON.parse(data) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalizeImportedIcon).filter((icon): icon is ImportedIcon => icon !== null);
   } catch {
     return [];
   }
 }
 
-export function deleteImportedIcon(id: string): void {
-  const icons = getImportedIcons().filter((i) => i.id !== id);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(icons));
+export function deleteImportedIcon(id: string): boolean {
+  const result = safeStorageSet(STORAGE_KEY, JSON.stringify(getImportedIcons().filter((icon) => icon.id !== id)));
+  reportPersistFailure(result);
+  return result.ok;
 }

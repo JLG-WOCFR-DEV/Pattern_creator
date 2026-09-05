@@ -1,7 +1,10 @@
 import { Button } from '@base-ui/react/button';
+import { useLayoutEffect, useRef } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles, modeToggleStyles } from '../../styles/components.stylex';
 import { CreatePath, WorkspaceCrumb } from './JourneyTrail.js';
+import { useWorkspaceConfig } from './workspace-contexts.js';
+import { studioStyles } from '../../styles/studio.stylex';
 import type { WorkspaceSidebarProps } from './types.js';
 
 const MODES = ['live', 'asset-generator', 'palette-editor', 'brand-kit'] as const;
@@ -22,9 +25,22 @@ export function ModeToggle({
 }: Pick<WorkspaceSidebarProps, 'compareOpen' | 'mode' | 'setMode' | 'setTheme' | 'theme'>) {
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   const onCreate = mode === 'live' && !compareOpen;
+  const { previewSvg } = useWorkspaceConfig();
+  const headerRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const sidebar = header.closest<HTMLElement>('.sidebar');
+    const update = () =>
+      sidebar?.style.setProperty('--create-header-height', `${header.getBoundingClientRect().height + 16}px`);
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <div {...stylex.props(modeToggleStyles.container)}>
+    <div ref={headerRef} {...stylex.props(modeToggleStyles.container)}>
       <div {...stylex.props(modeToggleStyles.header)}>
         <div {...stylex.props(modeToggleStyles.identity)}>
           <span {...stylex.props(modeToggleStyles.productName)}>Pattern Creator</span>
@@ -56,6 +72,13 @@ export function ModeToggle({
           </Button>
         ))}
       </nav>
+      {onCreate && (
+        <img
+          src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(previewSvg)}`}
+          alt="Current creation preview"
+          {...stylex.props(studioStyles.mobileMini)}
+        />
+      )}
     </div>
   );
 }

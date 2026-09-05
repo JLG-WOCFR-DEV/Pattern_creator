@@ -1,6 +1,12 @@
 import type { GeneratorConfig } from '../generator/types.js';
-import { reportPersistFailure, safeStorageSet, type StorageWriteResult } from '../utils/safe-storage.js';
+import {
+  reportPersistFailure,
+  safeStorageGet,
+  safeStorageSet,
+  type StorageWriteResult,
+} from '../utils/safe-storage.js';
 import { CONFIG_SCHEMA_VERSION, migrate, normalizeConfig, wrapConfig } from './config-schema.js';
+import { captureDocument } from './document-resources.js';
 
 /**
  * Persistence key is aligned with schema v8.
@@ -8,6 +14,11 @@ import { CONFIG_SCHEMA_VERSION, migrate, normalizeConfig, wrapConfig } from './c
  * Legacy `:v3` / `:v2` / `:v1` keys are still read and promoted on the next successful save.
  */
 export const CONFIG_STORAGE_KEY = 'pattern-creator-config:v8';
+export const CONFIG_RECOVERY_KEY = 'pattern-creator-config:recovery';
+let recoveredLastLoad = false;
+export function wasConfigRecovered(): boolean {
+  return recoveredLastLoad;
+}
 export const LEGACY_CONFIG_STORAGE_KEYS = [
   'pattern-creator-config:v3',
   'pattern-creator-config:v2',
@@ -28,21 +39,34 @@ function envelopeVersion(raw: string): number | null {
 }
 
 export function loadConfig(defaults: GeneratorConfig): GeneratorConfig | null {
+  recoveredLastLoad = false;
   try {
     const data =
-      localStorage.getItem(CONFIG_STORAGE_KEY) ??
-      LEGACY_CONFIG_STORAGE_KEYS.map((key) => localStorage.getItem(key)).find(Boolean);
+      safeStorageGet(CONFIG_STORAGE_KEY) ?? LEGACY_CONFIG_STORAGE_KEYS.map((key) => safeStorageGet(key)).find(Boolean);
+    if (!data) return recoverConfig(defaults);
+    const migrated = migrate(JSON.parse(data));
+    if (!migrated.ok) return migrated.reason === 'future-schema' ? null : recoverConfig(defaults);
+    return normalizeConfig(migrated.config, defaults) ?? recoverConfig(defaults);
+  } catch {
+    return recoverConfig(defaults);
+  }
+}
+
+function recoverConfig(defaults: GeneratorConfig): GeneratorConfig | null {
+  try {
+    const data = safeStorageGet(CONFIG_RECOVERY_KEY);
     if (!data) return null;
     const migrated = migrate(JSON.parse(data));
-    if (!migrated.ok) return null;
-    return normalizeConfig(migrated.config, defaults);
+    const config = migrated.ok ? normalizeConfig(migrated.config, defaults) : null;
+    recoveredLastLoad = config !== null;
+    return config;
   } catch {
     return null;
   }
 }
 
 export function saveConfig(config: GeneratorConfig): StorageWriteResult {
-  const existing = localStorage.getItem(CONFIG_STORAGE_KEY);
+  const existing = safeStorageGet(CONFIG_STORAGE_KEY);
   if (existing) {
     const version = envelopeVersion(existing);
     if (version !== null && version > CONFIG_SCHEMA_VERSION) {
@@ -51,7 +75,18 @@ export function saveConfig(config: GeneratorConfig): StorageWriteResult {
       return result;
     }
   }
-  const result = safeStorageSet(CONFIG_STORAGE_KEY, JSON.stringify(wrapConfig(config)));
+  const serialized = JSON.stringify(wrapConfig(captureDocument(config)));
+  // Keep the previous valid document when the primary write fails or becomes corrupt.
+  if (existing) {
+    try {
+      const migrated = migrate(JSON.parse(existing));
+      if (migrated.ok && normalizeConfig(migrated.config, config)) safeStorageSet(CONFIG_RECOVERY_KEY, existing);
+    } catch {
+      /* Preserve the recovery copy when the primary is corrupt. */
+    }
+  }
+  const result = safeStorageSet(CONFIG_STORAGE_KEY, serialized);
+  if (result.ok && !safeStorageGet(CONFIG_RECOVERY_KEY)) safeStorageSet(CONFIG_RECOVERY_KEY, serialized);
   if (!result.ok) reportPersistFailure(result);
   return result;
 }

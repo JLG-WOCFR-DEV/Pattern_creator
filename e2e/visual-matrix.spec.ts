@@ -157,7 +157,7 @@ test.describe('H.1 visual matrix V1.2', () => {
     for (const scene of ['create-default', 'sunset', 'seamless-wrap', 'variation-lab', 'brand-kit'] as const) {
       if (scene !== 'create-default') {
         await returnToCreate(page);
-        await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
       }
       await prepareScene(page, scene, false);
       await captureShot(page, `1280-light-${scene}.png`);
@@ -207,7 +207,7 @@ test.describe('H.1 visual matrix V1.2', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openApp(page, { mobile: true, compactView: 'controls' });
     await setTheme(page, 'light');
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
     await captureShot(page, '390-controls-create-default.png');
 
     await applySunsetLook(page);

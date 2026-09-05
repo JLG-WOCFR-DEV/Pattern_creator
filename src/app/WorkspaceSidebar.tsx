@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { appendClassName } from './append-class-name.js';
 import { appStyles } from '../styles/components.stylex';
@@ -10,11 +11,11 @@ import { ModeToggle } from './workspace-sidebar/ModeToggle.js';
 import { PrimaryMotionControls } from './workspace-sidebar/PrimaryMotionControls.js';
 import { QuickStart } from './workspace-sidebar/QuickStart.js';
 import { ShortcutHints } from './workspace-sidebar/ShortcutHints.js';
-import { CommandToolbar, PlaybackControls } from './workspace-sidebar/ToolbarSections.js';
+import { CommandToolbar } from './workspace-sidebar/ToolbarSections.js';
 import { useWorkspaceConfig } from './workspace-sidebar/workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
 
-export function WorkspaceSidebar({
+export const WorkspaceSidebar = memo(function WorkspaceSidebar({
   compareOpen,
   mobileView,
   mode,
@@ -46,7 +47,6 @@ export function WorkspaceSidebar({
             onShowPreview={onShowPreview}
             onStatusMessage={onStatusMessage}
           />
-          <PlaybackControls />
           <ConfigEditProvider lifecycle={handlers.configEdit}>
             <PrimaryMotionControls />
             <AdvancedControls mode={mode} onOpenCatalog={onOpenCatalog} setMode={setMode} />
@@ -59,4 +59,4 @@ export function WorkspaceSidebar({
       )}
     </aside>
   );
-}
+});

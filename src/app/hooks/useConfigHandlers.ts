@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { GeneratorConfig, GradientStop } from '../../generator/types.js';
-import { togglePatternInConfig } from '../../templates/pattern-set.js';
+import { setPatternsEnabledInConfig, togglePatternInConfig } from '../../templates/pattern-set.js';
 import { normalizeGradientStops } from '../../utils/gradient-stops.js';
 import type { ConfigHandlers } from '../panels/config-types.js';
 import type { ConfigState } from './useConfigState.js';
@@ -9,6 +9,7 @@ import type { ConfigEditLifecycle } from '../config-edit-transaction.js';
 type UseConfigHandlersResult = {
   handlers: ConfigHandlers;
   togglePattern: (patternId: string) => void;
+  setPatternsEnabled: (patternIds: readonly string[], enabled: boolean) => void;
 };
 
 export function useConfigHandlers(
@@ -141,6 +142,13 @@ export function useConfigHandlers(
     [commitConfig, configRef],
   );
 
+  const setPatternsEnabled = useCallback(
+    (patternIds: readonly string[], enabled: boolean) => {
+      commitConfig(setPatternsEnabledInConfig(configRef.current, patternIds, enabled));
+    },
+    [commitConfig, configRef],
+  );
+
   const handlers = useMemo<ConfigHandlers>(
     () => ({
       configEdit,
@@ -175,5 +183,5 @@ export function useConfigHandlers(
     ],
   );
 
-  return { handlers, togglePattern };
+  return { handlers, setPatternsEnabled, togglePattern };
 }

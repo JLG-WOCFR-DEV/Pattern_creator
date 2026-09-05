@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import type { GeneratorConfig, SceneSpec } from '../../generator/types.js';
-import { getPaletteById } from '../../palettes/palette-manager.js';
-import { getCanvasSize } from '../../generator/grid.js';
+import { resolveDocumentPalette } from '../../templates/document-resources.js';
+import { createProjectFile, parseProjectFile } from '../../templates/project-file.js';
+import { getBrandPreviewLogo, setBrandPreviewLogo } from '../../brand-kit/preview-logo.js';
 import { createSeamlessCssSnippet } from '../../renderers/svg/seamless.js';
 import {
   isAnimatedExportRelevant,
@@ -15,6 +16,7 @@ import { encodeConfigToUrl } from '../../templates/url-share.js';
 import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
 import { exportBaseName, formatExportTimestamp } from '../export-names.js';
 import type { ConfigState } from './useConfigState.js';
+import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 
 export { renderSettledExportSvg };
 
@@ -39,11 +41,11 @@ async function decodeSvg(svg: string): Promise<HTMLImageElement> {
   return image;
 }
 
-async function rasterizeSvg(svg: string, mimeType: RasterMimeType): Promise<Blob | null> {
+async function rasterizeSvg(svg: string, mimeType: RasterMimeType, scale = 1): Promise<Blob | null> {
   const image = await decodeSvg(svg);
   const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth * 2;
-  canvas.height = image.naturalHeight * 2;
+  canvas.width = image.naturalWidth * scale;
+  canvas.height = image.naturalHeight * scale;
   const context = canvas.getContext('2d');
   if (!context) return null;
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -55,68 +57,83 @@ async function rasterizeSvg(svg: string, mimeType: RasterMimeType): Promise<Blob
 export function useExportActions(
   config: GeneratorConfig,
   configRef: ConfigState['configRef'],
-  scene: SceneSpec,
+  _scene: SceneSpec,
   _svgOutput: string,
   notify: Notify,
+  commitConfig: ConfigState['commitConfig'],
 ) {
   const tileBaseName = exportBaseName(config);
 
-  const settledSvg = useCallback(() => renderSettledExportSvg(scene, configRef.current), [configRef, scene]);
+  const currentScene = useCallback(() => generateSceneWithPacks(configRef.current), [configRef]);
 
-  const handleExportSvg = useCallback(() => {
-    downloadBlob(new Blob([settledSvg()], { type: 'image/svg+xml' }), `${tileBaseName}.svg`);
+  const settledSvg = useCallback(async () => {
+    const current = configRef.current;
+    return renderSettledExportSvg(await currentScene(), current);
+  }, [configRef, currentScene]);
+
+  const handleExportSvg = useCallback(async () => {
+    downloadBlob(new Blob([await settledSvg()], { type: 'image/svg+xml' }), `${tileBaseName}.svg`);
   }, [settledSvg, tileBaseName]);
 
   const handleCopySvg = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(settledSvg());
+      await navigator.clipboard.writeText(await settledSvg());
       notify('SVG copied to clipboard.');
     } catch {
       notify('Clipboard unavailable. Use the SVG download instead.');
     }
   }, [notify, settledSvg]);
 
-  const handleExportPng = useCallback(async () => {
-    let pngBlob: Blob | null;
-    try {
-      pngBlob = await rasterizeSvg(settledSvg(), 'image/png');
-    } catch {
-      notify('PNG export failed: SVG could not be rendered.');
-      return;
-    }
-    if (!isRasterBlob(pngBlob, 'image/png')) {
-      notify('PNG export failed: canvas is unavailable.');
-      return;
-    }
-    downloadBlob(pngBlob, `${tileBaseName}.png`);
-  }, [notify, settledSvg, tileBaseName]);
+  const handleExportPng = useCallback(
+    async (scale = 1) => {
+      let pngBlob: Blob | null;
+      try {
+        pngBlob = await rasterizeSvg(await settledSvg(), 'image/png', scale);
+      } catch {
+        notify('PNG export failed: SVG could not be rendered.');
+        return;
+      }
+      if (!isRasterBlob(pngBlob, 'image/png')) {
+        notify('PNG export failed: canvas is unavailable.');
+        return;
+      }
+      downloadBlob(pngBlob, `${tileBaseName}.png`);
+      notify('PNG exported.');
+    },
+    [notify, settledSvg, tileBaseName],
+  );
 
-  const handleExportWebP = useCallback(async () => {
-    let webpBlob: Blob | null;
-    try {
-      webpBlob = await rasterizeSvg(settledSvg(), 'image/webp');
-    } catch {
-      notify('WebP export failed: SVG could not be rendered.');
-      return;
-    }
-    if (!isRasterBlob(webpBlob, 'image/webp')) {
-      notify('WebP export is not supported by this browser.');
-      return;
-    }
-    downloadBlob(webpBlob, `${tileBaseName}.webp`);
-  }, [notify, settledSvg, tileBaseName]);
+  const handleExportWebP = useCallback(
+    async (scale = 1) => {
+      let webpBlob: Blob | null;
+      try {
+        webpBlob = await rasterizeSvg(await settledSvg(), 'image/webp', scale);
+      } catch {
+        notify('WebP export failed: SVG could not be rendered.');
+        return;
+      }
+      if (!isRasterBlob(webpBlob, 'image/webp')) {
+        notify('WebP export is not supported by this browser.');
+        return;
+      }
+      downloadBlob(webpBlob, `${tileBaseName}.webp`);
+      notify('WebP exported.');
+    },
+    [notify, settledSvg, tileBaseName],
+  );
 
   const hasAnimatedExport = isAnimatedExportRelevant(config);
 
-  const handleExportAnimatedSvg = useCallback(() => {
+  const handleExportAnimatedSvg = useCallback(async () => {
     if (!hasAnimatedExport) {
       notify('Enable motion before exporting an animated asset.');
       return;
     }
-    const animatedSvg = renderAnimatedSvg(scene, config);
-    downloadBlob(new Blob([animatedSvg], { type: 'image/svg+xml' }), `pattern-${config.seed}-animated.svg`);
+    const current = configRef.current;
+    const animatedSvg = renderAnimatedSvg(await currentScene(), current);
+    downloadBlob(new Blob([animatedSvg], { type: 'image/svg+xml' }), `pattern-${current.seed}-animated.svg`);
     notify('Animated SVG exported.');
-  }, [config, hasAnimatedExport, notify, scene]);
+  }, [configRef, currentScene, hasAnimatedExport, notify]);
 
   const handleExportWebM = useCallback(async () => {
     if (!hasAnimatedExport) {
@@ -129,19 +146,21 @@ export function useExportActions(
     }
     notify('Rendering WebM in real time. Keep this tab active.');
     try {
-      const animation = renderAnimationFrames(scene, config, { framesPerSecond: 24, maxFrames: 121 });
+      const current = configRef.current;
+      const animation = renderAnimationFrames(await currentScene(), current, { framesPerSecond: 24, maxFrames: 121 });
       const webmBlob = await recordAnimationWebM(animation);
-      downloadBlob(webmBlob, `pattern-${config.seed}-animated.webm`);
+      downloadBlob(webmBlob, `pattern-${current.seed}-animated.webm`);
       notify('WebM exported.');
     } catch (error) {
       const detail = error instanceof Error ? error.message : 'The recording failed.';
       notify(`WebM export failed: ${detail}`);
     }
-  }, [config, hasAnimatedExport, notify, scene]);
+  }, [configRef, currentScene, hasAnimatedExport, notify]);
 
   const seamlessCss = createSeamlessCssSnippet({
     backgroundColor: config.canvas.background,
-    ...getCanvasSize(scene.grid),
+    width: config.canvas.width,
+    height: config.canvas.height,
     imageUrl: `./${tileBaseName}.svg`,
   });
 
@@ -158,36 +177,61 @@ export function useExportActions(
     downloadBlob(new Blob([seamlessCss], { type: 'text/css' }), `${tileBaseName}.css`);
   }, [seamlessCss, tileBaseName]);
 
-  const handleExportPdf = useCallback(() => {
+  const handleExportPdf = useCallback(async () => {
     const printWindow = window.open('', '_blank');
     if (!printWindow) {
       notify('PDF export blocked. Allow popups and try again.');
       return;
     }
-    const background = getPaletteById(config.paletteId)?.colors.canvasBg ?? '#0a0a0a';
+    const background = resolveDocumentPalette(configRef.current).colors.canvasBg;
+    const svg = await settledSvg();
     printWindow.document.write(`<!doctype html><html><head><style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: ${background}; }
 svg { max-width: 100%; max-height: 100vh; }
 @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-</style></head><body>${settledSvg()}</body></html>`);
+</style></head><body>${svg}</body></html>`);
     printWindow.document.title = `Pattern - ${config.seed}`;
     printWindow.document.close();
     printWindow.addEventListener('load', () => printWindow.print(), { once: true });
-  }, [config.paletteId, config.seed, notify, settledSvg]);
+  }, [configRef, config.seed, notify, settledSvg]);
 
-  const handleExportJson = useCallback(() => {
-    downloadBlob(
-      new Blob([JSON.stringify(scene, null, 2)], { type: 'application/json' }),
-      `scene-${config.seed}-${formatExportTimestamp(new Date())}.json`,
-    );
-  }, [config.seed, scene]);
+  const handleExportJson = useCallback(
+    (includeLogo = false) => {
+      const current = configRef.current;
+      downloadBlob(
+        new Blob([JSON.stringify(createProjectFile(current, includeLogo ? getBrandPreviewLogo() : null), null, 2)], {
+          type: 'application/json',
+        }),
+        `project-${current.seed}-${formatExportTimestamp(new Date())}.pattern.json`,
+      );
+    },
+    [configRef],
+  );
+
+  const handleImportProject = useCallback(
+    async (file: File | undefined) => {
+      if (!file) return;
+      try {
+        if (file.size > 8_000_000) throw new Error('Project file exceeds 8 MB.');
+        const imported = parseProjectFile(await file.text(), DEFAULT_CONFIG);
+        // Finish validation and rendering before changing the active creation or storage.
+        renderSettledExportSvg(await generateSceneWithPacks(imported.config), imported.config);
+        commitConfig(imported.config);
+        setBrandPreviewLogo(imported.logo?.logo, imported.logo?.corner);
+        notify('Project opened. Your palette and motif libraries are preserved.');
+      } catch (error) {
+        notify(`Project could not be opened. ${error instanceof Error ? error.message : 'Invalid file.'}`);
+      }
+    },
+    [commitConfig, notify],
+  );
 
   const handleShare = useCallback(async () => {
     // Share links open the chrome-free preview; recipients can enter the editor from there.
     const url = encodeConfigToUrl(configRef.current, { shareView: true, defaults: DEFAULT_CONFIG });
     if (!url) {
-      notify('Share URL is too large — could not copy. Export JSON instead.');
+      notify('This creation is too large for a link. Download the project file to share its colors and motifs.');
       return;
     }
     try {
@@ -205,6 +249,7 @@ svg { max-width: 100%; max-height: 100vh; }
     handleExportCss,
     handleExportAnimatedSvg,
     handleExportJson,
+    handleImportProject,
     handleExportPdf,
     handleExportPng,
     handleExportSvg,

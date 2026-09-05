@@ -7,6 +7,8 @@ import {
   expectDownload,
   openApp,
   openMoreExportFormats,
+  openExportFormat,
+  downloadFormat,
   pauseButton,
   playButton,
   readSeed,
@@ -15,6 +17,26 @@ import {
 } from './helpers.js';
 
 test.describe('Pattern Creator smoke', () => {
+  test('a fresh visitor can reach a generated export through the onboarding path', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+    const startedAt = Date.now();
+    await page.goto('/');
+    await expect(page.getByRole('region', { name: 'Getting started' })).toBeVisible();
+    await expect(page.getByText('Look → Generate → Export')).toBeVisible();
+
+    const before = await readSeed(page);
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
+    await expect.poll(async () => readSeed(page)).not.toBe(before);
+    await expectDownload(page, () => downloadFormat(page, 'png'), {
+      suggestedName: /\.png$/u,
+      contentTypeIncludes: 'png',
+    });
+    expect(Date.now() - startedAt).toBeLessThan(30_000);
+  });
+
   test('boots Create workspace with primary controls', async ({ page }) => {
     await openApp(page);
 
@@ -27,10 +49,14 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Instant', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toBeVisible();
     await expect(playButton(page)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeVisible();
+    await openExportFormat(page, 'png');
+    await expect(page.getByRole('button', { name: 'Download PNG' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await openExportFormat(page, 'svg');
+    await expect(page.getByRole('button', { name: 'Download SVG' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Motion timeline' })).toBeVisible();
+    await expect(page.getByRole('checkbox', { name: 'Keep moving', exact: true })).toBeVisible();
   });
 
   test('Create path and workspace crumb keep the journey visible', async ({ page }) => {
@@ -51,7 +77,7 @@ test.describe('Pattern Creator smoke', () => {
     await expect(crumb).toContainText('Palettes');
     await crumb.getByRole('button', { name: 'Create', exact: true }).click();
     await expect(page.getByRole('navigation', { name: 'Create path' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
   test('Appear Instant skips entrance; Stagger plays it', async ({ page }) => {
@@ -91,9 +117,12 @@ test.describe('Pattern Creator smoke', () => {
 
   test('Look recommended format becomes the primary export', async ({ page }) => {
     await openApp(page);
-    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeVisible();
+    await openExportFormat(page, 'png');
+    await expect(page.getByRole('button', { name: 'Download PNG' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('option', { name: 'Hero', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Animated SVG' })).toBeVisible();
+    await openExportFormat(page, 'animated-svg');
+    await expect(page.getByRole('button', { name: 'Download animated SVG' })).toBeVisible();
   });
 
   test('Soft Dawn look applies gradient, paper material, and vignette frame', async ({ page }) => {
@@ -131,7 +160,7 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
 
     const before = await readSeed(page);
-    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
     await expect.poll(async () => readSeed(page)).not.toBe(before);
 
     await expect(page.getByRole('listbox', { name: 'Recent seeds' })).toBeVisible();
@@ -141,10 +170,14 @@ test.describe('Pattern Creator smoke', () => {
 
   test('Variation Lab offers Export 4 PNG', async ({ page }) => {
     await openApp(page);
-    await page.getByRole('button', { name: 'Compare variants' }).click();
-    await expect(page.getByRole('heading', { name: 'Variation Lab' })).toBeVisible();
+    const compareTrigger = page.getByRole('button', { name: 'Compare variants' });
+    await compareTrigger.click();
+    const title = page.getByRole('heading', { name: 'Variation Lab' });
+    await expect(title).toBeVisible();
+    await expect(title).toBeFocused();
     await expect(page.getByRole('button', { name: 'Export 4 PNG' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to canvas' }).click();
+    await expect(compareTrigger).toBeFocused();
   });
 
   test('Import look control is available next to Export look pack', async ({ page }) => {
@@ -302,7 +335,7 @@ test.describe('Pattern Creator smoke', () => {
     const mountsBefore = await container.getAttribute('data-preview-mounts');
 
     await page.evaluate(() => {
-      (window as Window & { __previewSvg?: Element | null }).__previewSvg =
+      (window as Window & { previewSvgReference?: Element | null }).previewSvgReference =
         document.querySelector('.svg-container svg');
     });
 
@@ -318,7 +351,8 @@ test.describe('Pattern Creator smoke', () => {
     await expect(container).toHaveAttribute('data-preview-mounts', mountsBefore ?? '');
     const sameNode = await page.evaluate(
       () =>
-        document.querySelector('.svg-container svg') === (window as Window & { __previewSvg?: Element }).__previewSvg,
+        document.querySelector('.svg-container svg') ===
+        (window as Window & { previewSvgReference?: Element }).previewSvgReference,
     );
     expect(sameNode).toBe(true);
     await expect(canvasSvg(page)).toBeVisible();
@@ -327,7 +361,8 @@ test.describe('Pattern Creator smoke', () => {
   test('scrubbing exits slideshow mode', async ({ page }) => {
     await openApp(page);
 
-    await page.getByRole('button', { name: 'Slideshow' }).click();
+    await page.getByText('Automatic variants', { exact: true }).click();
+    await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
 
     await setScrubber(page, 0.55);
@@ -368,7 +403,7 @@ test.describe('Pattern Creator smoke', () => {
 
     await page.getByRole('button', { name: 'Back to canvas' }).click();
     await expect(page.getByRole('heading', { name: 'Variation Lab' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
   test('theme toggle is an icon control and switches themes', async ({ page }) => {
@@ -387,8 +422,12 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
 
     await setScrubber(page, 0.3);
-    await expect(page.getByRole('button', { name: 'Export SVG' })).toBeEnabled();
-    await expect(page.getByRole('button', { name: 'Export PNG' })).toBeEnabled();
+    await openExportFormat(page, 'svg');
+    await expect(page.getByRole('button', { name: 'Download SVG' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await openExportFormat(page, 'png');
+    await expect(page.getByRole('button', { name: 'Download PNG' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
   });
 
   test('Export SVG downloads a settled full SVG file while scrubbed mid-reveal', async ({ page }) => {
@@ -398,7 +437,7 @@ test.describe('Pattern Creator smoke', () => {
     await expectDownload(
       page,
       async () => {
-        await page.getByRole('button', { name: 'Export SVG' }).click();
+        await downloadFormat(page, 'svg');
       },
       {
         suggestedName: /\.svg$/i,
@@ -414,7 +453,7 @@ test.describe('Pattern Creator smoke', () => {
     await expectDownload(
       page,
       async () => {
-        await page.getByRole('button', { name: 'Export PNG' }).click();
+        await downloadFormat(page, 'png');
       },
       {
         suggestedName: /\.png$/i,
@@ -428,7 +467,7 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
     const before = await readSeed(page);
 
-    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
 
     await expect
       .poll(async () => {
@@ -455,17 +494,17 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Assets', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Asset Generator' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Back to Create' })).toBeVisible();
-    // Live create controls should not stay mounted as the primary inspector body.
-    await expect(page.getByRole('button', { name: 'Generate' })).toHaveCount(0);
+    // The creation action remains available in every editing mode.
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back to Create' }).click();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Palettes', exact: true }).click();
     await expect(page.getByText('Palette Editor').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Brand kit' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Back to Create' }).click();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     const modeNav = page.getByRole('navigation', { name: 'Workspace mode' });
     await expect(modeNav.getByRole('button')).toHaveCount(4);
@@ -474,7 +513,19 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Create from palette' }).click();
     await expect(page.getByRole('button', { name: 'Export brand pack ZIP' })).toBeVisible();
     await page.getByRole('button', { name: 'Back to Create' }).click();
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
+  });
+
+  test('Brand kit exports a real ZIP pack', async ({ page }) => {
+    await openApp(page);
+    await page.getByRole('button', { name: 'Brand', exact: true }).click();
+    await page.getByRole('button', { name: 'Create from palette' }).click();
+
+    await expectDownload(page, () => page.getByRole('button', { name: 'Export brand pack ZIP' }).click(), {
+      suggestedName: /\.zip$/,
+      minBytes: 1_024,
+    });
+    await expect(page.getByRole('status')).toContainText('Brand pack ZIP exported');
   });
 
   test('reduced motion keeps preview fully placed and disables autoplay', async ({ page }) => {
@@ -524,20 +575,20 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
     const seedBefore = await readSeed(page);
 
-    await page.getByRole('button', { name: 'Saved' }).click();
+    await page.getByRole('button', { name: 'Saved', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Gallery' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Saved creations' })).toBeVisible();
 
     await page.getByRole('button', { name: '+ Save Current' }).click();
-    await page.getByLabel('Snapshot name').fill('e2e-smoke-snap');
+    await page.getByLabel('Creation name').fill('e2e-smoke-snap');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByText('e2e-smoke-snap')).toBeVisible();
 
     // Close and change seed so a reload is observable.
-    await page.getByRole('button', { name: 'Close gallery' }).click();
+    await page.getByRole('button', { name: 'Close saved creations' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
     await expect
       .poll(async () => {
         const next = await readSeed(page);
@@ -546,29 +597,33 @@ test.describe('Pattern Creator smoke', () => {
       .toBe(true);
 
     // Reload snapshot.
-    await page.getByRole('button', { name: 'Saved' }).click();
-    await page.getByRole('button', { name: 'Load snapshot e2e-smoke-snap' }).click();
+    await page.getByRole('button', { name: 'Saved', exact: true }).click();
+    await page.getByRole('button', { name: 'Open creation e2e-smoke-snap' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect.poll(async () => (await readSeed(page)) === seedBefore).toBe(true);
 
     // Delete + undo.
-    await page.getByRole('button', { name: 'Saved' }).click();
-    await page.getByRole('button', { name: 'Delete snapshot e2e-smoke-snap' }).click();
+    await page.getByRole('button', { name: 'Saved', exact: true }).click();
+    await page.getByRole('button', { name: 'Delete creation e2e-smoke-snap' }).click();
     await expect(page.getByText(/Deleted/i)).toBeVisible();
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.getByText('e2e-smoke-snap')).toBeVisible();
 
     // Cleanup for localStorage isolation between runs is handled by clearAppStorage on open.
-    await page.getByRole('button', { name: 'Close gallery' }).click();
+    await page.getByRole('button', { name: 'Close saved creations' }).click();
   });
 
   test('Seamless preset unlocks CSS export and 3×3 preview', async ({ page }) => {
     await openApp(page);
     await ensureSeamlessEnabled(page);
 
-    await expect(page.getByRole('menuitem', { name: 'Copy CSS' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'CSS file' })).toBeVisible();
-    await expect(page.getByRole('menuitem', { name: 'WebP tile' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Copy CSS' })).toBeVisible();
+    await expect(
+      page.getByRole('combobox', { name: 'Format', exact: true }).locator('option[value=css]'),
+    ).toBeAttached();
+    await expect(
+      page.getByRole('combobox', { name: 'Format', exact: true }).locator('option[value=webp]'),
+    ).toBeAttached();
 
     // Canvas shows the 3×3 seamless preview sheet.
     await expect
@@ -581,7 +636,7 @@ test.describe('Pattern Creator smoke', () => {
     await expectDownload(
       page,
       async () => {
-        await page.getByRole('menuitem', { name: 'CSS file' }).click();
+        await downloadFormat(page, 'css');
       },
       {
         suggestedName: /\.css$/i,
@@ -592,7 +647,7 @@ test.describe('Pattern Creator smoke', () => {
     const download = await expectDownload(
       page,
       async () => {
-        await page.getByRole('button', { name: 'Export SVG' }).click();
+        await downloadFormat(page, 'svg');
       },
       {
         suggestedName: /\.svg$/i,
@@ -615,6 +670,7 @@ test.describe('Pattern Creator smoke', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await openApp(page);
 
+    await openExportFormat(page);
     await page.getByRole('button', { name: 'Copy SVG' }).click();
     await expect(page.getByRole('status').filter({ hasText: /copied|clipboard/i })).toBeVisible();
 
@@ -631,7 +687,7 @@ test.describe('Pattern Creator smoke', () => {
       .toBe(true);
 
     const before = await readSeed(page);
-    await page.getByRole('button', { name: 'Generate' }).click();
+    await page.getByRole('button', { name: 'Generate', exact: true }).click();
     await expect
       .poll(async () => {
         const next = await readSeed(page);
@@ -656,7 +712,7 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
     await openMoreExportFormats(page);
 
-    await page.getByRole('menuitem', { name: 'Copy link' }).click();
+    await page.getByRole('button', { name: 'Copy link' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Share URL|clipboard|address bar/i })).toBeVisible();
 
     const text = await page.evaluate(async () => navigator.clipboard.readText());
@@ -683,7 +739,7 @@ test.describe('Pattern Creator smoke', () => {
     await cards.nth(1).click();
 
     await expect(page.getByRole('heading', { name: 'Variation Lab' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Generate' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: /Variant .* selected/i })).toBeVisible();
 
     const after = await readSeed(page);
@@ -700,12 +756,13 @@ test.describe('Pattern Creator smoke', () => {
     await openApp(page);
     // Ensure continuous motion path is active so export duration is meaningful.
     await page.getByRole('option', { name: 'Hero', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Animated SVG' })).toBeVisible();
+    await openExportFormat(page, 'animated-svg');
+    await expect(page.getByRole('button', { name: 'Download animated SVG' })).toBeVisible();
 
     const download = await expectDownload(
       page,
       async () => {
-        await page.getByRole('button', { name: 'Animated SVG' }).click();
+        await downloadFormat(page, 'animated-svg');
       },
       {
         suggestedName: /animated\.svg$/i,
@@ -732,7 +789,7 @@ test.describe('Pattern Creator smoke', () => {
     const download = await expectDownload(
       page,
       async () => {
-        await page.getByRole('menuitem', { name: 'JSON', exact: true }).click();
+        await downloadFormat(page, 'project');
       },
       {
         suggestedName: /\.json$/i,
@@ -746,7 +803,8 @@ test.describe('Pattern Creator smoke', () => {
       chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
     }
     const text = Buffer.concat(chunks).toString('utf8');
-    const parsed = JSON.parse(text) as { blocks?: unknown[]; seed?: string };
-    expect(Array.isArray(parsed.blocks) || typeof parsed.seed === 'string' || 'grid' in parsed).toBe(true);
+    const parsed = JSON.parse(text);
+    expect(parsed.kind).toBe('pattern-creator-project');
+    expect(parsed.document.config.resources.palette.colors).toBeTruthy();
   });
 });
