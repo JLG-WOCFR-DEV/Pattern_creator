@@ -90,6 +90,7 @@ export function CanvasViewport({
       seamGrid.tileWidth,
       seamGrid.tileHeight,
     );
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A changed mount counter requires rebinding handlers to the replacement SVG root.
   }, [editing, selectedCellId, onSelectCell, scene, mounts, seamGrid]);
 
   const changeZoom = (delta: number) => {

@@ -3,6 +3,7 @@ import { getCanvasSize } from '../../generator/grid.js';
 import { escapeXml, renderSceneToSvg } from '../svg/SvgRenderer.js';
 import { createAnimationState } from './animation-state.js';
 import { createAnimationTimeline, type AnimationTimelineFrame } from './timeline.js';
+import { bytesToBase64 } from '../../utils/base64.js';
 
 export type RenderedAnimationFrame = AnimationTimelineFrame & { svg: string };
 
@@ -64,13 +65,7 @@ export function renderAnimationFrames(
 }
 
 function svgDataUrl(svg: string): string {
-  const bytes = new TextEncoder().encode(svg);
-  let binary = '';
-  const chunkSize = 32_768;
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
-  }
-  return `data:image/svg+xml;base64,${btoa(binary)}`;
+  return `data:image/svg+xml;base64,${bytesToBase64(new TextEncoder().encode(svg))}`;
 }
 
 function frameKeyframes(index: number, frameCount: number, loop: boolean): string {

@@ -129,6 +129,7 @@ export function PatternCatalog({
     void importRefresh;
     if (!open) return [];
     return getImportedIcons();
+    // oxlint-disable-next-line react/memo-dependencies -- importRefresh invalidates data read from the external icon registry.
   }, [open, importRefresh]);
 
   const handleImported = useCallback(() => {
@@ -185,6 +186,7 @@ export function PatternCatalog({
     };
   }, [selectedPack]);
 
+  /* oxlint-disable react/set-state-in-effect -- Synchronize displayed icons with the selected external pack/category. */
   useEffect(() => {
     let cancelled = false;
     if (!selectedPack || !packCategory) {
@@ -209,6 +211,7 @@ export function PatternCatalog({
       cancelled = true;
     };
   }, [selectedPack, packCategory]);
+  /* oxlint-enable react/set-state-in-effect */
 
   const packCategories = selectedPack?.id === packMetadata.packId ? packMetadata.categories : [];
 

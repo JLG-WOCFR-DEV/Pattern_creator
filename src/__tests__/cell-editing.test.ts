@@ -17,6 +17,9 @@ const mainBlocks = (value: typeof config | typeof DEFAULT_CONFIG) =>
 const textPositions = (value: typeof DEFAULT_CONFIG) =>
   generateScene(value).textBlocks.map(({ col, row, colSpan, rowSpan }) => ({ col, row, colSpan, rowSpan }));
 
+const positions = (value: typeof DEFAULT_CONFIG) =>
+  mainBlocks(value).map(({ col, row, colSpan, rowSpan }) => ({ col, row, colSpan, rowSpan }));
+
 describe('cell editing and controlled generation', () => {
   it('changes one cell without changing any other cell', () => {
     const scene = generateScene(config);
@@ -65,8 +68,6 @@ describe('cell editing and controlled generation', () => {
   it('keeps all occupied rectangles when placement is locked', () => {
     const locked = { ...config, generationLocks: { ...DEFAULT_GENERATION_LOCKS, placement: true } };
     const next = generateVariation(locked, 'new-locked-layout');
-    const positions = (value: typeof DEFAULT_CONFIG) =>
-      mainBlocks(value).map(({ col, row, colSpan, rowSpan }) => ({ col, row, colSpan, rowSpan }));
     expect(positions(next)).toEqual(positions(locked));
     expect(next.seed).not.toBe(locked.seed);
     expect(next.canvas).toEqual(locked.canvas);

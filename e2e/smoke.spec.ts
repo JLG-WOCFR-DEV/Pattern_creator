@@ -503,7 +503,7 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Palettes', exact: true }).click();
     await expect(page.getByText('Palette Editor').first()).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Brand kit' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Back to Create' }).click();
+    await page.getByRole('main').getByRole('button', { name: 'Back to Create', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     const modeNav = page.getByRole('navigation', { name: 'Workspace mode' });

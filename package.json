@@ -1,11 +1,8 @@
 {
   "name": "pattern-creator",
-  "private": true,
   "version": "1.3.0",
+  "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.12.0"
-  },
   "scripts": {
     "prepare-assets": "node scripts/copy-phosphor.mjs && node scripts/extract-phosphor-categories.mjs && node scripts/copy-lucide-icons.mjs && dprint fmt scripts/copy-lucide-icons.mjs src/assets/phosphor-system.json src/assets/phosphor-categories.json src/assets/phosphor-system-ids.ts src/assets/lucide-tags.json src/assets/lucide-icons.ts src/assets/lucide-loader-manifest.ts src/assets/lucide-groups/*.ts",
     "dev": "vite",
@@ -28,24 +25,27 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@base-ui/react": "^1.7.0",
-    "@stylexjs/stylex": "^0.19.0",
-    "@stylexjs/unplugin": "^0.19.0",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@base-ui/react": "^1.9.0",
+    "@stylexjs/stylex": "^0.19.1",
+    "@stylexjs/unplugin": "^0.19.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@phosphor-icons/core": "^2.1.1",
-    "@playwright/test": "^1.62.1",
-    "@types/node": "^26.2.0",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.4",
-    "@vitejs/plugin-react": "^6.0.5",
-    "dprint": "^0.55.2",
-    "lucide-static": "^1.30.0",
-    "oxlint": "1.77.0",
-    "typescript": "~6.0.3",
-    "vite": "^8.2.1",
-    "vitest": "^4.1.10"
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "dprint": "^0.64.3",
+    "lucide-static": "^1.61.0",
+    "oxlint": "1.89.0",
+    "typescript": "7.1.0-beta",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   }
 }

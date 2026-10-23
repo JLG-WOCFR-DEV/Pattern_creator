@@ -206,9 +206,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3004';
 export default defineConfig({
   testDir: './e2e',
   use: { baseURL /* ... */ },
-  projects: [
-    /* desktop, tablet-768, mobile-390, visual-matrix */
-  ],
+  projects: [/* desktop, tablet-768, mobile-390, visual-matrix */],
 });
 ```
 

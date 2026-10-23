@@ -2,82 +2,82 @@
 name: Pattern Creator
 description: A calm, local workspace for generating, refining, comparing, and exporting reproducible SVG compositions.
 colors:
-  light-canvas: "#f4f4f5"
-  light-surface: "#ffffff"
-  light-surface-muted: "#f4f4f5"
-  light-floating-surface: "rgba(255, 255, 255, 0.82)"
-  light-border: "#e4e4e7"
-  light-text: "#18181b"
-  light-text-muted: "#696970"
-  light-accent: "#18181b"
-  light-accent-muted: "#3f3f46"
-  light-warning: "#dc2626"
-  dark-canvas: "#09090b"
-  dark-surface: "#18181b"
-  dark-surface-muted: "#27272a"
-  dark-floating-surface: "rgba(24, 24, 27, 0.82)"
-  dark-border: "#3f3f46"
-  dark-text: "#fafafa"
-  dark-text-muted: "#a1a1aa"
-  dark-accent: "#fafafa"
-  dark-accent-muted: "#d4d4d8"
-  dark-warning: "#f87171"
+  light-canvas: '#f4f4f5'
+  light-surface: '#ffffff'
+  light-surface-muted: '#f4f4f5'
+  light-floating-surface: 'rgba(255, 255, 255, 0.82)'
+  light-border: '#e4e4e7'
+  light-text: '#18181b'
+  light-text-muted: '#696970'
+  light-accent: '#18181b'
+  light-accent-muted: '#3f3f46'
+  light-warning: '#dc2626'
+  dark-canvas: '#09090b'
+  dark-surface: '#18181b'
+  dark-surface-muted: '#27272a'
+  dark-floating-surface: 'rgba(24, 24, 27, 0.82)'
+  dark-border: '#3f3f46'
+  dark-text: '#fafafa'
+  dark-text-muted: '#a1a1aa'
+  dark-accent: '#fafafa'
+  dark-accent-muted: '#d4d4d8'
+  dark-warning: '#f87171'
 typography:
   body:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-    fontSize: "14px"
+    fontSize: '14px'
     fontWeight: 400
     lineHeight: 1.5
   title:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-    fontSize: "18px"
+    fontSize: '18px'
     fontWeight: 600
     lineHeight: 1.3
-    letterSpacing: "-0.02em"
+    letterSpacing: '-0.02em'
   label:
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-    fontSize: "12px"
+    fontSize: '12px'
     fontWeight: 600
     lineHeight: 1.4
   mono:
     fontFamily: '"SF Mono", "Fira Code", "JetBrains Mono", monospace'
-    fontSize: "12px"
+    fontSize: '12px'
     fontWeight: 400
     lineHeight: 1.4
 rounded:
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
+  sm: '6px'
+  md: '8px'
+  lg: '12px'
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
+  xs: '4px'
+  sm: '8px'
+  md: '12px'
+  lg: '16px'
+  xl: '24px'
 components:
   button-primary:
-    backgroundColor: "{colors.light-accent}"
-    textColor: "{colors.light-canvas}"
-    rounded: "{rounded.sm}"
-    padding: "8px 12px"
-    height: "36px"
+    backgroundColor: '{colors.light-accent}'
+    textColor: '{colors.light-canvas}'
+    rounded: '{rounded.sm}'
+    padding: '8px 12px'
+    height: '36px'
   button-secondary:
-    backgroundColor: "{colors.light-surface-muted}"
-    textColor: "{colors.light-text}"
-    rounded: "{rounded.sm}"
-    padding: "8px 12px"
-    height: "36px"
+    backgroundColor: '{colors.light-surface-muted}'
+    textColor: '{colors.light-text}'
+    rounded: '{rounded.sm}'
+    padding: '8px 12px'
+    height: '36px'
   input:
-    backgroundColor: "{colors.light-surface}"
-    textColor: "{colors.light-text}"
-    rounded: "{rounded.sm}"
-    padding: "7px 10px"
-    height: "36px"
+    backgroundColor: '{colors.light-surface}'
+    textColor: '{colors.light-text}'
+    rounded: '{rounded.sm}'
+    padding: '7px 10px'
+    height: '36px'
   card:
-    backgroundColor: "{colors.light-canvas}"
-    textColor: "{colors.light-text}"
-    rounded: "{rounded.md}"
-    padding: "8px"
+    backgroundColor: '{colors.light-canvas}'
+    textColor: '{colors.light-text}'
+    rounded: '{rounded.md}'
+    padding: '8px'
 ---
 
 # Design System: Pattern Creator

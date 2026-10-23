@@ -40,7 +40,9 @@ Saved creations and variant history have no artificial item cap. Browser storage
 
 ## Requirements and setup
 
-Node.js **22.12+** is required (Vite 8). Node 24 is the reference environment used for the release candidate; the Mac mini may run 26.x.
+Node.js **22.12+**, **24.x**, or **26+** is required (Vite 8 and Vitest 5; odd-numbered 23.x/25.x releases are unsupported). Node 24 is the reference environment used for the release candidate; the Mac mini may run 26.x.
+
+Type checking uses **TypeScript 7.1.0-beta**, pinned explicitly because 7.1 is currently a prerelease. Its native compiler runs through the existing `tsc -b` build command. See [the dependency upgrade notes](docs/dependency-upgrade-2026-10.md) for the applied ES2026 typed-array improvement and other relevant 7.1 features.
 
 ```bash
 npm ci

@@ -68,6 +68,7 @@ export function CreatePath() {
   }, []);
 
   const jump = (step: (typeof ALL_STEPS)[number]) => {
+    // oxlint-disable-next-line react/purity -- This callback runs on click, never during render.
     pinnedUntil.current = performance.now() + 600;
     setCurrent(step.id);
     scrollToId(step.targetId);

@@ -70,6 +70,7 @@ export function QuickStart({
     : visibleLooks[0]?.id;
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Retain previously visited seeds when the parent config changes.
     setSeedHistory((history) => pushSeedHistory(history, config.seed));
   }, [config.seed]);
 

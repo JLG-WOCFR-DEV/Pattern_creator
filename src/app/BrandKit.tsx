@@ -11,7 +11,7 @@ import {
   saveBrandKit,
 } from '../brand-kit/persistence.js';
 import { setBrandPreviewLogo } from '../brand-kit/preview-logo.js';
-import type { BrandFormatId, BrandKit } from '../brand-kit/types.js';
+import type { BrandFormatId, BrandKit as BrandKitData } from '../brand-kit/types.js';
 import type { GeneratorConfig, PaletteSpec } from '../generator/types.js';
 import {
   addCustomPalette,
@@ -36,7 +36,7 @@ type BrandKitProps = {
 };
 
 export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig }: BrandKitProps) {
-  const [kits, setKits] = useState<BrandKit[]>(() => loadBrandKits());
+  const [kits, setKits] = useState<BrandKitData[]>(() => loadBrandKits());
   const [selectedId, setSelectedId] = useState(() => loadBrandKits()[0]?.id ?? '');
   const [status, setStatus] = useState('');
   const [exportingPack, setExportingPack] = useState(false);
@@ -49,7 +49,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
     setBrandPreviewLogo(selectedKit?.logo, selectedKit?.logoCorner ?? 'br');
   }, [selectedKit]);
 
-  const saveKit = (next: BrandKit): boolean => {
+  const saveKit = (next: BrandKitData): boolean => {
     try {
       const result = saveBrandKit(next);
       if (!result.ok) {
@@ -69,7 +69,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
     if (!saveKit(createBrandKit(palette))) return;
     setStatus('Brand kit created from the selected palette.');
   };
-  const updateKit = (next: BrandKit) => {
+  const updateKit = (next: BrandKitData) => {
     if (!saveKit(next)) return;
     setStatus('Brand kit saved locally.');
   };
@@ -183,6 +183,7 @@ export function BrandKitSurface({
   );
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Synchronize the editable palette with the external palette registry.
     setPalette(getPaletteById(sceneConfig.paletteId) ?? (getAllPalettes()[0] as PaletteSpec));
   }, [sceneConfig.paletteId]);
 
