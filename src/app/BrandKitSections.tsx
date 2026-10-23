@@ -51,6 +51,7 @@ type BrandKitHeaderProps = {
   onCreate: () => void;
   onApply: () => void;
   onExport: () => void;
+  onCancelExport: () => void;
   onUpdate: (kit: BrandKit) => void;
 };
 
@@ -66,6 +67,7 @@ export function BrandKitHeader({
   onCreate,
   onApply,
   onExport,
+  onCancelExport,
   onUpdate,
 }: BrandKitHeaderProps) {
   return (
@@ -95,14 +97,17 @@ export function BrandKitHeader({
             Apply to scene
           </Button>
         )}
-        {selectedKit && sceneConfig && (
+        {((selectedKit && sceneConfig) || exportingPack) && (
           <Button
-            {...stylex.props(buttonStyles.base, buttonStyles.primary)}
-            onClick={onExport}
-            disabled={exportingPack}
-            title="Raster each selected format as PNG and download a pack ZIP with the sidecar manifest"
+            {...stylex.props(buttonStyles.base, !exportingPack && buttonStyles.primary)}
+            onClick={exportingPack ? onCancelExport : onExport}
+            title={
+              exportingPack
+                ? 'Stop the pack export'
+                : 'Raster each selected format as PNG and download a pack ZIP with the sidecar manifest'
+            }
           >
-            {exportingPack ? 'Exporting pack…' : 'Export brand pack ZIP'}
+            {exportingPack ? 'Cancel brand pack export' : 'Export brand pack ZIP'}
           </Button>
         )}
       </div>

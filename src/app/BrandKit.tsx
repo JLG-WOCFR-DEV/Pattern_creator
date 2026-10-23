@@ -40,6 +40,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
   const [selectedId, setSelectedId] = useState(() => loadBrandKits()[0]?.id ?? '');
   const [status, setStatus] = useState('');
   const [exportingPack, setExportingPack] = useState(false);
+  const exportJobRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const selectedKit = kits.find((kit) => kit.id === selectedId) ?? null;
   const audit = useMemo(() => (selectedKit ? auditBrandContrast(selectedKit.colors) : []), [selectedKit]);
@@ -48,6 +49,14 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
   useEffect(() => {
     setBrandPreviewLogo(selectedKit?.logo, selectedKit?.logoCorner ?? 'br');
   }, [selectedKit]);
+
+  useEffect(
+    () => () => {
+      exportJobRef.current?.abort();
+      exportJobRef.current = null;
+    },
+    [],
+  );
 
   const saveKit = (next: BrandKitData): boolean => {
     try {
@@ -84,29 +93,50 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
   };
 
   const handleExportPack = async () => {
-    if (!selectedKit || !sceneConfig || exportingPack) return;
+    if (!selectedKit || !sceneConfig || exportJobRef.current) return;
+    const controller = new AbortController();
+    exportJobRef.current = controller;
     const formats =
       selectedKit.formats.length > 0 ? selectedKit.formats : (['hero', 'social', 'story', 'square'] as BrandFormatId[]);
     setExportingPack(true);
     setStatus('Exporting brand pack PNGs…');
     try {
       const result = await exportBrandPackPngs(sceneConfig, selectedKit, {
+        signal: controller.signal,
         formatIds: formats,
         logoPlacement: { corner: selectedKit.logoCorner },
+        onProgress: (completed, total, label) => {
+          if (exportJobRef.current === controller && !controller.signal.aborted)
+            setStatus(`Rendering PNG ${completed}/${total} (${label})…`);
+        },
       });
+      if (exportJobRef.current !== controller) return;
+      if (result.status === 'cancelled') {
+        setStatus('Brand pack export cancelled.');
+        return;
+      }
+      if (result.status === 'failed') {
+        setStatus(result.error.message);
+        return;
+      }
       if (result.failed.length === 0) {
         setStatus(
-          `Brand pack ZIP exported (${result.exported} PNG + pack manifest with ${result.manifest.files.length} file entries).`,
+          result.delivery === 'zip'
+            ? `Brand pack ZIP exported (${result.exported} PNG + pack manifest with ${result.manifest.files.length} file entries).`
+            : `ZIP unavailable. Exported ${result.exported} PNG and the pack manifest separately.`,
         );
       } else if (result.exported === 0) {
         setStatus('Brand pack export failed. Try a single PNG from Create.');
       } else {
-        setStatus(`Exported ${result.exported} PNG + pack manifest; failed: ${result.failed.join(', ')}.`);
+        setStatus(`Exported ${result.exported} PNG + pack manifest; failed formats: ${result.failed.join(', ')}.`);
       }
     } catch {
-      setStatus('Brand pack export failed.');
+      if (exportJobRef.current === controller) setStatus('Brand pack export failed.');
     } finally {
-      setExportingPack(false);
+      if (exportJobRef.current === controller) {
+        exportJobRef.current = null;
+        setExportingPack(false);
+      }
     }
   };
 
@@ -153,6 +183,7 @@ export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig
         onCreate={handleCreate}
         onApply={handleApplyToScene}
         onExport={() => void handleExportPack()}
+        onCancelExport={() => exportJobRef.current?.abort()}
         onUpdate={updateKit}
       />
       {selectedKit && (

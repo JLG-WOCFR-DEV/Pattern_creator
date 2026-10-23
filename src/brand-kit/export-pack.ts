@@ -5,8 +5,8 @@ import type { BrandFormatId, BrandKit, BrandPackFileEntry, BrandPackManifest } f
 import { BRAND_PACK_MANIFEST_KIND, BRAND_PACK_MANIFEST_VERSION } from './types.js';
 import { injectBrandLogoMark, type LogoPlacement } from './logo-placement.js';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
-import { isRasterBlob } from '../export/raster.js';
-import { zipBlob } from '../export/zip.js';
+import { BrandPackPreparationError } from './export-pack-errors.js';
+import type { BrandPackArchiveError, BrandPackExportError, BrandPackRenderError } from './export-pack-errors.js';
 
 /** PNG raster scale used by brand pack exports (matches single PNG export). */
 export const BRAND_PACK_RASTER_SCALE = 2;
@@ -19,6 +19,7 @@ export type BrandPackItem = {
 };
 
 export type BrandPackExportOptions = {
+  signal?: AbortSignal;
   delayMs?: number;
   formatIds?: readonly BrandFormatId[];
   /** Corner mark when the kit has a sanitized logo. Default bottom-right. */
@@ -86,33 +87,6 @@ export function createBrandPackConfigs(
       filename: `${kitSlug}-${formatId}-${slug(base.seed.slice(0, 8))}.png`,
     };
   });
-}
-
-async function rasterizePng(svg: string): Promise<Blob | null> {
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth * 2;
-  canvas.height = image.naturalHeight * 2;
-  const context = canvas.getContext('2d');
-  if (!context) return null;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => {
-    canvas.toBlob(resolve, 'image/png');
-  });
-}
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
 }
 
 /**
@@ -194,66 +168,57 @@ export function brandPackZipFilename(kit: BrandKit, seed: string): string {
   return `${packSlug(kit, seed)}.zip`;
 }
 
-/** One ZIP of PNGs + sidecar JSON. Falls back to sequential downloads if ZIP fails. */
+export type CompletedBrandPackExport = {
+  status: 'completed';
+  exported: number;
+  failed: string[];
+  errors: BrandPackRenderError[];
+  manifest: BrandPackManifest;
+  delivery: 'zip' | 'files' | 'none';
+  archiveError?: BrandPackArchiveError;
+};
+
+export type BrandPackExportResult =
+  | CompletedBrandPackExport
+  | { status: 'cancelled' }
+  | { status: 'failed'; error: BrandPackExportError };
+
+/** One ZIP of PNGs + sidecar JSON. Effect and browser adapters load only on export. */
 export async function exportBrandPackPngs(
   base: GeneratorConfig,
   kit: BrandKit,
   options: BrandPackExportOptions = {},
-): Promise<{ exported: number; failed: string[]; manifest: BrandPackManifest }> {
-  const items = createBrandPackConfigs(base, kit, options.formatIds ?? kit.formats);
-  let exported = 0;
-  const failed: string[] = [];
-  const exportedFilenames = new Set<string>();
-  const zipEntries: Array<{ name: string; bytes: Uint8Array }> = [];
-
-  let completed = 0;
-  const renderedItems = await Promise.all(
-    items.map(async (item) => {
-      try {
-        const svg = renderBrandPackSvg(item.config, kit, options.logoPlacement);
-        const blob = await rasterizePng(svg);
-        if (!isRasterBlob(blob, 'image/png')) return { item, bytes: null };
-        return { item, bytes: new Uint8Array(await blob.arrayBuffer()) };
-      } catch {
-        return { item, bytes: null };
-      } finally {
-        completed += 1;
-        options.onProgress?.(completed, items.length, item.label);
-      }
-    }),
-  );
-
-  for (const { item, bytes } of renderedItems) {
-    if (!bytes) {
-      failed.push(item.label);
-      continue;
-    }
-    zipEntries.push({ name: item.filename, bytes });
-    exportedFilenames.add(item.filename);
-    exported += 1;
+): Promise<BrandPackExportResult> {
+  if (options.signal?.aborted) return { status: 'cancelled' };
+  const { signal } = options;
+  let stopWaiting: (() => void) | undefined;
+  try {
+    // Freeze the document before loading the exporter or starting asynchronous rendering.
+    const document = structuredClone(base);
+    const brand = structuredClone(kit);
+    const settings = {
+      ...options,
+      formatIds: options.formatIds ? [...options.formatIds] : undefined,
+      logoPlacement: options.logoPlacement ? { ...options.logoPlacement } : undefined,
+    };
+    const loading = import('./export-pack-effect.js');
+    const exporter = signal
+      ? await Promise.race([
+          loading,
+          new Promise<null>((resolve) => {
+            stopWaiting = () => resolve(null);
+            signal.addEventListener('abort', stopWaiting, { once: true });
+            if (signal.aborted) stopWaiting();
+          }),
+        ])
+      : await loading;
+    if (!exporter || signal?.aborted) return { status: 'cancelled' };
+    return await exporter.runBrandPackExport(document, brand, settings);
+  } catch (cause) {
+    return signal?.aborted
+      ? { status: 'cancelled' }
+      : { status: 'failed', error: new BrandPackPreparationError(cause) };
+  } finally {
+    if (stopWaiting) signal?.removeEventListener('abort', stopWaiting);
   }
-
-  const manifest = createBrandPackManifest(base, kit, items, {
-    failed,
-    logoPlacement: options.logoPlacement,
-    exportedFilenames,
-  });
-
-  if (options.downloadManifest !== false) {
-    const json = new TextEncoder().encode(JSON.stringify(manifest, null, 2));
-    zipEntries.push({ name: brandPackManifestFilename(kit, base.seed), bytes: json });
-  }
-
-  if (zipEntries.length > 0) {
-    try {
-      downloadBlob(zipBlob(zipEntries), brandPackZipFilename(kit, base.seed));
-    } catch {
-      for (const entry of zipEntries) {
-        const type = entry.name.endsWith('.json') ? 'application/json' : 'image/png';
-        downloadBlob(new Blob([entry.bytes.slice().buffer], { type }), entry.name);
-      }
-    }
-  }
-
-  return { exported, failed, manifest };
 }
