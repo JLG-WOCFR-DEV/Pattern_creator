@@ -10,7 +10,7 @@ import { buttonStyles, formControlStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { appendClassName } from './append-class-name.js';
 import { PlaybackSlider } from './components/PlaybackSlider.js';
-import { exportVariantsAsPng } from './batch-export.js';
+import { useComparisonExport } from './ComparisonExportContext.js';
 import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
 import { DEFAULT_CONFIG } from './app-config.js';
@@ -56,7 +56,7 @@ const MODE_DESCRIPTIONS: Record<ComparisonMode, string> = {
 
 export function VariantComparator({ config, onChoose, onClose, onStatus }: VariantComparatorProps) {
   const [mode, setMode] = useState<ComparisonMode>('visual');
-  const [exporting, setExporting] = useState(false);
+  const { exporting, feedback, start, cancel, setItems } = useComparisonExport();
   const [round, setRound] = useState(0);
   const [records, setRecords] = useState(() => loadVariantHistory(DEFAULT_CONFIG));
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -104,38 +104,31 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
     titleRef.current?.focus();
   }, []);
 
-  const handleExportAllPng = async (selection?: SavedVariant[]) => {
-    if (exporting) return;
-    setExporting(true);
-    onStatus?.(`Exporting ${selection?.length ?? 4} PNG variants…`);
-    try {
-      const items = selection
-        ? selection.map((record) => ({ config: record.config, label: record.name }))
-        : createComparisonVariants(comparisonBase, mode).map((variant) => ({
-            config: variant.config,
-            label: variant.label,
-          }));
-      const result = await exportVariantsAsPng(items, {
-        onProgress: (index, total) => onStatus?.(`Exporting PNG ${index} of ${total}…`),
-      });
-      if (result.failed.length === 0) {
-        onStatus?.(`Exported ${result.exported} PNG variants.`);
-      } else if (result.exported === 0) {
-        onStatus?.('PNG batch export failed. Try a single PNG from Create.');
-      } else {
-        onStatus?.(`Exported ${result.exported} PNG; failed: ${result.failed.join(', ')}.`);
-      }
-    } catch {
-      onStatus?.('PNG batch export failed.');
-    } finally {
-      setExporting(false);
-    }
-  };
+  const exportItems = useMemo(
+    () =>
+      createComparisonVariants(comparisonBase, mode).map((variant) => ({
+        config: variant.config,
+        label: variant.label,
+      })),
+    [comparisonBase, mode],
+  );
+  useEffect(() => {
+    setItems(exportItems);
+    return () => setItems(null);
+  }, [exportItems, setItems]);
+  useEffect(() => () => cancel(), [cancel]);
+
+  const handleExportAllPng = (selection?: SavedVariant[]) =>
+    start(
+      selection ? selection.map((record) => ({ config: record.config, label: record.name })) : exportItems,
+      onStatus,
+    );
 
   return (
     <section {...stylex.props(workspaceStyles.compareShell)} aria-labelledby="compare-title">
       <ComparatorHeader
         exporting={exporting}
+        onCancel={cancel}
         mode={mode}
         onClose={onClose}
         onExportAllPng={() => {
@@ -143,6 +136,11 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
         }}
         titleRef={titleRef}
       />
+      {feedback && (
+        <p role={feedback.failed ? 'alert' : 'status'} {...stylex.props(studioStyles.hint)}>
+          {feedback.message}
+        </p>
+      )}
       <ComparisonModeControl mode={mode} onChange={setMode} />
       <div {...stylex.props(studioStyles.group)}>
         <Button {...stylex.props(buttonStyles.base)} onClick={() => setRound((value) => value + 1)}>
@@ -207,12 +205,14 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
 
 function ComparatorHeader({
   exporting,
+  onCancel,
   mode,
   onClose,
   onExportAllPng,
   titleRef,
 }: {
   exporting: boolean;
+  onCancel: () => void;
   mode: ComparisonMode;
   onClose: () => void;
   onExportAllPng: () => void;
@@ -235,6 +235,11 @@ function ComparatorHeader({
         >
           {exporting ? 'Exporting…' : 'Export 4 PNG'}
         </Button>
+        {exporting && (
+          <Button {...stylex.props(buttonStyles.base)} onClick={onCancel}>
+            Cancel PNG batch
+          </Button>
+        )}
         <Button {...stylex.props(buttonStyles.base)} onClick={onClose}>
           Back to canvas
         </Button>

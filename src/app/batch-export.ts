@@ -1,45 +1,16 @@
 import type { GeneratorConfig } from '../generator/types.js';
-import { generateScene } from '../generator/generateScene.js';
-import { ensureIconPacksForConfig } from './icon-pack-runtime.js';
-import { isRasterBlob } from '../export/raster.js';
-import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
+import { BatchPngPreparationError, type BatchPngItemError } from './batch-export-errors.js';
 
-export type BatchExportItem = {
-  config: GeneratorConfig;
-  label: string;
+export type BatchExportItem = { config: GeneratorConfig; label: string };
+export type BatchExportOptions = {
+  delayMs?: number;
+  signal?: AbortSignal;
+  /** Number of settled items, including failures, rather than the next item started. */
+  onProgress?: (completed: number, total: number, label: string) => void;
 };
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-async function decodeSvg(svg: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode();
-  return image;
-}
-
-async function rasterizePng(svg: string): Promise<Blob | null> {
-  const image = await decodeSvg(svg);
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth * 2;
-  canvas.height = image.naturalHeight * 2;
-  const context = canvas.getContext('2d');
-  if (!context) return null;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => {
-    canvas.toBlob(resolve, 'image/png');
-  });
-}
+export type BatchExportSummary = { exported: number; failures: BatchPngItemError[] };
+export type BatchExportResult = BatchExportSummary &
+  ({ status: 'completed' | 'cancelled' } | { status: 'failed'; error: BatchPngPreparationError });
 
 function slug(value: string): string {
   return (
@@ -50,43 +21,42 @@ function slug(value: string): string {
   );
 }
 
-/**
- * Sequentially download PNG rasters for each comparison variant.
- * Returns how many files were successfully triggered.
- */
+export function batchPngFilename(item: BatchExportItem): string {
+  return `pattern-${slug(item.label)}-${slug(item.config.seed.slice(0, 10))}.png`;
+}
+
+/** Freeze the complete batch before loading Effect, including history names and nested settings. */
 export async function exportVariantsAsPng(
   items: readonly BatchExportItem[],
-  options: {
-    delayMs?: number;
-    onProgress?: (index: number, total: number, label: string) => void;
-  } = {},
-): Promise<{ exported: number; failed: string[] }> {
-  const delayMs = options.delayMs ?? 280;
-  let exported = 0;
-  const failed: string[] = [];
-
-  for (let index = 0; index < items.length; index++) {
-    const item = items[index]!;
-    options.onProgress?.(index + 1, items.length, item.label);
-    try {
-      await ensureIconPacksForConfig(item.config);
-      const scene = generateScene(item.config);
-      const svg = renderSettledExportSvg(scene, item.config);
-      const blob = await rasterizePng(svg);
-      if (!isRasterBlob(blob, 'image/png')) {
-        failed.push(item.label);
-        continue;
-      }
-      const seedSlice = item.config.seed.slice(0, 10);
-      downloadBlob(blob, `pattern-${slug(item.label)}-${slug(seedSlice)}.png`);
-      exported += 1;
-      if (index < items.length - 1 && delayMs > 0) {
-        await new Promise((resolve) => window.setTimeout(resolve, delayMs));
-      }
-    } catch {
-      failed.push(item.label);
-    }
+  options: BatchExportOptions = {},
+): Promise<BatchExportResult> {
+  const settings = { ...options };
+  const { signal } = settings;
+  const empty = { exported: 0, failures: [] };
+  if (signal?.aborted) return { status: 'cancelled', ...empty };
+  let stage: 'snapshot' | 'load' = 'snapshot';
+  let stopWaiting: (() => void) | undefined;
+  try {
+    const snapshot = structuredClone(items);
+    stage = 'load';
+    const loading = import('./batch-export-effect.js');
+    const engine = signal
+      ? await Promise.race([
+          loading,
+          new Promise<null>((resolve) => {
+            stopWaiting = () => resolve(null);
+            signal.addEventListener('abort', stopWaiting, { once: true });
+            if (signal.aborted) stopWaiting();
+          }),
+        ])
+      : await loading;
+    if (!engine || signal?.aborted) return { status: 'cancelled', ...empty };
+    return await engine.runBatchPngExport(snapshot, settings);
+  } catch (cause) {
+    return signal?.aborted
+      ? { status: 'cancelled', ...empty }
+      : { status: 'failed', ...empty, error: new BatchPngPreparationError(stage, cause) };
+  } finally {
+    if (stopWaiting) signal?.removeEventListener('abort', stopWaiting);
   }
-
-  return { exported, failed };
 }

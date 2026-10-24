@@ -32,9 +32,18 @@ import {
   WorkspacePlaybackProvider,
 } from './workspace-sidebar/workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
+import { ComparisonExportProvider } from './ComparisonExportContext.js';
 import { useWorkspaceBindings } from './hooks/useWorkspaceBindings.js';
 
 function App() {
+  return (
+    <ComparisonExportProvider>
+      <WorkspaceApp />
+    </ComparisonExportProvider>
+  );
+}
+
+function WorkspaceApp() {
   const state = useConfigState(DEFAULT_CONFIG);
   const [shareView, setShareView] = useState(() => isShareViewMode());
   useEffect(() => {

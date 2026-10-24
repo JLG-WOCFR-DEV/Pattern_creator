@@ -32,7 +32,6 @@ export function createStudioRasterExport(
 ): Effect.Effect<CompletedStudioRasterExport, StudioRasterExportError> {
   const { format, signal } = options;
   const scale = options.scale ?? 1;
-  const mimeType: RasterMimeType = `image/${format}`;
   const checkpoint = Effect.suspend(() => (signal?.aborted ? Effect.interrupt : Effect.void));
   const phase = (value: StudioRasterPhase) =>
     checkpoint.pipe(Effect.andThen(Effect.sync(() => options.onPhase?.(value))), Effect.andThen(checkpoint));
@@ -51,6 +50,26 @@ export function createStudioRasterExport(
         try: () => io.renderSvg(scene, config),
         catch: (cause) => new StudioRasterPreparationError(format, 'svg', cause),
       });
+      const blob = yield* createStudioRasterImage(svg, options);
+      yield* phase('downloading');
+      yield* downloadStudioRaster(blob, filename, signal);
+      return { status: 'completed', filename };
+    }),
+  );
+}
+
+export function createStudioRasterImage(
+  svg: string,
+  options: StudioRasterExportOptions,
+): Effect.Effect<Blob, StudioRasterRenderError | StudioRasterEncodingError> {
+  const { format, signal } = options;
+  const scale = options.scale ?? 1;
+  const mimeType: RasterMimeType = `image/${format}`;
+  const checkpoint = Effect.suspend(() => (signal?.aborted ? Effect.interrupt : Effect.void));
+  const phase = (value: StudioRasterPhase) =>
+    checkpoint.pipe(Effect.andThen(Effect.sync(() => options.onPhase?.(value))), Effect.andThen(checkpoint));
+  return Effect.scoped(
+    Effect.gen(function* () {
       yield* phase('rendering');
       const image = yield* Effect.acquireRelease(
         Effect.try({ try: () => new Image(), catch: (cause) => new StudioRasterRenderError(format, 'image', cause) }),
@@ -112,30 +131,39 @@ export function createStudioRasterExport(
           active = false;
         });
       });
-      yield* phase('downloading');
-      yield* Effect.acquireUseRelease(
-        Effect.try({
-          try: () => URL.createObjectURL(blob),
-          catch: (cause) => new StudioRasterDownloadError(filename, cause),
-        }),
-        (url) =>
-          checkpoint.pipe(
-            Effect.andThen(
-              Effect.try({
-                try: () => {
-                  const anchor = document.createElement('a');
-                  anchor.href = url;
-                  anchor.download = filename;
-                  anchor.click();
-                },
-                catch: (cause) => new StudioRasterDownloadError(filename, cause),
-              }),
-            ),
-          ),
-        (url) => Effect.sync(() => URL.revokeObjectURL(url)),
-      );
-      return { status: 'completed', filename };
+      return blob;
     }),
+  );
+}
+
+function triggerRasterDownload(blob: Blob, filename: string, signal?: AbortSignal): void {
+  const url = URL.createObjectURL(blob);
+  try {
+    if (!signal?.aborted) {
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export function downloadStudioRaster(
+  blob: Blob,
+  filename: string,
+  signal?: AbortSignal,
+): Effect.Effect<void, StudioRasterDownloadError> {
+  const checkpoint = Effect.suspend(() => (signal?.aborted ? Effect.interrupt : Effect.void));
+  // URL creation, click and revocation are synchronous: keep ownership in one operation.
+  return checkpoint.pipe(
+    Effect.andThen(
+      Effect.try({
+        try: () => triggerRasterDownload(blob, filename, signal),
+        catch: (cause) => new StudioRasterDownloadError(filename, cause),
+      }),
+    ),
   );
 }
 
