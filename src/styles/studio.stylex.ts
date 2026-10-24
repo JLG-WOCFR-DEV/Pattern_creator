@@ -175,6 +175,8 @@ export const studioStyles = stylex.create({
     boxShadow: '0 12px 32px rgba(0,0,0,0.18)',
     '@media (max-width: 800px)': { maxHeight: '48%', bottom: '58px' },
   },
+  videoProgressRow: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' },
+  videoPercentage: { width: '4ch', fontVariantNumeric: 'tabular-nums' },
   previewImage: {
     display: 'block',
     width: '100%',

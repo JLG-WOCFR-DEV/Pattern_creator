@@ -5,6 +5,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../generator/types.js';
 import { getCanvasSize, fitGridToCanvas } from '../generator/grid.js';
 import { canExportWebM } from '../renderers/animation/webm.js';
+import { canExportMp4 } from '../renderers/animation/mp4-capabilities.js';
 import { getBrandPreviewLogo } from '../brand-kit/preview-logo.js';
 import { buttonStyles, inputStyles } from '../styles/components.stylex';
 import { studioStyles } from '../styles/studio.stylex';
@@ -13,6 +14,7 @@ import type { useExportActions } from './hooks/useExportActions.js';
 import { findMatchingUsagePresetId, getUsagePreset } from './usage-presets.js';
 
 type ExportActions = ReturnType<typeof useExportActions>;
+type ExportFormat = 'svg' | 'png' | 'webp' | 'animated-svg' | 'webm' | 'mp4' | 'pdf' | 'project' | 'css';
 type Props = {
   config: GeneratorConfig;
   actions: ExportActions;
@@ -23,6 +25,45 @@ type Props = {
   setExportOpen: (open: boolean) => void;
   theme: 'light' | 'dark';
 };
+
+function exportBusyMessage(format: ExportFormat): string {
+  if (format === 'webm') return 'Recording video — keep this tab active…';
+  if (format === 'mp4') return 'Rendering 1080p MP4 at 30 fps…';
+  return 'Preparing download…';
+}
+
+function exportUnavailable(
+  format: ExportFormat,
+  config: GeneratorConfig,
+  actions: ExportActions,
+  videoAvailable: boolean,
+  mp4Available: boolean,
+): boolean {
+  if ((format === 'animated-svg' || format === 'webm' || format === 'mp4') && !actions.hasAnimatedExport) return true;
+  if (format === 'webm') return !videoAvailable;
+  if (format === 'mp4') return !actions.hasAnimatedExport || !mp4Available;
+  return format === 'css' && !config.seamless.enabled;
+}
+
+async function performExport(
+  format: ExportFormat,
+  actions: ExportActions,
+  scale: number,
+  includeLogo: boolean,
+): Promise<void> {
+  const exports: Record<ExportFormat, () => void | Promise<void>> = {
+    png: () => actions.handleExportPng(scale),
+    webp: () => actions.handleExportWebP(scale),
+    svg: actions.handleExportSvg,
+    'animated-svg': actions.handleExportAnimatedSvg,
+    webm: actions.handleExportWebM,
+    mp4: actions.handleExportMp4,
+    pdf: actions.handleExportPdf,
+    project: () => actions.handleExportJson(includeLogo),
+    css: actions.handleExportCss,
+  };
+  await exports[format]();
+}
 
 export function StudioActions({
   config,
@@ -83,10 +124,17 @@ export function StudioActions({
 function ExportSettings({ config, actions }: { config: GeneratorConfig; actions: ExportActions }) {
   const preset = findMatchingUsagePresetId(config);
   const recommended = preset ? getUsagePreset(preset).export.recommendedFormat : 'svg';
-  const [format, setFormat] = useState<string>(recommended === 'json' ? 'project' : recommended);
+  const [format, setFormat] = useState<ExportFormat>(
+    actions.videoExport?.format ?? (recommended === 'json' ? 'project' : recommended),
+  );
   const [scale, setScale] = useState(1);
   const [includeLogo, setIncludeLogo] = useState(false);
-  const [busy, setBusy] = useState('');
+  const [staticBusy, setBusy] = useState('');
+  const video = actions.videoExport;
+  const busy =
+    video?.status === 'running'
+      ? `${video.phase === 'preparing' ? 'Preparing' : video.phase === 'rendering' ? 'Rendering' : 'Finalizing'} ${video.format.toUpperCase()}…`
+      : staticBusy;
   const [error, setError] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const raster = format === 'png' || format === 'webp';
@@ -94,22 +142,17 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
   const width = Math.round(size.width * (raster ? scale : 1));
   const height = Math.round(size.height * (raster ? scale : 1));
   const videoAvailable = canExportWebM();
-  const unavailable =
-    ((format === 'animated-svg' || format === 'webm') && !actions.hasAnimatedExport) ||
-    (format === 'webm' && !videoAvailable) ||
-    (format === 'css' && !config.seamless.enabled);
+  const mp4Available = canExportMp4();
+  const unavailable = exportUnavailable(format, config, actions, videoAvailable, mp4Available);
   const download = async () => {
     setError('');
-    setBusy(format === 'webm' ? 'Recording video — keep this tab active…' : 'Preparing download…');
+    if (format === 'mp4' || format === 'webm') {
+      await performExport(format, actions, scale, includeLogo);
+      return;
+    }
+    setBusy(exportBusyMessage(format));
     try {
-      if (format === 'png') await actions.handleExportPng(scale);
-      else if (format === 'webp') await actions.handleExportWebP(scale);
-      else if (format === 'svg') await actions.handleExportSvg();
-      else if (format === 'animated-svg') await actions.handleExportAnimatedSvg();
-      else if (format === 'webm') await actions.handleExportWebM();
-      else if (format === 'pdf') await actions.handleExportPdf();
-      else if (format === 'project') actions.handleExportJson(includeLogo);
-      else if (format === 'css') actions.handleExportCss();
+      await performExport(format, actions, scale, includeLogo);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Export failed. Try again.');
     } finally {
@@ -123,7 +166,7 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
         <select
           aria-label="Format"
           value={format}
-          onChange={(event) => setFormat(event.target.value)}
+          onChange={(event) => setFormat(event.target.value as ExportFormat)}
           disabled={Boolean(busy)}
           {...stylex.props(inputStyles.textInput)}
         >
@@ -135,6 +178,9 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
           </option>
           <option value="webm" disabled={!actions.hasAnimatedExport || !videoAvailable}>
             WebM — video
+          </option>
+          <option value="mp4" disabled={!actions.hasAnimatedExport || !mp4Available}>
+            MP4 — video · 1080p · 30 fps
           </option>
           <option value="pdf">PDF — print</option>
           <option value="project">Project file — editable</option>
@@ -159,7 +205,9 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
       <p {...stylex.props(studioStyles.hint)}>
         {format === 'project'
           ? 'Includes settings, palette and imported motifs. Open this file to continue editing.'
-          : `${width} × ${height} px${format === 'svg' || format === 'animated-svg' ? ' · scalable vector' : ''}`}
+          : format === 'mp4'
+            ? '1920 × 1080 px · 30 fps · H.264'
+            : `${width} × ${height} px${format === 'svg' || format === 'animated-svg' ? ' · scalable vector' : ''}`}
       </p>
       {format === 'project' && getBrandPreviewLogo() && (
         <label {...stylex.props(studioStyles.check)}>
@@ -169,16 +217,33 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
       )}
       {unavailable && (
         <p {...stylex.props(studioStyles.hint)}>
-          Enable motion to export animation. WebM also requires browser video recording support.
+          Enable the required motion and use a browser with video encoding support.
         </p>
       )}
       {busy && (
         <div role="status" aria-live="polite">
           <p {...stylex.props(studioStyles.hint)}>{busy}</p>
-          <progress aria-label={busy} {...stylex.props(studioStyles.progress)} />
+          <progress
+            aria-label="Video export progress"
+            max={1}
+            value={video?.status === 'running' ? video.progress : undefined}
+            {...stylex.props(studioStyles.progress)}
+          />
+          {video?.status === 'running' && (
+            <>
+              <div {...stylex.props(studioStyles.videoProgressRow)}>
+                <span {...stylex.props(studioStyles.videoPercentage)}>{Math.floor(video.progress * 100)}%</span>
+                <Button {...stylex.props(buttonStyles.base)} onClick={actions.cancelVideoExport}>
+                  Cancel
+                </Button>
+              </div>
+            </>
+          )}
         </div>
       )}
-      {error && <p role="alert">{error}</p>}
+      {video?.status === 'cancelled' && <p role="status">Video export cancelled.</p>}
+      {video?.status === 'completed' && <p role="status">Video exported · 100%</p>}
+      {(error || video?.error) && <p role="alert">{error || video?.error}</p>}
       <Button
         {...stylex.props(buttonStyles.base, buttonStyles.primary, studioStyles.action)}
         disabled={Boolean(busy) || unavailable}

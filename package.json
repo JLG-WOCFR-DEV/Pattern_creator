@@ -29,6 +29,7 @@
     "@stylexjs/stylex": "^0.19.1",
     "@stylexjs/unplugin": "^0.19.1",
     "effect": "^4.0.6",
+    "mediabunny": "^1.62.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

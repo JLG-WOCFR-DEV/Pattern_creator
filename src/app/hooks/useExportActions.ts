@@ -4,12 +4,8 @@ import { resolveDocumentPalette } from '../../templates/document-resources.js';
 import { createProjectFile, parseProjectFile } from '../../templates/project-file.js';
 import { getBrandPreviewLogo, setBrandPreviewLogo } from '../../brand-kit/preview-logo.js';
 import { createSeamlessCssSnippet } from '../../renderers/svg/seamless.js';
-import {
-  isAnimatedExportRelevant,
-  renderAnimatedSvg,
-  renderAnimationFrames,
-} from '../../renderers/animation/animated-svg.js';
-import { canExportWebM, recordAnimationWebM } from '../../renderers/animation/webm.js';
+import { isAnimatedExportRelevant, renderAnimatedSvg } from '../../renderers/animation/animated-svg.js';
+import { useVideoExport } from './useVideoExport.js';
 import { isRasterBlob, type RasterMimeType } from '../../export/raster.js';
 import { DEFAULT_CONFIG } from '../app-config.js';
 import { encodeConfigToUrl } from '../../templates/url-share.js';
@@ -135,27 +131,9 @@ export function useExportActions(
     notify('Animated SVG exported.');
   }, [configRef, currentScene, hasAnimatedExport, notify]);
 
-  const handleExportWebM = useCallback(async () => {
-    if (!hasAnimatedExport) {
-      notify('Enable motion before exporting a video.');
-      return;
-    }
-    if (!canExportWebM()) {
-      notify('WebM export is unavailable in this browser. Use animated SVG instead.');
-      return;
-    }
-    notify('Rendering WebM in real time. Keep this tab active.');
-    try {
-      const current = configRef.current;
-      const animation = renderAnimationFrames(await currentScene(), current, { framesPerSecond: 24, maxFrames: 121 });
-      const webmBlob = await recordAnimationWebM(animation);
-      downloadBlob(webmBlob, `pattern-${current.seed}-animated.webm`);
-      notify('WebM exported.');
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : 'The recording failed.';
-      notify(`WebM export failed: ${detail}`);
-    }
-  }, [configRef, currentScene, hasAnimatedExport, notify]);
+  const { videoExport, startVideoExport, cancelVideoExport } = useVideoExport(configRef, downloadBlob, notify);
+  const handleExportWebM = useCallback(() => startVideoExport('webm'), [startVideoExport]);
+  const handleExportMp4 = useCallback(() => startVideoExport('mp4'), [startVideoExport]);
 
   const seamlessCss = createSeamlessCssSnippet({
     backgroundColor: config.canvas.background,
@@ -244,6 +222,8 @@ svg { max-width: 100%; max-height: 100vh; }
   }, [configRef, notify]);
 
   return {
+    videoExport,
+    cancelVideoExport,
     handleCopyCss,
     handleCopySvg,
     handleExportCss,
@@ -254,6 +234,7 @@ svg { max-width: 100%; max-height: 100vh; }
     handleExportPng,
     handleExportSvg,
     handleExportWebM,
+    handleExportMp4,
     handleExportWebP,
     hasAnimatedExport,
     handleShare,
