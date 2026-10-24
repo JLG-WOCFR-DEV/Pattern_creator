@@ -125,14 +125,21 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
   const preset = findMatchingUsagePresetId(config);
   const recommended = preset ? getUsagePreset(preset).export.recommendedFormat : 'svg';
   const [format, setFormat] = useState<ExportFormat>(
-    actions.videoExport?.format ?? (recommended === 'json' ? 'project' : recommended),
+    (actions.videoExport?.status === 'running' ? actions.videoExport.format : actions.rasterExport?.format) ??
+      actions.videoExport?.format ??
+      (recommended === 'json' ? 'project' : recommended),
   );
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(actions.rasterExport?.scale ?? 1);
   const [includeLogo, setIncludeLogo] = useState(false);
   const [staticBusy, setBusy] = useState('');
   const video = actions.videoExport;
-  const busy =
-    video?.status === 'running'
+  const image = actions.rasterExport;
+  const imageRunning = image?.status === 'running';
+  const imageResult = image?.format === format ? image : null;
+  const videoResult = video?.format === format ? video : null;
+  const busy = imageRunning
+    ? `${{ preparing: 'Preparing', rendering: 'Rendering', encoding: 'Encoding', downloading: 'Downloading' }[image.phase]} ${image.format.toUpperCase()}…`
+    : video?.status === 'running'
       ? `${video.phase === 'preparing' ? 'Preparing' : video.phase === 'rendering' ? 'Rendering' : 'Finalizing'} ${video.format.toUpperCase()}…`
       : staticBusy;
   const [error, setError] = useState('');
@@ -146,7 +153,7 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
   const unavailable = exportUnavailable(format, config, actions, videoAvailable, mp4Available);
   const download = async () => {
     setError('');
-    if (format === 'mp4' || format === 'webm') {
+    if (format === 'mp4' || format === 'webm' || format === 'png' || format === 'webp') {
       await performExport(format, actions, scale, includeLogo);
       return;
     }
@@ -224,12 +231,17 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
         <div role="status" aria-live="polite">
           <p {...stylex.props(studioStyles.hint)}>{busy}</p>
           <progress
-            aria-label="Video export progress"
+            aria-label={imageRunning ? 'Image export progress' : 'Video export progress'}
             max={1}
-            value={video?.status === 'running' ? video.progress : undefined}
+            value={!imageRunning && video?.status === 'running' ? video.progress : undefined}
             {...stylex.props(studioStyles.progress)}
           />
-          {video?.status === 'running' && (
+          {imageRunning && (
+            <Button {...stylex.props(buttonStyles.base)} onClick={actions.cancelRasterExport}>
+              Cancel
+            </Button>
+          )}
+          {!imageRunning && video?.status === 'running' && (
             <>
               <div {...stylex.props(studioStyles.videoProgressRow)}>
                 <span {...stylex.props(studioStyles.videoPercentage)}>{Math.floor(video.progress * 100)}%</span>
@@ -241,9 +253,13 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
           )}
         </div>
       )}
-      {video?.status === 'cancelled' && <p role="status">Video export cancelled.</p>}
-      {video?.status === 'completed' && <p role="status">Video exported · 100%</p>}
-      {(error || video?.error) && <p role="alert">{error || video?.error}</p>}
+      {videoResult?.status === 'cancelled' && <p role="status">Video export cancelled.</p>}
+      {videoResult?.status === 'completed' && <p role="status">Video exported · 100%</p>}
+      {imageResult?.status === 'cancelled' && <p role="status">Image export cancelled.</p>}
+      {imageResult?.status === 'completed' && <p role="status">Image exported.</p>}
+      {(error || imageResult?.error || videoResult?.error) && (
+        <p role="alert">{error || imageResult?.error?.message || videoResult?.error}</p>
+      )}
       <Button
         {...stylex.props(buttonStyles.base, buttonStyles.primary, studioStyles.action)}
         disabled={Boolean(busy) || unavailable}

@@ -6,7 +6,7 @@ import { getBrandPreviewLogo, setBrandPreviewLogo } from '../../brand-kit/previe
 import { createSeamlessCssSnippet } from '../../renderers/svg/seamless.js';
 import { isAnimatedExportRelevant, renderAnimatedSvg } from '../../renderers/animation/animated-svg.js';
 import { useVideoExport } from './useVideoExport.js';
-import { isRasterBlob, type RasterMimeType } from '../../export/raster.js';
+import { useRasterExport } from './useRasterExport.js';
 import { DEFAULT_CONFIG } from '../app-config.js';
 import { encodeConfigToUrl } from '../../templates/url-share.js';
 import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
@@ -28,26 +28,6 @@ function downloadBlob(blob: Blob, filename: string): void {
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-async function decodeSvg(svg: string): Promise<HTMLImageElement> {
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await image.decode();
-  return image;
-}
-
-async function rasterizeSvg(svg: string, mimeType: RasterMimeType, scale = 1): Promise<Blob | null> {
-  const image = await decodeSvg(svg);
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth * scale;
-  canvas.height = image.naturalHeight * scale;
-  const context = canvas.getContext('2d');
-  if (!context) return null;
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => {
-    canvas.toBlob(resolve, mimeType, mimeType === 'image/webp' ? 0.92 : undefined);
-  });
 }
 
 export function useExportActions(
@@ -80,43 +60,9 @@ export function useExportActions(
     }
   }, [notify, settledSvg]);
 
-  const handleExportPng = useCallback(
-    async (scale = 1) => {
-      let pngBlob: Blob | null;
-      try {
-        pngBlob = await rasterizeSvg(await settledSvg(), 'image/png', scale);
-      } catch {
-        notify('PNG export failed: SVG could not be rendered.');
-        return;
-      }
-      if (!isRasterBlob(pngBlob, 'image/png')) {
-        notify('PNG export failed: canvas is unavailable.');
-        return;
-      }
-      downloadBlob(pngBlob, `${tileBaseName}.png`);
-      notify('PNG exported.');
-    },
-    [notify, settledSvg, tileBaseName],
-  );
-
-  const handleExportWebP = useCallback(
-    async (scale = 1) => {
-      let webpBlob: Blob | null;
-      try {
-        webpBlob = await rasterizeSvg(await settledSvg(), 'image/webp', scale);
-      } catch {
-        notify('WebP export failed: SVG could not be rendered.');
-        return;
-      }
-      if (!isRasterBlob(webpBlob, 'image/webp')) {
-        notify('WebP export is not supported by this browser.');
-        return;
-      }
-      downloadBlob(webpBlob, `${tileBaseName}.webp`);
-      notify('WebP exported.');
-    },
-    [notify, settledSvg, tileBaseName],
-  );
+  const { rasterExport, startRasterExport, cancelRasterExport } = useRasterExport(configRef, notify);
+  const handleExportPng = useCallback((scale = 1) => startRasterExport('png', scale), [startRasterExport]);
+  const handleExportWebP = useCallback((scale = 1) => startRasterExport('webp', scale), [startRasterExport]);
 
   const hasAnimatedExport = isAnimatedExportRelevant(config);
 
@@ -222,6 +168,8 @@ svg { max-width: 100%; max-height: 100vh; }
   }, [configRef, notify]);
 
   return {
+    rasterExport,
+    cancelRasterExport,
     videoExport,
     cancelVideoExport,
     handleCopyCss,
