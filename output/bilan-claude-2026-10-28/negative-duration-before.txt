@@ -1,0 +1,400 @@
+Browser tab: 1, Title: "Pattern Creator", URL: "http://127.0.0.1:3015/".
+0 AXWebArea Pattern Creator, URL: 127.0.0.1:3015/
+	1 container root
+		2 text Your creation
+		3 container Creation actions
+			4 button Generate
+			5 button Save
+			6 button Saved
+			7 pop up button (collapsed) Export, ID: base-ui-_r_1_, Secondary Actions: Expand
+		8 container main-content
+			9 container Generated 1600 by 900 pattern with 152 elements
+			10 toolbar Canvas controls
+				11 button Description: Undo, Help: Undo (Ctrl+Z)
+				12 button (disabled) Description: Redo, Help: Redo (Ctrl+Y)
+				13 button Zoom out
+				14 button Description: Reset zoom, currently 100%, Help: Reset zoom
+					15 text 100
+					16 text %
+				17 button Zoom in
+			18 container
+				19 pop up button (collapsed, settable) Description: Preview context, Value: Artwork, Secondary Actions: Expand
+					20 menu
+						21 (selected) Artwork
+						22 Hero with text
+						23 Social post
+						24 Repeating background
+				25 checkbox Edit cells, Value: 0
+				26 checkbox Pixel motion, Value: 1
+			171 container Pixel motion
+				172 heading Pixel motion, Value: 2, ID: base-ui-_r_48_
+					173 text Pixel motion
+				174 button Close pixel editor
+				175 checkbox (settable, integer) Description: Show pixel composition, Value: 1
+				176 toolbar Pixel tools
+					177 checkbox Draw, Value: 1
+					178 checkbox Erase, Value: 0
+					179 checkbox Select, Value: 0
+					180 checkbox Pan, Value: 0
+				181 container
+					182 text Color
+					183 pop up button (collapsed, settable) Color, Value: accentA, Secondary Actions: Expand
+						184 menu
+							185 foreground
+							186 (selected) accentA
+							187 accentB
+							188 accentC
+							189 panelBg
+							190 panelBgAlt
+							191 warning
+				192 container
+					193 text Zoom
+					194 pop up button (collapsed, settable) Description: Pixel zoom, Value: 1×, Secondary Actions: Expand
+						195 menu
+							196 (selected) 1×
+							197 2×
+							198 4×
+				199 container
+					200 table Pixel composition grid
+						201 cell (selected) Row 1, column 1, filled
+						202 cell (selectable) Row 1, column 2, empty
+						203 cell (selectable) Row 1, column 3, empty
+						204 cell (selectable) Row 1, column 4, empty
+						205 cell (selectable) Row 1, column 5, empty
+						206 cell (selectable) Row 1, column 6, empty
+						207 cell (selectable) Row 1, column 7, empty
+						208 cell (selectable) Row 1, column 8, empty
+						209 cell (selectable) Row 1, column 9, empty
+						210 cell (selectable) Row 1, column 10, empty
+						211 cell (selectable) Row 1, column 11, empty
+						212 cell (selectable) Row 1, column 12, empty
+						213 cell (selectable) Row 1, column 13, empty
+						214 cell (selectable) Row 1, column 14, empty
+						215 cell (selectable) Row 1, column 15, empty
+						216 cell (selectable) Row 1, column 16, empty
+						217 cell (selectable) Row 2, column 1, empty
+						218 cell (selectable) Row 2, column 2, empty
+						219 cell (selectable) Row 2, column 3, empty
+						220 cell (selectable) Row 2, column 4, empty
+						221 cell (selectable) Row 2, column 5, empty
+						222 cell (selectable) Row 2, column 6, empty
+						223 cell (selectable) Row 2, column 7, empty
+						224 cell (selectable) Row 2, column 8, empty
+						225 cell (selectable) Row 2, column 9, empty
+						226 cell (selectable) Row 2, column 10, empty
+						227 cell (selectable) Row 2, column 11, empty
+						228 cell (selectable) Row 2, column 12, empty
+						229 cell (selectable) Row 2, column 13, empty
+						230 cell (selectable) Row 2, column 14, empty
+						231 cell (selectable) Row 2, column 15, empty
+						232 cell (selectable) Row 2, column 16, empty
+						233 cell (selectable) Row 3, column 1, empty
+						234 cell (selectable) Row 3, column 2, empty
+						235 cell (selectable) Row 3, column 3, empty
+						236 cell (selectable) Row 3, column 4, empty
+						237 cell (selectable) Row 3, column 5, empty
+						238 cell (selectable) Row 3, column 6, empty
+						239 cell (selectable) Row 3, column 7, empty
+						240 cell (selectable) Row 3, column 8, empty
+						241 cell (selectable) Row 3, column 9, empty
+						242 cell (selectable) Row 3, column 10, empty
+						243 cell (selectable) Row 3, column 11, empty
+						244 cell (selectable) Row 3, column 12, empty
+						245 cell (selectable) Row 3, column 13, empty
+						246 cell (selectable) Row 3, column 14, empty
+						247 cell (selectable) Row 3, column 15, empty
+						248 cell (selectable) Row 3, column 16, empty
+						249 cell (selectable) Row 4, column 1, empty
+						250 cell (selectable) Row 4, column 2, empty
+						251 cell (selectable) Row 4, column 3, empty
+						252 cell (selectable) Row 4, column 4, empty
+						253 cell (selectable) Row 4, column 5, empty
+						254 cell (selectable) Row 4, column 6, empty
+						255 cell (selectable) Row 4, column 7, empty
+						256 cell (selectable) Row 4, column 8, empty
+						257 cell (selectable) Row 4, column 9, empty
+						258 cell (selectable) Row 4, column 10, empty
+						259 cell (selectable) Row 4, column 11, empty
+						260 cell (selectable) Row 4, column 12, empty
+						261 cell (selectable) Row 4, column 13, empty
+						262 cell (selectable) Row 4, column 14, empty
+						263 cell (selectable) Row 4, column 15, empty
+						264 cell (selectable) Row 4, column 16, empty
+						265 cell (selectable) Row 5, column 1, empty
+						266 cell (selectable) Row 5, column 2, empty
+						267 cell (selectable) Row 5, column 3, empty
+						268 cell (selectable) Row 5, column 4, empty
+						269 cell (selectable) Row 5, column 5, empty
+						270 cell (selectable) Row 5, column 6, empty
+						271 cell (selectable) Row 5, column 7, empty
+						272 cell (selectable) Row 5, column 8, empty
+						273 cell (selectable) Row 5, column 9, empty
+						274 cell (selectable) Row 5, column 10, empty
+						275 cell (selectable) Row 5, column 11, empty
+						276 cell (selectable) Row 5, column 12, empty
+						277 cell (selectable) Row 5, column 13, empty
+						278 cell (selectable) Row 5, column 14, empty
+						279 cell (selectable) Row 5, column 15, empty
+						280 cell (selectable) Row 5, column 16, empty
+						281 cell (selectable) Row 6, column 1, empty
+						282 cell (selectable) Row 6, column 2, empty
+						283 cell (selectable) Row 6, column 3, empty
+						284 cell (selectable) Row 6, column 4, empty
+						285 cell (selectable) Row 6, column 5, empty
+						286 cell (selectable) Row 6, column 6, empty
+						287 cell (selectable) Row 6, column 7, empty
+						288 cell (selectable) Row 6, column 8, empty
+						289 cell (selectable) Row 6, column 9, empty
+						290 cell (selectable) Row 6, column 10, empty
+						291 cell (selectable) Row 6, column 11, empty
+						292 cell (selectable) Row 6, column 12, empty
+						293 cell (selectable) Row 6, column 13, empty
+						294 cell (selectable) Row 6, column 14, empty
+						295 cell (selectable) Row 6, column 15, empty
+						296 cell (selectable) Row 6, column 16, empty
+						297 cell (selectable) Row 7, column 1, empty
+						298 cell (selectable) Row 7, column 2, empty
+						299 cell (selectable) Row 7, column 3, empty
+						300 cell (selectable) Row 7, column 4, empty
+						301 cell (selectable) Row 7, column 5, empty
+						302 cell (selectable) Row 7, column 6, empty
+						303 cell (selectable) Row 7, column 7, empty
+						304 cell (selectable) Row 7, column 8, empty
+						305 cell (selectable) Row 7, column 9, empty
+						306 cell (selectable) Row 7, column 10, empty
+						307 cell (selectable) Row 7, column 11, empty
+						308 cell (selectable) Row 7, column 12, empty
+						309 cell (selectable) Row 7, column 13, empty
+						310 cell (selectable) Row 7, column 14, empty
+						311 cell (selectable) Row 7, column 15, empty
+						312 cell (selectable) Row 7, column 16, empty
+						313 cell (selectable) Row 8, column 1, empty
+						314 cell (selectable) Row 8, column 2, empty
+						315 cell (selectable) Row 8, column 3, empty
+						316 cell (selectable) Row 8, column 4, empty
+						317 cell (selectable) Row 8, column 5, empty
+						318 cell (selectable) Row 8, column 6, empty
+						319 cell (selectable) Row 8, column 7, empty
+						320 cell (selectable) Row 8, column 8, empty
+						321 cell (selectable) Row 8, column 9, empty
+						322 cell (selectable) Row 8, column 10, empty
+						323 cell (selectable) Row 8, column 11, empty
+						324 cell (selectable) Row 8, column 12, empty
+						325 cell (selectable) Row 8, column 13, empty
+						326 cell (selectable) Row 8, column 14, empty
+						327 cell (selectable) Row 8, column 15, empty
+						328 cell (selectable) Row 8, column 16, empty
+						329 cell (selectable) Row 9, column 1, empty
+						330 cell (selectable) Row 9, column 2, empty
+						331 cell (selectable) Row 9, column 3, empty
+						332 cell (selectable) Row 9, column 4, empty
+						333 cell (selectable) Row 9, column 5, empty
+						334 cell (selectable) Row 9, column 6, empty
+						335 cell (selectable) Row 9, column 7, empty
+						336 cell (selectable) Row 9, column 8, empty
+						337 cell (selectable) Row 9, column 9, empty
+						338 cell (selectable) Row 9, column 10, empty
+						339 cell (selectable) Row 9, column 11, empty
+						340 cell (selectable) Row 9, column 12, empty
+						341 cell (selectable) Row 9, column 13, empty
+						342 cell (selectable) Row 9, column 14, empty
+						343 cell (selectable) Row 9, column 15, empty
+						344 cell (selectable) Row 9, column 16, empty
+					397 container Pixel groups
+						398 checkbox Group 1, Value: 1
+					345 button (disabled) Group selected
+					346 text 1  selected
+					347 toolbar Move selected group
+						348 button ←
+						349 button ↑
+						350 button ↓
+						351 button →
+						352 button Show
+						353 button Hide
+					354 container Sequence states
+						355 checkbox State 1 Hold -1000 ms · transition 700 ms, Value: 1
+							356 text State 1
+							357 text Hold 
+							358 text -1000
+							359 text  ms · transition 
+							360 text 700
+							361 text  ms
+					362 button Add state
+					363 button Duplicate
+					364 button (disabled) Delete
+					365 button ← State
+					366 button State →
+					367 text State name
+					368 text field (settable) State name, Value: State 1
+					369 text Hold (ms)
+					370 stepper (settable, integer) Hold (ms), Value: -1000
+					371 text Transition (ms)
+					372 stepper (settable, integer) Transition (ms), Value: 700
+					373 text Easing
+					374 pop up button (collapsed, settable) Easing, Value: Ease out, Secondary Actions: Expand
+						375 menu
+							376 Linear
+							377 (selected) Ease out
+							378 Ease in out
+					379 text Stagger
+					380 pop up button (collapsed, settable) Stagger, Value: Together, Secondary Actions: Expand
+						381 menu
+							382 (selected) Together
+							383 Forward
+							384 Reverse
+							385 Random
+					386 text Selected state color
+					387 pop up button (collapsed, settable) Selected state color, Value: Use cell colors, Secondary Actions: Expand
+						388 menu
+							389 (disabled) Use cell colors
+							390 (disabled) foreground
+							391 (disabled) accentA
+							392 (disabled) accentB
+							393 (disabled) accentC
+							394 (disabled) panelBg
+							395 (disabled) panelBgAlt
+							396 (disabled) warning
+			27 container
+				28 text 1600 × 900 152  blocks 16 × 9  grid
+				29 button Description: Copy seed pattern-001, Help: Copy seed
+		30 container Pattern controls
+			31 container
+				32 text Pattern Creator Generative SVG studio
+				33 button Switch to dark theme
+				34 container Create path
+					35 button Look: Jump to looks
+					36 button Generate: Jump to the seed action
+					37 button Export: Jump to formats
+					38 button Craft: Jump to craft
+					39 button Motion: Jump to motion
+					40 button More: Jump to advanced
+				41 container Workspace mode
+					42 button Create
+					43 button Assets
+					44 button Palettes
+					45 button Brand
+			46 container Look
+				47 container Getting started
+					48 text Look → Generate → Export
+					49 text The path at the top stays put. Pick a look, generate a seed, then export. Craft, Motion, and More are optional.
+					50 button Got it
+				51 text Pack
+				52 container Pack
+					53 checkbox Still, Help: Phosphor icons. They stay still once placed., Value: 1
+					54 checkbox Live, Help: ItsHover icons. They can wiggle after they are placed — not how they appear., Value: 0
+				55 text Appear
+				56 container Appear
+					57 checkbox Instant, Help: The whole grid appears at once. Independent of Still / Live., Value: 0
+					58 checkbox Stagger, Help: Cells appear in sequence using the Motion recipe., Value: 1
+				59 container create-step-look
+					60 text Look
+					61 list Look
+						62 Help: Wide, legible motion for a landing-page hero or product header., Value: Hero, ID: look-option-web-hero-loop
+						63 Help: A repeat-safe tile with restrained motion and CSS background output., Value: Tile, ID: look-option-seamless-texture
+						64 (selected) Help: Calm pastel hero atmosphere with a soft vertical wash., Value: Dawn, ID: look-option-soft-dawn
+						65 Help: Dark social frame with centre glow and punchy motion., Value: Neon, ID: look-option-neon-night
+						66 Help: Warm 9:16 story with a diagonal sunset cast., Value: Sunset, ID: look-option-sunset-story
+						67 Help: Editorial print feel with quiet depth and paper-like shadow., Value: Paper, ID: look-option-paper-grid
+					68 button (collapsed) All 12 looks, Secondary Actions: Expand
+					69 text Calm pastel hero atmosphere with a soft vertical wash. Best export: PNG.
+				70 button Compare variants, ID: compare-variants-trigger
+				71 button (collapsed) Keep when generating, Secondary Actions: Expand
+					72 text Keep when generating
+				73 container Description: Export, ID: create-step-export
+					74 button Export settings…
+				75 container create-step-craft
+					76 button (expanded) Craft, Secondary Actions: Collapse
+						77 text Craft
+					78 checkbox Flat preview, Help: Temporarily strip atmosphere, material, and frame to judge the raw composition, Value: 0
+					79 text Atmosphere
+					80 container Atmosphere
+						81 checkbox None, Help: Flat canvas — no overlay atmosphere., Value: 0
+						82 checkbox Soft wash, Help: Gentle top-to-bottom tint for product heroes., Value: 0
+						83 checkbox Vignette, Help: Radial focus toward the centre of the composition., Value: 0
+						84 checkbox Glow, Help: Soft centre bloom for dark social frames., Value: 0
+						85 checkbox Sunset, Help: Warm diagonal cast for stories and posters., Value: 0
+					86 text Look wash — pick a chip to replace it.
+					87 text Material
+					88 container Material
+						89 checkbox None, Help: Flat canvas colour only., Value: 0
+						90 checkbox Paper, Help: Soft fibre texture for editorial stills., Value: 1
+						91 checkbox Noise, Help: Fine grain for mono and film-like stills., Value: 0
+						92 checkbox Grid, Help: Quiet blueprint / notebook underlay., Value: 0
+						93 checkbox Dots, Help: Halftone-style regular dot screen., Value: 0
+					94 text Soft fibre texture for editorial stills.
+					95 text Frame
+					96 container Frame
+						97 checkbox None, Help: No edge darkening or soft frame., Value: 0
+						98 checkbox Vignette, Help: Classic soft edge falloff for portraits and stills., Value: 1
+						99 checkbox Glow focus, Help: Tighter centre clear zone — focus on the middle of the canvas., Value: 0
+						100 checkbox Frame, Help: Rounded soft matte around the composition., Value: 0
+					101 text Classic soft edge falloff for portraits and stills. Palette
+					102 combo box (collapsed) Description: Palette, Value: Monochrome, ID: base-ui-_r_2_, Secondary Actions: Expand
+						103 text Monochrome
+					104 text Density 58%
+					105 container
+						106 slider (settable, float) Description: Density, Value: 0.5799999833106995, Details: 0.6, ID: base-ui-_r_8_
+					107 text Remix
+					108 container Remix
+						109 button Remix seed, Help: New seed, same look and palette
+						110 button Remix density, Help: Nudge density knobs ±10%
+						111 button Remix patterns, Help: Shuffle / thin the active pattern set
+						112 button Remix motion, Help: New motion seed and recipe family
+					113 text Recent seeds
+					114 list Recent seeds
+						115 (selected) Help: Restore seed pattern-001, Value: pattern-, ID: seed-option-pattern-001
+					116 button Export look pack, Help: Download this look as a JSON pack
+					117 button Copy look JSON, Help: Copy look pack JSON
+					118 container
+						119 text Import look…
+						120 button Import look pack JSON
+			121 container create-step-motion
+				122 button (expanded) ▾ Motion, Help: Choose how the creation appears, then whether it keeps moving., Secondary Actions: Collapse
+					123 text ▾
+					124 text Motion
+				125 container Motion essentials
+					126 text ENTRANCE Recipe
+					127 combo box (collapsed) Description: Recipe, Value: Cell fill, ID: base-ui-_r_a_, Secondary Actions: Expand
+						128 text Cell fill
+					129 text Reveal intensity
+					130 button Description: Reveal intensity: more info, ID: base-ui-_r_f_
+					131 container
+						132 slider (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0.55, ID: base-ui-_r_j_
+					133 stepper (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0,55
+					134 container Sequence preview, ID: create-step-preview
+						135 text Sequence preview
+						136 checkbox Play sequence, Help: Space, Value: 0
+						137 checkbox Repeat sequence, Value: 1
+						140 container
+							141 slider (settable, integer) Description: Sequence progress, Value: 0, ID: base-ui-_r_n_
+						142 text 0.0 / 0.0 s
+					143 text CONTINUOUS MOTION Keep moving
+					144 checkbox Description: Keep moving, Value: 0, ID: base-ui-_r_o_
+					145 button (collapsed) Transition preview, Secondary Actions: Expand
+						146 text Transition preview
+			147 button (collapsed) Advanced controls, Secondary Actions: Expand
+				148 text Advanced controls
+			149 container Workspace
+				150 text Workspace
+				151 button Patterns, Help: C
+				152 button Browse saved creations, Help: V
+			153 text Space
+			154 text Play
+			155 text R
+			156 text New seed
+			157 text G
+			158 text Same seed
+			159 text P
+			160 text Palette
+			161 text E
+			162 text SVG
+			163 text C
+			164 text Catalog
+			165 text V
+			166 text Saved
+			167 text 4
+			168 text Brand
+			169 text Ctrl+Z
+			170 text Undo
+
+The focused UI element is 370 stepper (settable, integer) Hold (ms), Value: -1000

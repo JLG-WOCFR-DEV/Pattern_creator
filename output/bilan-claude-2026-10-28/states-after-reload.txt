@@ -1,0 +1,842 @@
+Browser tab: 1, Title: "Pattern Creator", URL: "http://127.0.0.1:3015/".
+1 AXWebArea Pattern Creator, URL: 127.0.0.1:3015/
+	2 container root
+		3 text Your creation
+		4 container Creation actions
+			5 button Generate
+			6 button Save
+			7 button Saved
+			8 pop up button (collapsed) Export, ID: base-ui-_r_1_, Secondary Actions: Expand
+		9 container main-content
+			10 container Generated 1600 by 900 pattern with 152 elements
+			11 toolbar Canvas controls
+				12 button (disabled) Description: Undo, Help: Undo (Ctrl+Z)
+				13 button (disabled) Description: Redo, Help: Redo (Ctrl+Y)
+				14 button Zoom out
+				15 button Description: Reset zoom, currently 100%, Help: Reset zoom
+					16 text 100
+					17 text %
+				18 button Zoom in
+			19 container
+				20 pop up button (collapsed, settable) Description: Preview context, Value: Artwork, Secondary Actions: Expand
+					21 menu
+						22 (selected) Artwork
+						23 Hero with text
+						24 Social post
+						25 Repeating background
+				26 checkbox Edit cells, Value: 0
+				27 checkbox Pixel motion, Value: 1
+			28 container Pixel motion
+				29 heading Pixel motion, Value: 2, ID: base-ui-_r_48_
+					30 text Pixel motion
+				31 button Close pixel editor
+				32 checkbox (settable, integer) Description: Show pixel composition, Value: 1
+				33 toolbar Pixel tools
+					34 checkbox Draw, Value: 1
+					35 checkbox Erase, Value: 0
+					36 checkbox Select, Value: 0
+					37 checkbox Pan, Value: 0
+				38 container
+					39 text Color
+					40 pop up button (collapsed, settable) Color, Value: accentA, Secondary Actions: Expand
+						41 menu
+							42 foreground
+							43 (selected) accentA
+							44 accentB
+							45 accentC
+							46 panelBg
+							47 panelBgAlt
+							48 warning
+				49 container
+					50 text Zoom
+					51 pop up button (collapsed, settable) Description: Pixel zoom, Value: 1×, Secondary Actions: Expand
+						52 menu
+							53 (selected) 1×
+							54 2×
+							55 4×
+				56 container
+					57 table Pixel composition grid
+						58 cell (selectable) Row 1, column 1, filled
+						59 cell (selectable) Row 1, column 2, empty
+						60 cell (selectable) Row 1, column 3, empty
+						61 cell (selectable) Row 1, column 4, empty
+						62 cell (selectable) Row 1, column 5, empty
+						63 cell (selectable) Row 1, column 6, empty
+						64 cell (selectable) Row 1, column 7, empty
+						65 cell (selectable) Row 1, column 8, empty
+						66 cell (selectable) Row 1, column 9, empty
+						67 cell (selectable) Row 1, column 10, empty
+						68 cell (selectable) Row 1, column 11, empty
+						69 cell (selectable) Row 1, column 12, empty
+						70 cell (selectable) Row 1, column 13, empty
+						71 cell (selectable) Row 1, column 14, empty
+						72 cell (selectable) Row 1, column 15, empty
+						73 cell (selectable) Row 1, column 16, empty
+						74 cell (selectable) Row 2, column 1, empty
+						75 cell (selectable) Row 2, column 2, empty
+						76 cell (selectable) Row 2, column 3, empty
+						77 cell (selectable) Row 2, column 4, empty
+						78 cell (selectable) Row 2, column 5, empty
+						79 cell (selectable) Row 2, column 6, empty
+						80 cell (selectable) Row 2, column 7, empty
+						81 cell (selectable) Row 2, column 8, empty
+						82 cell (selectable) Row 2, column 9, empty
+						83 cell (selectable) Row 2, column 10, empty
+						84 cell (selectable) Row 2, column 11, empty
+						85 cell (selectable) Row 2, column 12, empty
+						86 cell (selectable) Row 2, column 13, empty
+						87 cell (selectable) Row 2, column 14, empty
+						88 cell (selectable) Row 2, column 15, empty
+						89 cell (selectable) Row 2, column 16, empty
+						90 cell (selectable) Row 3, column 1, empty
+						91 cell (selectable) Row 3, column 2, empty
+						92 cell (selectable) Row 3, column 3, empty
+						93 cell (selectable) Row 3, column 4, empty
+						94 cell (selectable) Row 3, column 5, empty
+						95 cell (selectable) Row 3, column 6, empty
+						96 cell (selectable) Row 3, column 7, empty
+						97 cell (selectable) Row 3, column 8, empty
+						98 cell (selectable) Row 3, column 9, empty
+						99 cell (selectable) Row 3, column 10, empty
+						100 cell (selectable) Row 3, column 11, empty
+						101 cell (selectable) Row 3, column 12, empty
+						102 cell (selectable) Row 3, column 13, empty
+						103 cell (selectable) Row 3, column 14, empty
+						104 cell (selectable) Row 3, column 15, empty
+						105 cell (selectable) Row 3, column 16, empty
+						106 cell (selectable) Row 4, column 1, empty
+						107 cell (selectable) Row 4, column 2, empty
+						108 cell (selectable) Row 4, column 3, empty
+						109 cell (selectable) Row 4, column 4, empty
+						110 cell (selectable) Row 4, column 5, empty
+						111 cell (selectable) Row 4, column 6, empty
+						112 cell (selectable) Row 4, column 7, empty
+						113 cell (selectable) Row 4, column 8, empty
+						114 cell (selectable) Row 4, column 9, empty
+						115 cell (selectable) Row 4, column 10, empty
+						116 cell (selectable) Row 4, column 11, empty
+						117 cell (selectable) Row 4, column 12, empty
+						118 cell (selectable) Row 4, column 13, empty
+						119 cell (selectable) Row 4, column 14, empty
+						120 cell (selectable) Row 4, column 15, empty
+						121 cell (selectable) Row 4, column 16, empty
+						122 cell (selectable) Row 5, column 1, empty
+						123 cell (selectable) Row 5, column 2, empty
+						124 cell (selectable) Row 5, column 3, empty
+						125 cell (selectable) Row 5, column 4, empty
+						126 cell (selectable) Row 5, column 5, empty
+						127 cell (selectable) Row 5, column 6, empty
+						128 cell (selectable) Row 5, column 7, empty
+						129 cell (selectable) Row 5, column 8, empty
+						130 cell (selectable) Row 5, column 9, empty
+						131 cell (selectable) Row 5, column 10, empty
+						132 cell (selectable) Row 5, column 11, empty
+						133 cell (selectable) Row 5, column 12, empty
+						134 cell (selectable) Row 5, column 13, empty
+						135 cell (selectable) Row 5, column 14, empty
+						136 cell (selectable) Row 5, column 15, empty
+						137 cell (selectable) Row 5, column 16, empty
+						138 cell (selectable) Row 6, column 1, empty
+						139 cell (selectable) Row 6, column 2, empty
+						140 cell (selectable) Row 6, column 3, empty
+						141 cell (selectable) Row 6, column 4, empty
+						142 cell (selectable) Row 6, column 5, empty
+						143 cell (selectable) Row 6, column 6, empty
+						144 cell (selectable) Row 6, column 7, empty
+						145 cell (selectable) Row 6, column 8, empty
+						146 cell (selectable) Row 6, column 9, empty
+						147 cell (selectable) Row 6, column 10, empty
+						148 cell (selectable) Row 6, column 11, empty
+						149 cell (selectable) Row 6, column 12, empty
+						150 cell (selectable) Row 6, column 13, empty
+						151 cell (selectable) Row 6, column 14, empty
+						152 cell (selectable) Row 6, column 15, empty
+						153 cell (selectable) Row 6, column 16, empty
+						154 cell (selectable) Row 7, column 1, empty
+						155 cell (selectable) Row 7, column 2, empty
+						156 cell (selectable) Row 7, column 3, empty
+						157 cell (selectable) Row 7, column 4, empty
+						158 cell (selectable) Row 7, column 5, empty
+						159 cell (selectable) Row 7, column 6, empty
+						160 cell (selectable) Row 7, column 7, empty
+						161 cell (selectable) Row 7, column 8, empty
+						162 cell (selectable) Row 7, column 9, empty
+						163 cell (selectable) Row 7, column 10, empty
+						164 cell (selectable) Row 7, column 11, empty
+						165 cell (selectable) Row 7, column 12, empty
+						166 cell (selectable) Row 7, column 13, empty
+						167 cell (selectable) Row 7, column 14, empty
+						168 cell (selectable) Row 7, column 15, empty
+						169 cell (selectable) Row 7, column 16, empty
+						170 cell (selectable) Row 8, column 1, empty
+						171 cell (selectable) Row 8, column 2, empty
+						172 cell (selectable) Row 8, column 3, empty
+						173 cell (selectable) Row 8, column 4, empty
+						174 cell (selectable) Row 8, column 5, empty
+						175 cell (selectable) Row 8, column 6, empty
+						176 cell (selectable) Row 8, column 7, empty
+						177 cell (selectable) Row 8, column 8, empty
+						178 cell (selectable) Row 8, column 9, empty
+						179 cell (selectable) Row 8, column 10, empty
+						180 cell (selectable) Row 8, column 11, empty
+						181 cell (selectable) Row 8, column 12, empty
+						182 cell (selectable) Row 8, column 13, empty
+						183 cell (selectable) Row 8, column 14, empty
+						184 cell (selectable) Row 8, column 15, empty
+						185 cell (selectable) Row 8, column 16, empty
+						186 cell (selectable) Row 9, column 1, empty
+						187 cell (selectable) Row 9, column 2, empty
+						188 cell (selectable) Row 9, column 3, empty
+						189 cell (selectable) Row 9, column 4, empty
+						190 cell (selectable) Row 9, column 5, empty
+						191 cell (selectable) Row 9, column 6, empty
+						192 cell (selectable) Row 9, column 7, empty
+						193 cell (selectable) Row 9, column 8, empty
+						194 cell (selectable) Row 9, column 9, empty
+						195 cell (selectable) Row 9, column 10, empty
+						196 cell (selectable) Row 9, column 11, empty
+						197 cell (selectable) Row 9, column 12, empty
+						198 cell (selectable) Row 9, column 13, empty
+						199 cell (selectable) Row 9, column 14, empty
+						200 cell (selectable) Row 9, column 15, empty
+						201 cell (selectable) Row 9, column 16, empty
+					202 container Pixel groups
+						203 checkbox Group 1, Value: 0
+					204 button (disabled) Group selected
+					205 text 0  selected
+					206 toolbar Move selected group
+						207 button (disabled) ←
+						208 button (disabled) ↑
+						209 button (disabled) ↓
+						210 button (disabled) →
+						211 button (disabled) Show
+						212 button (disabled) Hide
+					213 container Sequence states
+						214 checkbox State 1 Hold 500 ms · transition 700 ms, Value: 1
+							215 text State 1
+							216 text Hold 
+							217 text 500
+							218 text  ms · transition 
+							219 text 700
+							220 text  ms
+						221 checkbox State 2 Hold 500 ms · transition 700 ms, Value: 0
+							222 text State 2
+							223 text Hold 
+							224 text 500
+							225 text  ms · transition 
+							226 text 700
+							227 text  ms
+						228 checkbox State 3 Hold 500 ms · transition 700 ms, Value: 0
+							229 text State 3
+							230 text Hold 
+							231 text 500
+							232 text  ms · transition 
+							233 text 700
+							234 text  ms
+						235 checkbox State 4 Hold 500 ms · transition 700 ms, Value: 0
+							236 text State 4
+							237 text Hold 
+							238 text 500
+							239 text  ms · transition 
+							240 text 700
+							241 text  ms
+						242 checkbox State 5 Hold 500 ms · transition 700 ms, Value: 0
+							243 text State 5
+							244 text Hold 
+							245 text 500
+							246 text  ms · transition 
+							247 text 700
+							248 text  ms
+						249 checkbox State 6 Hold 500 ms · transition 700 ms, Value: 0
+							250 text State 6
+							251 text Hold 
+							252 text 500
+							253 text  ms · transition 
+							254 text 700
+							255 text  ms
+						256 checkbox State 7 Hold 500 ms · transition 700 ms, Value: 0
+							257 text State 7
+							258 text Hold 
+							259 text 500
+							260 text  ms · transition 
+							261 text 700
+							262 text  ms
+						263 checkbox State 8 Hold 500 ms · transition 700 ms, Value: 0
+							264 text State 8
+							265 text Hold 
+							266 text 500
+							267 text  ms · transition 
+							268 text 700
+							269 text  ms
+						270 checkbox State 9 Hold 500 ms · transition 700 ms, Value: 0
+							271 text State 9
+							272 text Hold 
+							273 text 500
+							274 text  ms · transition 
+							275 text 700
+							276 text  ms
+						277 checkbox State 10 Hold 500 ms · transition 700 ms, Value: 0
+							278 text State 10
+							279 text Hold 
+							280 text 500
+							281 text  ms · transition 
+							282 text 700
+							283 text  ms
+						284 checkbox State 11 Hold 500 ms · transition 700 ms, Value: 0
+							285 text State 11
+							286 text Hold 
+							287 text 500
+							288 text  ms · transition 
+							289 text 700
+							290 text  ms
+						291 checkbox State 12 Hold 500 ms · transition 700 ms, Value: 0
+							292 text State 12
+							293 text Hold 
+							294 text 500
+							295 text  ms · transition 
+							296 text 700
+							297 text  ms
+						298 checkbox State 13 Hold 500 ms · transition 700 ms, Value: 0
+							299 text State 13
+							300 text Hold 
+							301 text 500
+							302 text  ms · transition 
+							303 text 700
+							304 text  ms
+						305 checkbox State 14 Hold 500 ms · transition 700 ms, Value: 0
+							306 text State 14
+							307 text Hold 
+							308 text 500
+							309 text  ms · transition 
+							310 text 700
+							311 text  ms
+						312 checkbox State 15 Hold 500 ms · transition 700 ms, Value: 0
+							313 text State 15
+							314 text Hold 
+							315 text 500
+							316 text  ms · transition 
+							317 text 700
+							318 text  ms
+						319 checkbox State 16 Hold 500 ms · transition 700 ms, Value: 0
+							320 text State 16
+							321 text Hold 
+							322 text 500
+							323 text  ms · transition 
+							324 text 700
+							325 text  ms
+						326 checkbox State 17 Hold 500 ms · transition 700 ms, Value: 0
+							327 text State 17
+							328 text Hold 
+							329 text 500
+							330 text  ms · transition 
+							331 text 700
+							332 text  ms
+						333 checkbox State 18 Hold 500 ms · transition 700 ms, Value: 0
+							334 text State 18
+							335 text Hold 
+							336 text 500
+							337 text  ms · transition 
+							338 text 700
+							339 text  ms
+						340 checkbox State 19 Hold 500 ms · transition 700 ms, Value: 0
+							341 text State 19
+							342 text Hold 
+							343 text 500
+							344 text  ms · transition 
+							345 text 700
+							346 text  ms
+						347 checkbox State 20 Hold 500 ms · transition 700 ms, Value: 0
+							348 text State 20
+							349 text Hold 
+							350 text 500
+							351 text  ms · transition 
+							352 text 700
+							353 text  ms
+						354 checkbox State 21 Hold 500 ms · transition 700 ms, Value: 0
+							355 text State 21
+							356 text Hold 
+							357 text 500
+							358 text  ms · transition 
+							359 text 700
+							360 text  ms
+						361 checkbox State 22 Hold 500 ms · transition 700 ms, Value: 0
+							362 text State 22
+							363 text Hold 
+							364 text 500
+							365 text  ms · transition 
+							366 text 700
+							367 text  ms
+						368 checkbox State 23 Hold 500 ms · transition 700 ms, Value: 0
+							369 text State 23
+							370 text Hold 
+							371 text 500
+							372 text  ms · transition 
+							373 text 700
+							374 text  ms
+						375 checkbox State 24 Hold 500 ms · transition 700 ms, Value: 0
+							376 text State 24
+							377 text Hold 
+							378 text 500
+							379 text  ms · transition 
+							380 text 700
+							381 text  ms
+						382 checkbox State 25 Hold 500 ms · transition 700 ms, Value: 0
+							383 text State 25
+							384 text Hold 
+							385 text 500
+							386 text  ms · transition 
+							387 text 700
+							388 text  ms
+						389 checkbox State 26 Hold 500 ms · transition 700 ms, Value: 0
+							390 text State 26
+							391 text Hold 
+							392 text 500
+							393 text  ms · transition 
+							394 text 700
+							395 text  ms
+						396 checkbox State 27 Hold 500 ms · transition 700 ms, Value: 0
+							397 text State 27
+							398 text Hold 
+							399 text 500
+							400 text  ms · transition 
+							401 text 700
+							402 text  ms
+						403 checkbox State 28 Hold 500 ms · transition 700 ms, Value: 0
+							404 text State 28
+							405 text Hold 
+							406 text 500
+							407 text  ms · transition 
+							408 text 700
+							409 text  ms
+						410 checkbox State 29 Hold 500 ms · transition 700 ms, Value: 0
+							411 text State 29
+							412 text Hold 
+							413 text 500
+							414 text  ms · transition 
+							415 text 700
+							416 text  ms
+						417 checkbox State 30 Hold 500 ms · transition 700 ms, Value: 0
+							418 text State 30
+							419 text Hold 
+							420 text 500
+							421 text  ms · transition 
+							422 text 700
+							423 text  ms
+						424 checkbox State 31 Hold 500 ms · transition 700 ms, Value: 0
+							425 text State 31
+							426 text Hold 
+							427 text 500
+							428 text  ms · transition 
+							429 text 700
+							430 text  ms
+						431 checkbox State 32 Hold 500 ms · transition 700 ms, Value: 0
+							432 text State 32
+							433 text Hold 
+							434 text 500
+							435 text  ms · transition 
+							436 text 700
+							437 text  ms
+						438 checkbox State 33 Hold 500 ms · transition 700 ms, Value: 0
+							439 text State 33
+							440 text Hold 
+							441 text 500
+							442 text  ms · transition 
+							443 text 700
+							444 text  ms
+						445 checkbox State 34 Hold 500 ms · transition 700 ms, Value: 0
+							446 text State 34
+							447 text Hold 
+							448 text 500
+							449 text  ms · transition 
+							450 text 700
+							451 text  ms
+						452 checkbox State 35 Hold 500 ms · transition 700 ms, Value: 0
+							453 text State 35
+							454 text Hold 
+							455 text 500
+							456 text  ms · transition 
+							457 text 700
+							458 text  ms
+						459 checkbox State 36 Hold 500 ms · transition 700 ms, Value: 0
+							460 text State 36
+							461 text Hold 
+							462 text 500
+							463 text  ms · transition 
+							464 text 700
+							465 text  ms
+						466 checkbox State 37 Hold 500 ms · transition 700 ms, Value: 0
+							467 text State 37
+							468 text Hold 
+							469 text 500
+							470 text  ms · transition 
+							471 text 700
+							472 text  ms
+						473 checkbox State 38 Hold 500 ms · transition 700 ms, Value: 0
+							474 text State 38
+							475 text Hold 
+							476 text 500
+							477 text  ms · transition 
+							478 text 700
+							479 text  ms
+						480 checkbox State 39 Hold 500 ms · transition 700 ms, Value: 0
+							481 text State 39
+							482 text Hold 
+							483 text 500
+							484 text  ms · transition 
+							485 text 700
+							486 text  ms
+						487 checkbox State 40 Hold 500 ms · transition 700 ms, Value: 0
+							488 text State 40
+							489 text Hold 
+							490 text 500
+							491 text  ms · transition 
+							492 text 700
+							493 text  ms
+						494 checkbox State 41 Hold 500 ms · transition 700 ms, Value: 0
+							495 text State 41
+							496 text Hold 
+							497 text 500
+							498 text  ms · transition 
+							499 text 700
+							500 text  ms
+						501 checkbox State 42 Hold 500 ms · transition 700 ms, Value: 0
+							502 text State 42
+							503 text Hold 
+							504 text 500
+							505 text  ms · transition 
+							506 text 700
+							507 text  ms
+						508 checkbox State 43 Hold 500 ms · transition 700 ms, Value: 0
+							509 text State 43
+							510 text Hold 
+							511 text 500
+							512 text  ms · transition 
+							513 text 700
+							514 text  ms
+						515 checkbox State 44 Hold 500 ms · transition 700 ms, Value: 0
+							516 text State 44
+							517 text Hold 
+							518 text 500
+							519 text  ms · transition 
+							520 text 700
+							521 text  ms
+						522 checkbox State 45 Hold 500 ms · transition 700 ms, Value: 0
+							523 text State 45
+							524 text Hold 
+							525 text 500
+							526 text  ms · transition 
+							527 text 700
+							528 text  ms
+						529 checkbox State 46 Hold 500 ms · transition 700 ms, Value: 0
+							530 text State 46
+							531 text Hold 
+							532 text 500
+							533 text  ms · transition 
+							534 text 700
+							535 text  ms
+						536 checkbox State 47 Hold 500 ms · transition 700 ms, Value: 0
+							537 text State 47
+							538 text Hold 
+							539 text 500
+							540 text  ms · transition 
+							541 text 700
+							542 text  ms
+						543 checkbox State 48 Hold 500 ms · transition 700 ms, Value: 0
+							544 text State 48
+							545 text Hold 
+							546 text 500
+							547 text  ms · transition 
+							548 text 700
+							549 text  ms
+						550 checkbox State 49 Hold 500 ms · transition 700 ms, Value: 0
+							551 text State 49
+							552 text Hold 
+							553 text 500
+							554 text  ms · transition 
+							555 text 700
+							556 text  ms
+						557 checkbox State 50 Hold 500 ms · transition 700 ms, Value: 0
+							558 text State 50
+							559 text Hold 
+							560 text 500
+							561 text  ms · transition 
+							562 text 700
+							563 text  ms
+						564 checkbox State 51 Hold 500 ms · transition 700 ms, Value: 0
+							565 text State 51
+							566 text Hold 
+							567 text 500
+							568 text  ms · transition 
+							569 text 700
+							570 text  ms
+						571 checkbox State 52 Hold 500 ms · transition 700 ms, Value: 0
+							572 text State 52
+							573 text Hold 
+							574 text 500
+							575 text  ms · transition 
+							576 text 700
+							577 text  ms
+						578 checkbox State 53 Hold 500 ms · transition 700 ms, Value: 0
+							579 text State 53
+							580 text Hold 
+							581 text 500
+							582 text  ms · transition 
+							583 text 700
+							584 text  ms
+						585 checkbox State 54 Hold 500 ms · transition 700 ms, Value: 0
+							586 text State 54
+							587 text Hold 
+							588 text 500
+							589 text  ms · transition 
+							590 text 700
+							591 text  ms
+						592 checkbox State 55 Hold 500 ms · transition 700 ms, Value: 0
+							593 text State 55
+							594 text Hold 
+							595 text 500
+							596 text  ms · transition 
+							597 text 700
+							598 text  ms
+						599 checkbox State 56 Hold 500 ms · transition 700 ms, Value: 0
+							600 text State 56
+							601 text Hold 
+							602 text 500
+							603 text  ms · transition 
+							604 text 700
+							605 text  ms
+						606 checkbox State 57 Hold 500 ms · transition 700 ms, Value: 0
+							607 text State 57
+							608 text Hold 
+							609 text 500
+							610 text  ms · transition 
+							611 text 700
+							612 text  ms
+						613 checkbox State 58 Hold 500 ms · transition 700 ms, Value: 0
+							614 text State 58
+							615 text Hold 
+							616 text 500
+							617 text  ms · transition 
+							618 text 700
+							619 text  ms
+						620 checkbox State 59 Hold 500 ms · transition 700 ms, Value: 0
+							621 text State 59
+							622 text Hold 
+							623 text 500
+							624 text  ms · transition 
+							625 text 700
+							626 text  ms
+						627 checkbox State 60 Hold 500 ms · transition 700 ms, Value: 0
+							628 text State 60
+							629 text Hold 
+							630 text 500
+							631 text  ms · transition 
+							632 text 700
+							633 text  ms
+						634 checkbox State 61 Hold 500 ms · transition 700 ms, Value: 0
+							635 text State 61
+							636 text Hold 
+							637 text 500
+							638 text  ms · transition 
+							639 text 700
+							640 text  ms
+						641 checkbox State 62 Hold 500 ms · transition 700 ms, Value: 0
+							642 text State 62
+							643 text Hold 
+							644 text 500
+							645 text  ms · transition 
+							646 text 700
+							647 text  ms
+						648 checkbox State 63 Hold 500 ms · transition 700 ms, Value: 0
+							649 text State 63
+							650 text Hold 
+							651 text 500
+							652 text  ms · transition 
+							653 text 700
+							654 text  ms
+						655 checkbox State 64 Hold 500 ms · transition 700 ms, Value: 0
+							656 text State 64
+							657 text Hold 
+							658 text 500
+							659 text  ms · transition 
+							660 text 700
+							661 text  ms
+					662 button Add state
+					663 button Duplicate
+					664 button Delete
+					665 button ← State
+					666 button State →
+					667 text State name
+					668 text field (settable) State name, Value: State 1
+					669 text Hold (ms)
+					670 stepper (settable, integer) Hold (ms), Value: 500
+					671 text Transition (ms)
+					672 stepper (settable, integer) Transition (ms), Value: 700
+					673 text Easing
+					674 pop up button (collapsed, settable) Easing, Value: Ease out, Secondary Actions: Expand
+						675 menu
+							676 Linear
+							677 (selected) Ease out
+							678 Ease in out
+					679 text Stagger
+					680 pop up button (collapsed, settable) Stagger, Value: Together, Secondary Actions: Expand
+						681 menu
+							682 (selected) Together
+							683 Forward
+							684 Reverse
+							685 Random
+					686 text Selected state color
+					687 pop up button (disabled, collapsed, settable) Selected state color, Value: Use cell colors, Secondary Actions: Expand
+						688 menu
+							689 (disabled) Use cell colors
+							690 (disabled) foreground
+							691 (disabled) accentA
+							692 (disabled) accentB
+							693 (disabled) accentC
+							694 (disabled) panelBg
+							695 (disabled) panelBgAlt
+							696 (disabled) warning
+			697 container
+				698 text 1600 × 900 152  blocks 16 × 9  grid
+				699 button Description: Copy seed pattern-001, Help: Copy seed
+		700 container Pattern controls
+			701 container
+				702 text Pattern Creator Generative SVG studio
+				703 button Switch to dark theme
+				704 container Create path
+					705 button Look: Jump to looks
+					706 button Generate: Jump to the seed action
+					707 button Export: Jump to formats
+					708 button Craft: Jump to craft
+					709 button Motion: Jump to motion
+					710 button More: Jump to advanced
+				711 container Workspace mode
+					712 button Create
+					713 button Assets
+					714 button Palettes
+					715 button Brand
+			716 container Look
+				717 container Getting started
+					718 text Look → Generate → Export
+					719 text The path at the top stays put. Pick a look, generate a seed, then export. Craft, Motion, and More are optional.
+					720 button Got it
+				721 text Pack
+				722 container Pack
+					723 checkbox Still, Help: Phosphor icons. They stay still once placed., Value: 1
+					724 checkbox Live, Help: ItsHover icons. They can wiggle after they are placed — not how they appear., Value: 0
+				725 text Appear
+				726 container Appear
+					727 checkbox Instant, Help: The whole grid appears at once. Independent of Still / Live., Value: 0
+					728 checkbox Stagger, Help: Cells appear in sequence using the Motion recipe., Value: 1
+				729 container create-step-look
+					730 text Look
+					731 list Look
+						732 Help: Wide, legible motion for a landing-page hero or product header., Value: Hero, ID: look-option-web-hero-loop
+						733 Help: A repeat-safe tile with restrained motion and CSS background output., Value: Tile, ID: look-option-seamless-texture
+						734 (selected) Help: Calm pastel hero atmosphere with a soft vertical wash., Value: Dawn, ID: look-option-soft-dawn
+						735 Help: Dark social frame with centre glow and punchy motion., Value: Neon, ID: look-option-neon-night
+						736 Help: Warm 9:16 story with a diagonal sunset cast., Value: Sunset, ID: look-option-sunset-story
+						737 Help: Editorial print feel with quiet depth and paper-like shadow., Value: Paper, ID: look-option-paper-grid
+					738 button (collapsed) All 12 looks, Secondary Actions: Expand
+					739 text Calm pastel hero atmosphere with a soft vertical wash. Best export: PNG.
+				740 button Compare variants, ID: compare-variants-trigger
+				741 button (collapsed) Keep when generating, Secondary Actions: Expand
+					742 text Keep when generating
+				743 container Description: Export, ID: create-step-export
+					744 button Export settings…
+				745 container create-step-craft
+					746 button (expanded) Craft, Secondary Actions: Collapse
+						747 text Craft
+					748 checkbox Flat preview, Help: Temporarily strip atmosphere, material, and frame to judge the raw composition, Value: 0
+					749 text Atmosphere
+					750 container Atmosphere
+						751 checkbox None, Help: Flat canvas — no overlay atmosphere., Value: 0
+						752 checkbox Soft wash, Help: Gentle top-to-bottom tint for product heroes., Value: 0
+						753 checkbox Vignette, Help: Radial focus toward the centre of the composition., Value: 0
+						754 checkbox Glow, Help: Soft centre bloom for dark social frames., Value: 0
+						755 checkbox Sunset, Help: Warm diagonal cast for stories and posters., Value: 0
+					756 text Look wash — pick a chip to replace it.
+					757 text Material
+					758 container Material
+						759 checkbox None, Help: Flat canvas colour only., Value: 0
+						760 checkbox Paper, Help: Soft fibre texture for editorial stills., Value: 1
+						761 checkbox Noise, Help: Fine grain for mono and film-like stills., Value: 0
+						762 checkbox Grid, Help: Quiet blueprint / notebook underlay., Value: 0
+						763 checkbox Dots, Help: Halftone-style regular dot screen., Value: 0
+					764 text Soft fibre texture for editorial stills.
+					765 text Frame
+					766 container Frame
+						767 checkbox None, Help: No edge darkening or soft frame., Value: 0
+						768 checkbox Vignette, Help: Classic soft edge falloff for portraits and stills., Value: 1
+						769 checkbox Glow focus, Help: Tighter centre clear zone — focus on the middle of the canvas., Value: 0
+						770 checkbox Frame, Help: Rounded soft matte around the composition., Value: 0
+					771 text Classic soft edge falloff for portraits and stills. Palette
+					772 combo box (collapsed) Description: Palette, Value: Monochrome, ID: base-ui-_r_2_, Secondary Actions: Expand
+						773 text Monochrome
+					774 text Density 58%
+					775 container
+						776 slider (settable, float) Description: Density, Value: 0.5799999833106995, Details: 0.6, ID: base-ui-_r_8_
+					777 text Remix
+					778 container Remix
+						779 button Remix seed, Help: New seed, same look and palette
+						780 button Remix density, Help: Nudge density knobs ±10%
+						781 button Remix patterns, Help: Shuffle / thin the active pattern set
+						782 button Remix motion, Help: New motion seed and recipe family
+					783 text Recent seeds
+					784 list Recent seeds
+						785 (selected) Help: Restore seed pattern-001, Value: pattern-, ID: seed-option-pattern-001
+					786 button Export look pack, Help: Download this look as a JSON pack
+					787 button Copy look JSON, Help: Copy look pack JSON
+					788 container
+						789 text Import look…
+						790 button Import look pack JSON
+			791 container create-step-motion
+				792 button (expanded) ▾ Motion, Help: Choose how the creation appears, then whether it keeps moving., Secondary Actions: Collapse
+					793 text ▾
+					794 text Motion
+				795 container Motion essentials
+					796 text ENTRANCE Recipe
+					797 combo box (collapsed) Description: Recipe, Value: Cell fill, ID: base-ui-_r_a_, Secondary Actions: Expand
+						798 text Cell fill
+					799 text Reveal intensity
+					800 button Description: Reveal intensity: more info, ID: base-ui-_r_f_
+					801 container
+						802 slider (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0.55, ID: base-ui-_r_j_
+					803 stepper (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0,55
+					804 container Sequence preview, ID: create-step-preview
+						805 text Sequence preview
+						806 checkbox Play sequence, Help: Space, Value: 0
+						807 checkbox Repeat sequence, Value: 1
+						808 container
+							809 slider (settable, integer) Description: Sequence progress, Value: 0, ID: base-ui-_r_n_
+						810 text 0.0 / 76.8 s
+					811 text CONTINUOUS MOTION Keep moving
+					812 checkbox Description: Keep moving, Value: 0, ID: base-ui-_r_o_
+					813 container
+						814 button (collapsed) Transition preview, Secondary Actions: Expand
+							815 text Transition preview
+			816 button (collapsed) Advanced controls, Secondary Actions: Expand
+				817 text Advanced controls
+			818 container Workspace
+				819 text Workspace
+				820 button Patterns, Help: C
+				821 button Browse saved creations, Help: V
+			822 text Space
+			823 text Play
+			824 text R
+			825 text New seed
+			826 text G
+			827 text Same seed
+			828 text P
+			829 text Palette
+			830 text E
+			831 text SVG
+			832 text C
+			833 text Catalog
+			834 text V
+			835 text Saved
+			836 text 4
+			837 text Brand
+			838 text Ctrl+Z
+			839 text Undo
+
+The focused UI element is 31 button Close pixel editor

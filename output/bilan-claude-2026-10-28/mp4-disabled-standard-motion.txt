@@ -1,0 +1,205 @@
+Browser tab: 1, Title: "Pattern Creator", URL: "http://127.0.0.1:3015/".
+1 AXWebArea Pattern Creator, URL: 127.0.0.1:3015/
+	2 container root
+		3 text Your creation
+		4 container Creation actions
+			5 button Generate
+			6 button Save
+			7 button Saved
+			8 pop up button (expanded) Export, ID: base-ui-_r_1_, Secondary Actions: Collapse
+			840 container Export creation
+				841 heading Export creation, Value: 2, ID: base-ui-_r_4b_
+					842 text Export creation
+				843 button Close
+				844 container
+					845 text Format
+					846 pop up button (collapsed, settable) Description: Format, Value: PNG — image, Secondary Actions: Expand
+						847 menu
+							848 SVG — vector
+							849 (selected) PNG — image
+							850 WebP — image
+							851 Animated SVG
+							852 WebM — video
+							853 (disabled) MP4 — pixel motion · 1080p · 30 fps
+							854 PDF — print
+							855 Project file — editable
+				856 container
+					857 text Scale
+					858 pop up button (collapsed, settable) Description: Scale, Value: 1× — original size, Secondary Actions: Expand
+						859 menu
+							860 (selected) 1× — original size
+							861 2× — double size
+				862 text 1600 × 900 px
+				863 button Download PNG
+					864 text Download 
+					865 text PNG
+				866 button Copy SVG
+				867 button Copy link
+				868 button Open project file…
+		9 container main-content
+			10 container Generated 1600 by 900 pattern with 152 elements
+			11 toolbar Canvas controls
+				12 button Description: Undo, Help: Undo (Ctrl+Z)
+				13 button (disabled) Description: Redo, Help: Redo (Ctrl+Y)
+				14 button Zoom out
+				15 button Description: Reset zoom, currently 100%, Help: Reset zoom
+					16 text 100
+					17 text %
+				18 button Zoom in
+			19 container
+				20 pop up button (collapsed, settable) Description: Preview context, Value: Artwork, Secondary Actions: Expand
+					21 menu
+						22 (selected) Artwork
+						23 Hero with text
+						24 Social post
+						25 Repeating background
+				26 checkbox Edit cells, Value: 0
+				27 checkbox Pixel motion, Value: 0
+			697 container
+				698 text 1600 × 900 152  blocks 16 × 9  grid
+				699 button Description: Copy seed pattern-001, Help: Copy seed
+		700 container Pattern controls
+			701 container
+				702 text Pattern Creator Generative SVG studio
+				703 button Switch to dark theme
+				704 container Create path
+					705 button Look: Jump to looks
+					706 button Generate: Jump to the seed action
+					707 button Export: Jump to formats
+					708 button Craft: Jump to craft
+					709 button Motion: Jump to motion
+					710 button More: Jump to advanced
+				711 container Workspace mode
+					712 button Create
+					713 button Assets
+					714 button Palettes
+					715 button Brand
+			716 container Look
+				717 container Getting started
+					718 text Look → Generate → Export
+					719 text The path at the top stays put. Pick a look, generate a seed, then export. Craft, Motion, and More are optional.
+					720 button Got it
+				721 text Pack
+				722 container Pack
+					723 checkbox Still, Help: Phosphor icons. They stay still once placed., Value: 1
+					724 checkbox Live, Help: ItsHover icons. They can wiggle after they are placed — not how they appear., Value: 0
+				725 text Appear
+				726 container Appear
+					727 checkbox Instant, Help: The whole grid appears at once. Independent of Still / Live., Value: 0
+					728 checkbox Stagger, Help: Cells appear in sequence using the Motion recipe., Value: 1
+				729 container create-step-look
+					730 text Look
+					731 list Look
+						732 Help: Wide, legible motion for a landing-page hero or product header., Value: Hero, ID: look-option-web-hero-loop
+						733 Help: A repeat-safe tile with restrained motion and CSS background output., Value: Tile, ID: look-option-seamless-texture
+						734 (selected) Help: Calm pastel hero atmosphere with a soft vertical wash., Value: Dawn, ID: look-option-soft-dawn
+						735 Help: Dark social frame with centre glow and punchy motion., Value: Neon, ID: look-option-neon-night
+						736 Help: Warm 9:16 story with a diagonal sunset cast., Value: Sunset, ID: look-option-sunset-story
+						737 Help: Editorial print feel with quiet depth and paper-like shadow., Value: Paper, ID: look-option-paper-grid
+					738 button (collapsed) All 12 looks, Secondary Actions: Expand
+					739 text Calm pastel hero atmosphere with a soft vertical wash. Best export: PNG.
+				740 button Compare variants, ID: compare-variants-trigger
+				741 button (collapsed) Keep when generating, Secondary Actions: Expand
+					742 text Keep when generating
+				743 container Description: Export, ID: create-step-export
+					744 button Export settings…
+				745 container create-step-craft
+					746 button (expanded) Craft, Secondary Actions: Collapse
+						747 text Craft
+					748 checkbox Flat preview, Help: Temporarily strip atmosphere, material, and frame to judge the raw composition, Value: 0
+					749 text Atmosphere
+					750 container Atmosphere
+						751 checkbox None, Help: Flat canvas — no overlay atmosphere., Value: 0
+						752 checkbox Soft wash, Help: Gentle top-to-bottom tint for product heroes., Value: 0
+						753 checkbox Vignette, Help: Radial focus toward the centre of the composition., Value: 0
+						754 checkbox Glow, Help: Soft centre bloom for dark social frames., Value: 0
+						755 checkbox Sunset, Help: Warm diagonal cast for stories and posters., Value: 0
+					756 text Look wash — pick a chip to replace it.
+					757 text Material
+					758 container Material
+						759 checkbox None, Help: Flat canvas colour only., Value: 0
+						760 checkbox Paper, Help: Soft fibre texture for editorial stills., Value: 1
+						761 checkbox Noise, Help: Fine grain for mono and film-like stills., Value: 0
+						762 checkbox Grid, Help: Quiet blueprint / notebook underlay., Value: 0
+						763 checkbox Dots, Help: Halftone-style regular dot screen., Value: 0
+					764 text Soft fibre texture for editorial stills.
+					765 text Frame
+					766 container Frame
+						767 checkbox None, Help: No edge darkening or soft frame., Value: 0
+						768 checkbox Vignette, Help: Classic soft edge falloff for portraits and stills., Value: 1
+						769 checkbox Glow focus, Help: Tighter centre clear zone — focus on the middle of the canvas., Value: 0
+						770 checkbox Frame, Help: Rounded soft matte around the composition., Value: 0
+					771 text Classic soft edge falloff for portraits and stills. Palette
+					772 combo box (collapsed) Description: Palette, Value: Monochrome, ID: base-ui-_r_2_, Secondary Actions: Expand
+						773 text Monochrome
+					774 text Density 58%
+					775 container
+						776 slider (settable, float) Description: Density, Value: 0.5799999833106995, Details: 0.6, ID: base-ui-_r_8_
+					777 text Remix
+					778 container Remix
+						779 button Remix seed, Help: New seed, same look and palette
+						780 button Remix density, Help: Nudge density knobs ±10%
+						781 button Remix patterns, Help: Shuffle / thin the active pattern set
+						782 button Remix motion, Help: New motion seed and recipe family
+					783 text Recent seeds
+					784 list Recent seeds
+						785 (selected) Help: Restore seed pattern-001, Value: pattern-, ID: seed-option-pattern-001
+					786 button Export look pack, Help: Download this look as a JSON pack
+					787 button Copy look JSON, Help: Copy look pack JSON
+					788 container
+						789 text Import look…
+						790 button Import look pack JSON
+			791 container create-step-motion
+				792 button (expanded) ▾ Motion, Help: Choose how the creation appears, then whether it keeps moving., Secondary Actions: Collapse
+					793 text ▾
+					794 text Motion
+				795 container Motion essentials
+					796 text ENTRANCE Recipe
+					797 combo box (collapsed) Description: Recipe, Value: Cell fill, ID: base-ui-_r_a_, Secondary Actions: Expand
+						798 text Cell fill
+					799 text Reveal intensity
+					800 button Description: Reveal intensity: more info, ID: base-ui-_r_f_
+					801 container
+						802 slider (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0.55, ID: base-ui-_r_j_
+					803 stepper (settable, float) Description: Reveal intensity, Value: 0.550000011920929, Details: 0,55
+					804 container Entrance preview, ID: create-step-preview
+						805 text Entrance preview
+						806 checkbox Play entrance, Help: Space, Value: 0
+						807 checkbox Repeat entrance, Value: 0
+						869 container
+							870 button (collapsed) Automatic variants, Secondary Actions: Expand
+								871 text Automatic variants
+						808 container
+							809 slider (settable, integer) Description: Animation progress, Value: 0, ID: base-ui-_r_n_
+						810 text 0%
+					811 text CONTINUOUS MOTION Keep moving
+					812 checkbox Description: Keep moving, Value: 0, ID: base-ui-_r_o_
+					813 container
+						814 button (collapsed) Transition preview, Secondary Actions: Expand
+							815 text Transition preview
+			816 button (collapsed) Advanced controls, Secondary Actions: Expand
+				817 text Advanced controls
+			818 container Workspace
+				819 text Workspace
+				820 button Patterns, Help: C
+				821 button Browse saved creations, Help: V
+			822 text Space
+			823 text Play
+			824 text R
+			825 text New seed
+			826 text G
+			827 text Same seed
+			828 text P
+			829 text Palette
+			830 text E
+			831 text SVG
+			832 text C
+			833 text Catalog
+			834 text V
+			835 text Saved
+			836 text 4
+			837 text Brand
+			838 text Ctrl+Z
+			839 text Undo
+
+The focused UI element is 843 button Close
