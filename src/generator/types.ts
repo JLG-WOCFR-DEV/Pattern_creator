@@ -87,7 +87,7 @@ export type TransitionMode =
   | 'depth-parallax-shift';
 
 export type MotionFillMode = 'clip' | 'fade' | 'scale' | 'draw' | 'mixed';
-export type MotionLoopMode = 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax';
+export type MotionLoopMode = 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax' | 'tile-cycle';
 
 /** How the grid appears. Independent of icon pack (static Phosphor vs ItsHover). */
 export type MotionPlacement = 'instant' | 'reveal';
@@ -237,6 +237,7 @@ export type SceneSpec = {
   blocks: PatternBlockSpec[];
   textBlocks: TextBlockSpec[];
   animation: AnimationSpec;
+  pixelMotion?: PixelMotionConfig;
 };
 
 export type AnimatedIconTrigger = 'hover' | 'once' | 'auto';
@@ -254,6 +255,54 @@ export type PatternSet = {
 export type GenerationLocks = { format: boolean; palette: boolean; patterns: boolean; placement: boolean };
 export type PatternPlacement = Pick<PatternBlockSpec, 'col' | 'row' | 'colSpan' | 'rowSpan'>;
 export type CellEdit = { block: PatternBlockSpec; pinned: boolean };
+
+export type PixelMotionEasing = 'linear' | 'ease-out' | 'ease-in-out';
+export type PixelMotionStagger = 'together' | 'forward' | 'reverse' | 'random';
+
+export type PixelCell = {
+  id: string;
+  /** Column offset from the owning group's pose. */
+  col: number;
+  /** Row offset from the owning group's pose. */
+  row: number;
+  colorRole: ColorRole;
+};
+
+export type PixelGroup = {
+  id: string;
+  name: string;
+  cells: PixelCell[];
+};
+
+export type PixelGroupPose = {
+  groupId: string;
+  col: number;
+  row: number;
+  visible: boolean;
+  /** Optional state-specific recolor for the complete group. */
+  colorRole?: ColorRole;
+};
+
+export type PixelMotionState = {
+  id: string;
+  name: string;
+  /** Time the composition stays fully settled before moving to the next state. */
+  holdMs: number;
+  /** Time used to enter this state from the previous state. */
+  transitionMs: number;
+  easing: PixelMotionEasing;
+  stagger: PixelMotionStagger;
+  poses: PixelGroupPose[];
+};
+
+export type PixelMotionConfig = {
+  enabled: boolean;
+  groups: PixelGroup[];
+  states: PixelMotionState[];
+  activeStateId: string;
+  fps: 30;
+  loop: boolean;
+};
 
 export type GeneratorConfig = {
   generationLocks?: GenerationLocks;
@@ -297,6 +346,7 @@ export type GeneratorConfig = {
   text: TextConfig;
   animation: AnimationConfig;
   motion: MotionConfig;
+  pixelMotion: PixelMotionConfig;
   animatedIconTrigger: AnimatedIconTrigger;
   animatedIconPause: number;
   uniqueIcons: boolean;

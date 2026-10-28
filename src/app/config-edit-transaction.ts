@@ -8,6 +8,7 @@ const SCENE_GENERATION_KEYS = [
   'resources',
   'lockedPlacements',
   'cellEdits',
+  'pixelMotion',
   'artDirectionPresetId',
   'enabledPatterns',
   'patternSet',

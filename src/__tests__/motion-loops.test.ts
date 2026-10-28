@@ -8,7 +8,7 @@ const context: LoopMotionContext = {
   rect: { x: 32, y: 24, width: 160, height: 96 },
 };
 
-const config = (mode: 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax', intensity = 0.65) => ({
+const config = (mode: 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax' | 'tile-cycle', intensity = 0.65) => ({
   mode,
   intensity,
   durationMs: 6_000,
@@ -21,7 +21,7 @@ describe('deterministic continuous motion loops', () => {
   });
 
   it('keeps all loop modes exactly closed at both timeline boundaries', () => {
-    for (const mode of ['none', 'drift', 'breathe', 'rotate', 'parallax'] as const) {
+    for (const mode of ['none', 'drift', 'breathe', 'rotate', 'parallax', 'tile-cycle'] as const) {
       const start = computeLoopMotion(config(mode), 0, context);
       const end = computeLoopMotion(config(mode), 1, context);
       expect(end).toEqual(start);

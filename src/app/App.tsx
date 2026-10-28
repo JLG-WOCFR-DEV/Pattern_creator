@@ -5,7 +5,7 @@ import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 import { appStyles, buttonStyles } from '../styles/components.stylex';
 import { lightTheme } from '../styles/theme.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
-import { clearShareViewQuery, isShareViewMode } from '../templates/url-share.js';
+import { clearShareViewQuery, clearUrlHash, isShareViewMode } from '../templates/url-share.js';
 import { DEFAULT_CONFIG } from './app-config.js';
 import { StudioActions } from './StudioActions.js';
 import { studioStyles } from '../styles/studio.stylex';
@@ -45,7 +45,8 @@ function App() {
 
 function WorkspaceApp() {
   const state = useConfigState(DEFAULT_CONFIG);
-  const [shareView, setShareView] = useState(() => isShareViewMode());
+  const [shareView, setShareView] = useState(() => isShareViewMode() && state.fromSharedLink);
+  const [shareError, setShareError] = useState('');
   useEffect(() => {
     ensureStarterTemplates(DEFAULT_CONFIG);
   }, []);
@@ -92,6 +93,7 @@ function WorkspaceApp() {
   });
 
   useAppShortcuts({
+    enabled: !shareView,
     catalogOpen: workspace.catalogOpen,
     galleryOpen: workspace.galleryOpen,
     handlers: {
@@ -121,9 +123,13 @@ function WorkspaceApp() {
     mode: workspace.mode,
     onChooseVariant: commands.chooseVariant,
     onConfigChange: state.commitConfig,
+    editLifecycle: configEdit,
+    onSelectPixelState: animation.handleSelectPixelState,
     onStartCellEditing: () => {
       animation.stopPlayback();
-      animation.setAnimationProgress(1);
+      if (state.configRef.current.pixelMotion.enabled)
+        animation.handleSelectPixelState(state.configRef.current.pixelMotion.activeStateId);
+      else animation.setAnimationProgress(1);
     },
     onCloseComparator: workspace.closeComparator,
     onClosePaletteEditor: () => workspace.setMode('live'),
@@ -188,7 +194,14 @@ function WorkspaceApp() {
   };
 
   const openInEditor = () => {
-    saveConfig(state.configRef.current);
+    const saved = saveConfig(state.configRef.current);
+    if (!saved.ok) {
+      setShareError(
+        'Could not save this shared creation. Free browser storage or use a current app version, then try again. Your link is preserved.',
+      );
+      return;
+    }
+    clearUrlHash();
     clearShareViewQuery();
     setShareView(false);
   };
@@ -264,6 +277,7 @@ function WorkspaceApp() {
         {shareView && (
           <div {...stylex.props(workspaceStyles.shareViewBar)} role="region" aria-label="Shared preview">
             <span {...stylex.props(workspaceStyles.shareViewTitle)}>Shared pattern preview</span>
+            {shareError && <p role="alert">{shareError}</p>}
             <Button {...stylex.props(buttonStyles.base, buttonStyles.primary)} onClick={openInEditor}>
               Open in editor
             </Button>

@@ -82,6 +82,24 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
     loop: { mode: 'none', intensity: 0.25, durationMs: 4000 },
     transition: { mode: 'grid-reseed' },
   },
+  pixelMotion: {
+    enabled: false,
+    groups: [],
+    states: [
+      {
+        id: 'state-1',
+        name: 'State 1',
+        holdMs: 500,
+        transitionMs: 700,
+        easing: 'ease-out',
+        stagger: 'together',
+        poses: [],
+      },
+    ],
+    activeStateId: 'state-1',
+    fps: 30,
+    loop: true,
+  },
   iconMode: 'simple',
   // Play once after placement; Advanced can switch to hover/auto loop.
   animatedIconTrigger: 'once',

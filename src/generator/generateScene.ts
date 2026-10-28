@@ -217,6 +217,7 @@ export function generateScene(rawConfig: GeneratorConfig): SceneSpec {
       staggerMs: config.animation.staggerMs,
       easing: config.animation.easing,
     },
+    pixelMotion: structuredClone(config.pixelMotion),
   };
 }
 

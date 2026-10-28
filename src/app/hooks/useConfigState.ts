@@ -9,11 +9,12 @@ import {
   syncImportedPatterns,
 } from '../icon-pack-runtime.js';
 import { loadConfig, saveConfig } from '../../templates/config-persistence.js';
-import { clearUrlHash, decodeConfigFromUrl } from '../../templates/url-share.js';
+import { clearUrlHash, decodeConfigFromUrl, isShareViewMode } from '../../templates/url-share.js';
 import { pushHistory, takeRedo, takeUndo } from '../config-history.js';
 import { createConfigEditTransaction, requiresSceneRegeneration } from '../config-edit-transaction.js';
 
 export interface ConfigState {
+  fromSharedLink: boolean;
   canRedo: boolean;
   canUndo: boolean;
   beginConfigEdit: () => void;
@@ -30,12 +31,10 @@ export interface ConfigState {
 }
 
 export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
-  const [fromSharedLink] = useState(() => Boolean(window.location.hash));
+  const [sharedConfig] = useState(() => decodeConfigFromUrl(defaultConfig));
+  const fromSharedLink = sharedConfig !== null;
   const [initialConfig] = useState<GeneratorConfig>(() => {
-    const initial =
-      decodeConfigFromUrl(defaultConfig) ??
-      loadConfig(defaultConfig) ??
-      applyUsagePreset(defaultConfig, 'soft-dawn').config;
+    const initial = sharedConfig ?? loadConfig(defaultConfig) ?? applyUsagePreset(defaultConfig, 'soft-dawn').config;
     syncImportedPatterns();
     void ensureIconPacksForConfig(initial);
     return initial;
@@ -69,8 +68,8 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   }, [future]);
   useEffect(() => {
     // Viewing a shared creation must not replace the recipient's local draft.
-    if (fromSharedLink) clearUrlHash();
-    else saveConfig(configRef.current);
+    if (fromSharedLink && !isShareViewMode()) clearUrlHash();
+    else if (!fromSharedLink) saveConfig(configRef.current);
     return () => clearTimeout(sceneTimerRef.current);
   }, [fromSharedLink]);
 
@@ -149,6 +148,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   }, [applyGeneratedScene]);
 
   return {
+    fromSharedLink,
     beginConfigEdit,
     cancelConfigEdit,
     canRedo: future.length > 0,

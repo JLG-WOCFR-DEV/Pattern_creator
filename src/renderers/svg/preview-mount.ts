@@ -1,5 +1,6 @@
 import type { SceneSpec } from '../../generator/types.js';
 import { computePreviewBlockPatches, isIconCssMotionEnabled, type AnimationState } from './SvgRenderer.js';
+import { getPixelStateTime, renderPixelMotionSvg } from '../motion/pixel-sequence.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -15,6 +16,9 @@ export type PreviewMountIdentity = {
   atmosphere: string;
   logo: string;
   packsReady: string;
+  /** Loop mode + intensity + seed, so tile-cycle reels remount with stacked faces. */
+  motionLoop: string;
+  pixelMotion?: string;
 };
 
 export function previewMountKey(identity: PreviewMountIdentity): string {
@@ -30,6 +34,8 @@ export function previewMountKey(identity: PreviewMountIdentity): string {
     identity.atmosphere,
     identity.logo,
     identity.packsReady,
+    identity.motionLoop,
+    identity.pixelMotion ?? '',
   ].join('\u001f');
 }
 
@@ -104,7 +110,28 @@ export function applyPreviewFrame(
   }
 
   applyIconCssMotion(svg, isIconCssMotionEnabled(animState));
+  applyPixelMotionFrame(root, scene, animState);
   return { patched, missing };
+}
+
+function applyPixelMotionFrame(root: Element, scene: SceneSpec, animState: AnimationState): void {
+  const existing = root.querySelector('[data-pixel-motion="true"]');
+  const config = scene.pixelMotion;
+  if (!config?.enabled) {
+    existing?.remove();
+    return;
+  }
+  const time = animState.pixelMotionTimeMs ?? getPixelStateTime(config, config.activeStateId);
+  const markup = renderPixelMotionSvg(config, scene.grid, scene.palette, time);
+  if (!markup) {
+    existing?.remove();
+    return;
+  }
+  if (existing instanceof SVGElement) {
+    existing.outerHTML = markup;
+    return;
+  }
+  root.insertAdjacentHTML('beforeend', markup);
 }
 
 function applyIconCssMotion(svg: SVGSVGElement, enabled: boolean): void {

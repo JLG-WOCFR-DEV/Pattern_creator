@@ -3,6 +3,7 @@ import { getCanvasSize } from '../../generator/grid.js';
 import { escapeXml, renderSceneToSvg } from '../svg/SvgRenderer.js';
 import { createAnimationState } from './animation-state.js';
 import { createAnimationTimeline, type AnimationTimelineFrame } from './timeline.js';
+import { getPixelSequenceDuration } from '../motion/pixel-sequence.js';
 import { bytesToBase64 } from '../../utils/base64.js';
 
 export type RenderedAnimationFrame = AnimationTimelineFrame & { svg: string };
@@ -26,6 +27,9 @@ function getRevealDurationMs(config: GeneratorConfig): number {
 }
 
 export function getAnimationExportDurationMs(config: GeneratorConfig): number {
+  if (config.pixelMotion.enabled && config.pixelMotion.groups.length > 0) {
+    return getPixelSequenceDuration(config.pixelMotion);
+  }
   if (config.animation.mode === 'loop' && config.motion.loop.mode !== 'none') {
     return config.motion.loop.durationMs;
   }
@@ -35,7 +39,7 @@ export function getAnimationExportDurationMs(config: GeneratorConfig): number {
 }
 
 export function isAnimatedExportRelevant(config: GeneratorConfig): boolean {
-  return config.animation.mode !== 'none';
+  return config.animation.mode !== 'none' || (config.pixelMotion.enabled && config.pixelMotion.groups.length > 0);
 }
 
 export function renderAnimationFrames(
@@ -43,16 +47,20 @@ export function renderAnimationFrames(
   config: GeneratorConfig,
   options: AnimatedRenderOptions = {},
 ): RenderedAnimation {
-  const loop = config.animation.mode === 'loop';
+  const pixelSequence = config.pixelMotion.enabled && config.pixelMotion.groups.length > 0;
+  const loop = pixelSequence ? config.pixelMotion.loop : config.animation.mode === 'loop';
   const continuousLoop = loop && config.motion.loop.mode !== 'none';
   const timeline = createAnimationTimeline({
     durationMs: getAnimationExportDurationMs(config),
-    mode: loop && !continuousLoop ? 'loop' : 'once',
+    mode: pixelSequence ? 'once' : loop && !continuousLoop ? 'loop' : 'once',
   });
   const frames = timeline.sample(options.framesPerSecond, options.maxFrames).map((frame) => {
     const svg = renderSceneToSvg(
       scene,
-      createAnimationState(config, frame.progress, { includeIndependentIconMotion: false }),
+      createAnimationState(config, frame.progress, {
+        includeIndependentIconMotion: false,
+        ...(pixelSequence ? { revealProgress: 1, pixelMotionTimeMs: frame.timeMs } : {}),
+      }),
       {
         seamless: config.seamless.enabled,
         seamlessMode: config.seamless.mode ?? 'gutter',

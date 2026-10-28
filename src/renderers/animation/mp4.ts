@@ -1,3 +1,4 @@
+import { getPixelSequenceDuration } from '../motion/pixel-sequence.js';
 import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, canEncodeVideo } from 'mediabunny';
 import type { GeneratorConfig, SceneSpec } from '../../generator/types.js';
 import { getAnimationExportDurationMs } from './animated-svg.js';
@@ -87,6 +88,40 @@ export function renderAnimationMp4(
             includeIndependentIconMotion: false,
           }),
           { seamless: config.seamless.enabled, seamlessMode: config.seamless.mode ?? 'gutter' },
+        ),
+    },
+    options,
+  );
+}
+
+/** Uses the pixel sequence's own clock while sharing the scoped encoder. */
+export async function renderPixelMotionMp4(
+  scene: SceneSpec,
+  config: GeneratorConfig,
+  options: VideoExportOptions = {},
+): Promise<Blob> {
+  throwIfAborted(options.signal);
+  if (!config.pixelMotion.enabled || config.pixelMotion.groups.length === 0)
+    throw new VideoExportCapabilityError('mp4', 'Create and enable a pixel composition before exporting MP4.');
+  const durationMs = getPixelSequenceDuration(config.pixelMotion);
+  return renderMp4Video(
+    {
+      width: MP4_WIDTH,
+      height: MP4_HEIGHT,
+      sourceWidth: scene.canvas.width,
+      sourceHeight: scene.canvas.height,
+      background: scene.palette.colors.canvasBg,
+      framesPerSecond: MP4_FPS,
+      frameCount: Math.max(1, Math.ceil((durationMs / 1000) * MP4_FPS)),
+      renderFrame: (index) =>
+        renderSceneToSvg(
+          scene,
+          createAnimationState(config, 1, {
+            includeIndependentIconMotion: false,
+            revealProgress: 1,
+            loopProgress: 0,
+            pixelMotionTimeMs: (index / MP4_FPS) * 1000,
+          }),
         ),
     },
     options,

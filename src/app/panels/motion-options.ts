@@ -25,6 +25,7 @@ export const LOOP_OPTIONS: Array<{ value: MotionLoopMode; label: string }> = [
   { value: 'breathe', label: 'Breathe' },
   { value: 'rotate', label: 'Rotate' },
   { value: 'parallax', label: 'Parallax' },
+  { value: 'tile-cycle', label: 'Tile cycle' },
 ];
 
 export const TRANSITION_OPTIONS: Array<{ value: TransitionMode; label: string }> = [

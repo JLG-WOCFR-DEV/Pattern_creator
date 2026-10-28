@@ -4,9 +4,10 @@ import { sanitizeFontFamily, sanitizeSvgPaint } from '../utils/svg-safety.js';
 import { inferPatternSetFromEnabled, normalizePatternSet, resolvePatternSet } from './pattern-set.js';
 import { normalizeDocumentResources } from './document-resources.js';
 import { normalizeCellEdits, normalizePlacements } from '../generator/cell-edits.js';
+import { clampPixelTiming, PIXEL_MOTION_LIMITS } from '../generator/pixel-motion-limits.js';
 
-/** v10: self-contained resources, generation locks and authored cells. */
-export const CONFIG_SCHEMA_VERSION = 10;
+/** v11: authored pixel groups and state-to-state motion sequences. */
+export const CONFIG_SCHEMA_VERSION = 11;
 
 const BLEND_MODE_OPTIONS = [
   'normal',
@@ -85,10 +86,132 @@ function safeIdentifier(value: string, fallback: string, maxLength = 128): strin
   return /^[a-z0-9][a-z0-9:_-]*$/iu.test(candidate) ? candidate : fallback;
 }
 
+const COLOR_ROLES = [
+  'canvasBg',
+  'panelBg',
+  'panelBgAlt',
+  'foreground',
+  'mutedText',
+  'accentA',
+  'accentB',
+  'accentC',
+  'warning',
+  'line',
+  'shadow',
+  'glow',
+] as const;
+
+function normalizePixelMotion(value: unknown, defaults: GeneratorConfig): GeneratorConfig['pixelMotion'] {
+  const fallback = structuredClone(defaults.pixelMotion);
+  if (!isRecord(value)) return fallback;
+  const groups = Array.isArray(value.groups)
+    ? value.groups.slice(0, PIXEL_MOTION_LIMITS.groups).flatMap((rawGroup, groupIndex) => {
+        if (!isRecord(rawGroup)) return [];
+        const id = safeIdentifier(String(rawGroup.id ?? ''), `pixel-group-${groupIndex + 1}`);
+        const cells = Array.isArray(rawGroup.cells)
+          ? rawGroup.cells.slice(0, PIXEL_MOTION_LIMITS.cellsPerGroup).flatMap((rawCell, cellIndex) => {
+              if (!isRecord(rawCell)) return [];
+              return [
+                {
+                  id: safeIdentifier(String(rawCell.id ?? ''), `${id}-cell-${cellIndex + 1}`),
+                  col: clampInteger(
+                    typeof rawCell.col === 'number' ? rawCell.col : 0,
+                    -PIXEL_MOTION_LIMITS.col,
+                    PIXEL_MOTION_LIMITS.col,
+                  ),
+                  row: clampInteger(
+                    typeof rawCell.row === 'number' ? rawCell.row : 0,
+                    -PIXEL_MOTION_LIMITS.row,
+                    PIXEL_MOTION_LIMITS.row,
+                  ),
+                  colorRole: oneOf(String(rawCell.colorRole ?? ''), COLOR_ROLES, 'accentA'),
+                },
+              ];
+            })
+          : [];
+        return [
+          {
+            id,
+            name: String(rawGroup.name ?? `Group ${groupIndex + 1}`)
+              .trim()
+              .slice(0, 80),
+            cells,
+          },
+        ];
+      })
+    : [];
+  const groupIds = new Set(groups.map((group) => group.id));
+  const states = Array.isArray(value.states)
+    ? value.states.slice(0, PIXEL_MOTION_LIMITS.states).flatMap((rawState, stateIndex) => {
+        if (!isRecord(rawState)) return [];
+        const id = safeIdentifier(String(rawState.id ?? ''), `state-${stateIndex + 1}`);
+        const poses = Array.isArray(rawState.poses)
+          ? rawState.poses.slice(0, PIXEL_MOTION_LIMITS.groups).flatMap((rawPose) => {
+              if (!isRecord(rawPose) || typeof rawPose.groupId !== 'string' || !groupIds.has(rawPose.groupId))
+                return [];
+              const colorRole =
+                typeof rawPose.colorRole === 'string' ? oneOf(rawPose.colorRole, COLOR_ROLES, 'accentA') : undefined;
+              return [
+                {
+                  groupId: rawPose.groupId,
+                  col: clampInteger(
+                    typeof rawPose.col === 'number' ? rawPose.col : 0,
+                    -PIXEL_MOTION_LIMITS.col,
+                    PIXEL_MOTION_LIMITS.col,
+                  ),
+                  row: clampInteger(
+                    typeof rawPose.row === 'number' ? rawPose.row : 0,
+                    -PIXEL_MOTION_LIMITS.row,
+                    PIXEL_MOTION_LIMITS.row,
+                  ),
+                  visible: rawPose.visible !== false,
+                  ...(colorRole ? { colorRole } : {}),
+                },
+              ];
+            })
+          : [];
+        return [
+          {
+            id,
+            name: String(rawState.name ?? `State ${stateIndex + 1}`)
+              .trim()
+              .slice(0, 80),
+            holdMs: clampPixelTiming('holdMs', typeof rawState.holdMs === 'number' ? rawState.holdMs : 500) ?? 500,
+            transitionMs:
+              clampPixelTiming(
+                'transitionMs',
+                typeof rawState.transitionMs === 'number' ? rawState.transitionMs : 700,
+              ) ?? 700,
+            easing: oneOf(String(rawState.easing ?? ''), ['linear', 'ease-out', 'ease-in-out'] as const, 'ease-out'),
+            stagger: oneOf(
+              String(rawState.stagger ?? ''),
+              ['together', 'forward', 'reverse', 'random'] as const,
+              'together',
+            ),
+            poses,
+          },
+        ];
+      })
+    : [];
+  const safeStates = states.length > 0 ? states : fallback.states;
+  const activeStateId = safeStates.some((state) => state.id === value.activeStateId)
+    ? String(value.activeStateId)
+    : safeStates[0]!.id;
+  return {
+    enabled: value.enabled === true,
+    groups,
+    states: safeStates,
+    activeStateId,
+    fps: 30,
+    loop: value.loop !== false,
+  };
+}
+
 export function normalizeConfig(value: unknown, defaults: GeneratorConfig): GeneratorConfig | null {
   if (!isRecord(value)) return null;
 
   const candidate = mergeWithDefaults(value, defaults) as GeneratorConfig;
+  candidate.pixelMotion = normalizePixelMotion(value.pixelMotion, defaults);
   candidate.resources = normalizeDocumentResources(value.resources);
   const rawGrid = isRecord(value.grid) ? value.grid : {};
   const rawText = isRecord(value.text) ? value.text : {};
@@ -243,7 +366,7 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   candidate.motion.reveal.intensity = clamp(candidate.motion.reveal.intensity, 0, 1);
   candidate.motion.loop.mode = oneOf(
     candidate.motion.loop.mode,
-    ['none', 'drift', 'breathe', 'rotate', 'parallax'],
+    ['none', 'drift', 'breathe', 'rotate', 'parallax', 'tile-cycle'],
     defaults.motion.loop.mode,
   );
   candidate.motion.loop.intensity = clamp(candidate.motion.loop.intensity, 0, 1);
@@ -321,7 +444,7 @@ export type ConfigMigrateResult =
   | { ok: false; reason: 'future-schema' | 'invalid' };
 
 /**
- * Explicit 1→10 hops. Soft-merge in `normalizeConfig` still fills missing branches;
+ * Explicit 1→11 hops. Soft-merge in `normalizeConfig` still fills missing branches;
  * these steps document the shape changes and apply the few mechanical upgrades.
  *
  * - v1–v4: envelope / storage-key era; payload shape unchanged.
@@ -340,6 +463,7 @@ const MIGRATIONS: Record<number, (config: unknown) => unknown> = {
   7: migrate7to8,
   8: migrate8to9,
   9: identityMigration,
+  10: identityMigration,
 };
 
 function identityMigration(config: unknown): unknown {

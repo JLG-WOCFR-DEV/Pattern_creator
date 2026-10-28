@@ -31,3 +31,20 @@ export function abortable<T>(operation: Promise<T>, signal?: AbortSignal): Promi
 export function isVideoExportCancelled(error: unknown): boolean {
   return error instanceof Error && error.name === 'AbortError';
 }
+
+export function waitForVideo(delayMs: number, signal?: AbortSignal): Promise<void> {
+  throwIfAborted(signal);
+  return new Promise((resolve, reject) => {
+    const finish = () => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, Math.max(0, delayMs));
+    const abort = () => {
+      window.clearTimeout(timer);
+      signal?.removeEventListener('abort', abort);
+      reject(new DOMException('Video export cancelled.', 'AbortError'));
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}

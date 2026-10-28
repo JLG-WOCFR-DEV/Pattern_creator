@@ -3,6 +3,7 @@ import type { GeneratorConfig } from '../../generator/types.js';
 import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 import { renderAnimationFrames } from '../../renderers/animation/animated-svg.js';
 import { recordAnimationWebM } from '../../renderers/animation/webm.js';
+import { hasPixelSequence } from '../../renderers/motion/pixel-sequence.js';
 import {
   abortable,
   isVideoExportCancelled,
@@ -57,14 +58,19 @@ export function useVideoExport(
         if (format === 'mp4') {
           const engine = await abortable(import('../../renderers/animation/mp4.js'), signal);
           throwIfAborted(signal);
-          blob = await engine.renderAnimationMp4(scene, config, options);
+          blob = hasPixelSequence(config.pixelMotion)
+            ? await engine.renderPixelMotionMp4(scene, config, options)
+            : await engine.renderAnimationMp4(scene, config, options);
         } else {
           throwIfAborted(signal);
           const animation = renderAnimationFrames(scene, config, { framesPerSecond: 24, maxFrames: 121 });
           blob = await recordAnimationWebM(animation, options);
         }
         throwIfAborted(signal);
-        download(blob, `pattern-${config.seed}-animated.${format}`);
+        download(
+          blob,
+          `pattern-${config.seed}-${format === 'mp4' && hasPixelSequence(config.pixelMotion) ? 'pixel-motion' : 'animated'}.${format}`,
+        );
         update({ status: 'completed', progress: 1 });
         if (mountedRef.current) notify(`${format.toUpperCase()} exported.`);
       } catch (error) {

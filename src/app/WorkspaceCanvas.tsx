@@ -1,3 +1,4 @@
+import type { ConfigEditLifecycle } from './config-edit-transaction.js';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
@@ -15,6 +16,7 @@ import { studioStyles } from '../styles/studio.stylex';
 import { appendClassName } from './append-class-name.js';
 import { CanvasViewport } from './CanvasViewport.js';
 import { CellEditor } from './CellEditor.js';
+import { PixelMotionEditor } from './PixelMotionEditor.js';
 import { ContextPreview, type PreviewContext } from './ContextPreview.js';
 import { VariantComparator } from './VariantComparator.js';
 import type { AppMode, MobileView } from './workspace-types.js';
@@ -35,6 +37,8 @@ interface WorkspaceCanvasProps {
   onChooseVariant: (config: GeneratorConfig) => void;
   onConfigChange: (config: GeneratorConfig) => void;
   onStartCellEditing: () => void;
+  editLifecycle: ConfigEditLifecycle;
+  onSelectPixelState: (id: string) => void;
   onCloseComparator: () => void;
   onClosePaletteEditor: () => void;
   onPaletteChange: (palette?: SceneSpec['palette']) => void;
@@ -159,6 +163,8 @@ function ArtworkWorkspace({
   onUndo,
   onCopySeed,
   onStartCellEditing,
+  editLifecycle,
+  onSelectPixelState,
   scene,
   previewAnimState,
   previewMountKey,
@@ -167,6 +173,7 @@ function ArtworkWorkspace({
   shareView = false,
 }: WorkspaceCanvasProps) {
   const [cellEditing, setCellEditing] = useState(false);
+  const [pixelEditing, setPixelEditing] = useState(false);
   const [previewContext, setPreviewContext] = useState<PreviewContext>('artwork');
   const [selectedPosition, setSelectedPosition] = useState<{ col: number; row: number } | null>(null);
   const selectedCell = scene.blocks.find(
@@ -210,6 +217,7 @@ function ArtworkWorkspace({
               onChange={(event) => {
                 setPreviewContext(event.target.value as PreviewContext);
                 setCellEditing(false);
+                setPixelEditing(false);
               }}
               {...stylex.props(inputStyles.textInput, studioStyles.contextSelect)}
             >
@@ -219,16 +227,30 @@ function ArtworkWorkspace({
               <option value="repeat">Repeating background</option>
             </select>
             {previewContext === 'artwork' && (
-              <Button
-                {...stylex.props(buttonStyles.base, cellEditing && buttonStyles.active)}
-                aria-pressed={cellEditing}
-                onClick={() => {
-                  if (!cellEditing) onStartCellEditing();
-                  setCellEditing((editing) => !editing);
-                }}
-              >
-                Edit cells
-              </Button>
+              <>
+                <Button
+                  {...stylex.props(buttonStyles.base, cellEditing && buttonStyles.active)}
+                  aria-pressed={cellEditing}
+                  onClick={() => {
+                    if (!cellEditing) onStartCellEditing();
+                    setPixelEditing(false);
+                    setCellEditing((editing) => !editing);
+                  }}
+                >
+                  Edit cells
+                </Button>
+                <Button
+                  {...stylex.props(buttonStyles.base, pixelEditing && buttonStyles.active)}
+                  aria-pressed={pixelEditing}
+                  onClick={() => {
+                    if (!pixelEditing) onStartCellEditing();
+                    setCellEditing(false);
+                    setPixelEditing((editing) => !editing);
+                  }}
+                >
+                  Pixel motion
+                </Button>
+              </>
             )}
           </div>
           {previewContext !== 'artwork' && <ContextPreview svg={contextSvg} context={previewContext} />}
@@ -240,6 +262,16 @@ function ArtworkWorkspace({
               onSelect={selectCell}
               onChange={onConfigChange}
               onClose={() => setCellEditing(false)}
+            />
+          )}
+          {pixelEditing && (
+            <PixelMotionEditor
+              config={config}
+              palette={scene.palette}
+              editLifecycle={editLifecycle}
+              onSelectState={onSelectPixelState}
+              onChange={onConfigChange}
+              onClose={() => setPixelEditing(false)}
             />
           )}
         </>

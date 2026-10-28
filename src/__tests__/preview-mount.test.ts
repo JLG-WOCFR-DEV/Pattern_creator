@@ -31,6 +31,7 @@ describe('preview mount identity', () => {
       atmosphere: 'none',
       logo: '',
       packsReady: '1',
+      motionLoop: 'none:0.25:motion-001',
     };
     expect(previewMountKey(base)).toBe(previewMountKey({ ...base }));
     expect(previewMountKey({ ...base, seed: `${scene.seed}-b` })).not.toBe(previewMountKey(base));

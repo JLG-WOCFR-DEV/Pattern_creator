@@ -6,6 +6,7 @@ import type { GeneratorConfig } from '../generator/types.js';
 import { getCanvasSize, fitGridToCanvas } from '../generator/grid.js';
 import { canExportWebM } from '../renderers/animation/webm.js';
 import { canExportMp4 } from '../renderers/animation/mp4-capabilities.js';
+import { hasPixelSequence } from '../renderers/motion/pixel-sequence.js';
 import { getBrandPreviewLogo } from '../brand-kit/preview-logo.js';
 import { buttonStyles, inputStyles } from '../styles/components.stylex';
 import { studioStyles } from '../styles/studio.stylex';
@@ -41,7 +42,7 @@ function exportUnavailable(
 ): boolean {
   if ((format === 'animated-svg' || format === 'webm' || format === 'mp4') && !actions.hasAnimatedExport) return true;
   if (format === 'webm') return !videoAvailable;
-  if (format === 'mp4') return !actions.hasAnimatedExport || !mp4Available;
+  if (format === 'mp4') return !mp4Available;
   return format === 'css' && !config.seamless.enabled;
 }
 
@@ -187,7 +188,7 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
             WebM — video
           </option>
           <option value="mp4" disabled={!actions.hasAnimatedExport || !mp4Available}>
-            MP4 — video · 1080p · 30 fps
+            MP4 — {hasPixelSequence(config.pixelMotion) ? 'pixel motion' : 'video'} · 1080p · 30 fps
           </option>
           <option value="pdf">PDF — print</option>
           <option value="project">Project file — editable</option>

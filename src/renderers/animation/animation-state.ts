@@ -1,5 +1,6 @@
 import type { GeneratorConfig } from '../../generator/types.js';
 import type { AnimationState } from '../svg/SvgRenderer.js';
+import { getPixelSequenceDuration } from '../motion/pixel-sequence.js';
 
 export function createAnimationState(
   config: GeneratorConfig,
@@ -11,6 +12,7 @@ export function createAnimationState(
     motion?: GeneratorConfig['motion'];
     revealProgress?: number;
     loopProgress?: number;
+    pixelMotionTimeMs?: number;
   } = {},
 ): AnimationState {
   const motion = options.motion ?? config.motion;
@@ -35,5 +37,13 @@ export function createAnimationState(
     backgroundMaterial: config.backgroundMaterial,
     maskOverlay: config.maskOverlay,
     motion,
+    pinnedCells: (config.cellEdits ?? [])
+      .filter((edit) => edit.pinned)
+      .map((edit) => `${edit.block.col},${edit.block.row}`),
+    pixelMotionTimeMs:
+      options.pixelMotionTimeMs ??
+      (config.pixelMotion.enabled && progress < 0.999
+        ? getPixelSequenceDuration(config.pixelMotion) * progress
+        : undefined),
   };
 }

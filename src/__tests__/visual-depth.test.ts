@@ -5,6 +5,24 @@ import type { GeneratorConfig } from '../generator/types.js';
 
 const BASE_CONFIG: GeneratorConfig = {
   seed: 'vd-test',
+  pixelMotion: {
+    enabled: false,
+    groups: [],
+    states: [
+      {
+        id: 'state-1',
+        name: 'State 1',
+        holdMs: 500,
+        transitionMs: 700,
+        easing: 'ease-out',
+        stagger: 'together',
+        poses: [],
+      },
+    ],
+    activeStateId: 'state-1',
+    fps: 30,
+    loop: true,
+  },
   canvas: { width: 640, height: 360, aspectRatio: '16:9', background: '#0a0a0a' },
   grid: { cols: 4, rows: 2, cellSize: 80, showGrid: false, gridColor: '#fff', gridOpacity: 0.1, uniformGrid: true },
   paletteId: 'monochrome',

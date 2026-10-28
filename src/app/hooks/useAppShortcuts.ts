@@ -17,6 +17,7 @@ interface AppShortcutHandlers {
 }
 
 interface AppShortcutsOptions {
+  enabled?: boolean;
   catalogOpen: boolean;
   galleryOpen: boolean;
   handlers: AppShortcutHandlers;
@@ -70,9 +71,15 @@ function runShortcut(action: AppShortcutAction, handlers: AppShortcutHandlers): 
   }
 }
 
-export function useAppShortcuts({ catalogOpen, galleryOpen, handlers, mode }: AppShortcutsOptions): void {
+export function useAppShortcuts({
+  catalogOpen,
+  galleryOpen,
+  handlers,
+  mode,
+  enabled = true,
+}: AppShortcutsOptions): void {
   const onKeyEvent = useEffectEvent((event: KeyboardEvent) => {
-    if (isShortcutBlockedContext(event, document.activeElement)) return;
+    if (!enabled || isShortcutBlockedContext(event, document.activeElement)) return;
     const action = resolveAppShortcut(
       {
         ctrlKey: event.ctrlKey,

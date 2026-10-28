@@ -15,7 +15,7 @@ const REVEAL_RECIPES: MotionConfig['reveal']['recipe'][] = [
   'panel-slide',
 ];
 
-const LOOP_MODES: MotionConfig['loop']['mode'][] = ['none', 'drift', 'breathe', 'rotate', 'parallax'];
+const LOOP_MODES: MotionConfig['loop']['mode'][] = ['none', 'drift', 'breathe', 'rotate', 'parallax', 'tile-cycle'];
 
 function randomSeedFromRng(rng: () => number): string {
   const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';

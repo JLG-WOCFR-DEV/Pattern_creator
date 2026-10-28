@@ -1,4 +1,5 @@
 import type { CellRect, MotionConfig } from '../../generator/types.js';
+import { tileCycleOffsetY } from './tile-cycle.js';
 
 const TAU = Math.PI * 2;
 
@@ -8,6 +9,8 @@ type BlockReference =
       id?: string;
       col?: number;
       row?: number;
+      colSpan?: number;
+      rowSpan?: number;
       layerId?: string;
       rotation?: number;
     };
@@ -26,6 +29,8 @@ export type LoopMotionContext = {
   block: BlockReference;
   layer: LayerReference;
   rect: CellRect;
+  /** Pinned cells keep their authored face during tile-cycle. */
+  pinned?: boolean;
 };
 
 export type LoopMotion = {
@@ -169,6 +174,11 @@ export function computeLoopMotion(
         transform: transformTranslate(primary * distance, secondary * distance * 0.7),
         opacity: clamp(1 - Math.abs(primary) * intensity * 0.04, 0.85, 1),
       };
+    }
+    case 'tile-cycle': {
+      const offset = tileCycleOffsetY(config, progress, context);
+      if (offset === 0) return { transform: 'translate(0, 0)', opacity: 1 };
+      return { transform: transformTranslate(0, -offset), opacity: 1 };
     }
     default:
       return { transform: 'translate(0, 0)', opacity: 1 };

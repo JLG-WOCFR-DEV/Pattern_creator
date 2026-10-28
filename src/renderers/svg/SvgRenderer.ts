@@ -15,12 +15,14 @@ import { getPalette } from '../../palettes/palette-manager.js';
 import { createRng, rngPick } from '../../generator/prng.js';
 import { getEasing } from '../../utils/easing.js';
 import { resolveGradientColor } from '../../utils/gradient-roles.js';
-import { computeLoopMotion, type LoopMotion } from '../motion/loops.js';
+import { computeLoopMotion, type LoopMotion, type LoopMotionContext } from '../motion/loops.js';
+import { tileCycleReelFaces } from '../motion/tile-cycle.js';
 import { resolveMotionReveal, type MotionRevealState } from '../motion/recipes.js';
 import { emitBackgroundMaterialSvg } from './background-material.js';
 import { emitMaskOverlaySvg } from './mask-overlay.js';
 import { withSeamlessWrapStamps } from './seamless-wrap.js';
 import { escapeXmlAttribute } from '../../utils/svg-safety.js';
+import { getPixelStateTime, renderPixelMotionSvg } from '../motion/pixel-sequence.js';
 
 export type AnimationState = {
   progress: number;
@@ -41,6 +43,9 @@ export type AnimationState = {
   maskOverlay?: GeneratorConfig['maskOverlay'];
   /** Optional to preserve direct renderer consumers that predate motion recipes. */
   motion?: GeneratorConfig['motion'];
+  /** `"col,row"` keys for cells that must not tile-cycle. */
+  pinnedCells?: readonly string[];
+  pixelMotionTimeMs?: number;
 };
 
 export type SvgRenderOptions = {
@@ -107,6 +112,32 @@ const GROUP_ANIM_CSS = `
 
 function sanitizeCssIdent(value: string): string {
   return value.replaceAll(/[^a-zA-Z0-9_-]/gu, '-');
+}
+
+function isPinnedCell(animState: AnimationState | undefined, col: number, row: number): boolean {
+  return animState?.pinnedCells?.includes(`${col},${row}`) === true;
+}
+
+function loopContextForBlock(
+  block: PatternBlockSpec,
+  layer: LoopMotionContext['layer'],
+  rect: { x: number; y: number; width: number; height: number },
+  animState: AnimationState,
+): LoopMotionContext {
+  return {
+    seed: animState.motion?.seed ?? '',
+    block,
+    layer,
+    rect,
+    pinned: isPinnedCell(animState, block.col, block.row),
+  };
+}
+
+function shouldEmitTileCycleReel(animState: AnimationState | undefined, previewDom: boolean): boolean {
+  if (animState?.motion?.loop.mode !== 'tile-cycle') return false;
+  if (previewDom) return true;
+  const loopProgress = animState.loopProgress ?? animState.progress;
+  return loopProgress > 0 && loopProgress < 1;
 }
 
 export function isIconCssMotionEnabled(animState: AnimationState): boolean {
@@ -178,12 +209,11 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
       );
       motionLoops.set(
         block.id,
-        computeLoopMotion(animState.motion.loop, animState.loopProgress ?? animState.progress, {
-          seed: animState.motion.seed,
-          block,
-          layer,
-          rect,
-        }),
+        computeLoopMotion(
+          animState.motion.loop,
+          animState.loopProgress ?? animState.progress,
+          loopContextForBlock(block, layer, rect, animState),
+        ),
       );
     }
   }
@@ -400,6 +430,8 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         prefix,
         previewDom,
         scene.resources,
+        scene,
+        animState,
       ),
     );
   }
@@ -433,6 +465,8 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
         prefix,
         previewDom,
         scene.resources,
+        scene,
+        animState,
       );
       parts.push(
         wrapMargin > 0
@@ -464,6 +498,15 @@ export function renderSceneToSvg(scene: SceneSpec, animState?: AnimationState, o
   if (grid.showGrid && seamlessInset === 0) {
     parts.push(renderGridOverlay(grid, canvasSize, prefix));
   }
+
+  const pixelMotionSvg = renderPixelMotionSvg(
+    scene.pixelMotion,
+    grid,
+    palette,
+    animState?.pixelMotionTimeMs ??
+      (scene.pixelMotion ? getPixelStateTime(scene.pixelMotion, scene.pixelMotion.activeStateId) : 0),
+  );
+  if (pixelMotionSvg) parts.push(pixelMotionSvg);
 
   // Attention mask sits above content (still under optional UI chrome).
   if (maskParts.body) {
@@ -659,12 +702,15 @@ function layoutAndLoopTransform(
   block: PatternBlockSpec,
   rect: { x: number; y: number; width: number; height: number },
   motionLoop?: LoopMotion,
+  options: { includeOrientation?: boolean } = {},
 ): string {
   const transforms: string[] = [];
   transforms.push(`translate(${rect.x}, ${rect.y})`);
   if (motionLoop && motionLoop.transform !== 'translate(0, 0)') {
     transforms.push(motionLoop.transform);
   }
+
+  if (options.includeOrientation === false) return transforms.join(' ');
 
   if (block.rotation !== 0) {
     const cx = rect.width / 2;
@@ -680,6 +726,27 @@ function layoutAndLoopTransform(
     transforms.push(`translate(${tx}, ${ty}) scale(${sx}, ${sy})`);
   }
 
+  return transforms.join(' ');
+}
+
+function faceOrientationTransform(
+  block: PatternBlockSpec,
+  rect: { width: number; height: number },
+  faceIndex: number,
+): string {
+  const transforms: string[] = [`translate(0, ${faceIndex * rect.height})`];
+  if (block.rotation !== 0) {
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    transforms.push(`rotate(${block.rotation}, ${cx}, ${cy})`);
+  }
+  if (block.flipX || block.flipY) {
+    const sx = block.flipX ? -1 : 1;
+    const sy = block.flipY ? -1 : 1;
+    const tx = block.flipX ? rect.width : 0;
+    const ty = block.flipY ? rect.height : 0;
+    transforms.push(`translate(${tx}, ${ty}) scale(${sx}, ${sy})`);
+  }
   return transforms.join(' ');
 }
 
@@ -744,12 +811,11 @@ export function computePreviewBlockPatches(scene: SceneSpec, animState: Animatio
       : undefined;
     const layer = layersById.get(block.layerId);
     const motionLoop = animState.motion
-      ? computeLoopMotion(animState.motion.loop, animState.loopProgress ?? animState.progress, {
-          seed: animState.motion.seed,
-          block,
-          layer: layer ?? { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 },
-          rect,
-        })
+      ? computeLoopMotion(
+          animState.motion.loop,
+          animState.loopProgress ?? animState.progress,
+          loopContextForBlock(block, layer ?? { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 }, rect, animState),
+        )
       : undefined;
 
     patches.push({
@@ -757,12 +823,117 @@ export function computePreviewBlockPatches(scene: SceneSpec, animState: Animatio
       clip: clipRectForBlock(block, rect, scene, animState, motionReveal),
       opacity: (motionReveal?.opacity ?? 1) * (motionLoop?.opacity ?? 1),
       wrapperTransform: revealWrapperTransform(rect, motionReveal),
-      innerTransform: layoutAndLoopTransform(block, rect, motionLoop),
+      innerTransform: layoutAndLoopTransform(block, rect, motionLoop, {
+        includeOrientation: !(
+          animState.motion &&
+          shouldEmitTileCycleReel(animState, true) &&
+          tileCycleReelFaces(
+            block,
+            scene,
+            animState.motion.loop,
+            loopContextForBlock(
+              block,
+              layer ?? { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 },
+              rect,
+              animState,
+            ),
+            true,
+          )
+        ),
+      }),
       drawOffset: motionReveal?.fillMode === 'draw' && motionReveal.drawOffset > 0 ? motionReveal.drawOffset : null,
     });
   }
 
   return patches;
+}
+
+function applyPhosphorWeight(
+  primitives: VectorPrimitive[],
+  patternId: string,
+  phosphorWeight?: PhosphorWeight,
+): VectorPrimitive[] {
+  if (!phosphorWeight || !patternId.startsWith('phosphor-')) return primitives;
+  const style = PHOSPHOR_WEIGHT_STYLES[phosphorWeight];
+  return primitives.map((primitive) => {
+    const copy = { ...primitive };
+    if (!style.useFill) {
+      (copy as Record<string, unknown>).fill = 'none';
+    }
+    if (!style.useStroke) {
+      (copy as Record<string, unknown>).stroke = 'none';
+    }
+    if (style.strokeWidth > 0 && style.useStroke) {
+      (copy as Record<string, unknown>).strokeWidth = style.strokeWidth;
+    }
+    return copy;
+  });
+}
+
+function renderFaceContent(
+  block: PatternBlockSpec,
+  rect: { width: number; height: number },
+  palette: SceneSpec['palette'],
+  seed: string,
+  phosphorWeight: PhosphorWeight | undefined,
+  resources: SceneSpec['resources'],
+): { markup: string; dataAttr: string } {
+  const patternDef = getPatternDefinition(block.patternId, resources);
+  if (!patternDef) return { markup: '', dataAttr: '' };
+
+  const blockRng = createRng(seed + block.id);
+  const primitives = applyPhosphorWeight(
+    patternDef.render({
+      width: rect.width,
+      height: rect.height,
+      variant: block.variant,
+      rotation: block.rotation,
+      colorRoles: block.colorRoles,
+      palette,
+      seed: seed + block.id,
+      rng: blockRng,
+    }),
+    block.patternId,
+    phosphorWeight,
+  );
+  let primsSvg = primitives.map(primitiveToSvg).join('\n');
+  const dataAttr = patternDef.cssAnimation
+    ? ` data-icon-id="${escapeXmlAttribute(sanitizeCssIdent(patternDef.cssAnimation.iconId))}"`
+    : '';
+  if (patternDef.cssAnimation) {
+    const { viewBox } = patternDef.cssAnimation;
+    const vbParts = viewBox.split(' ');
+    const iconW = parseFloat(vbParts[2] ?? '24');
+    const iconH = parseFloat(vbParts[3] ?? '24');
+    const pad = 0.12;
+    const availW = rect.width * (1 - pad * 2);
+    const availH = rect.height * (1 - pad * 2);
+    const scale = Math.min(availW / iconW, availH / iconH);
+    const offsetX = (rect.width - iconW * scale) / 2;
+    const offsetY = (rect.height - iconH * scale) / 2;
+    const iconTransform = `translate(${offsetX.toFixed(2)}, ${offsetY.toFixed(2)}) scale(${scale.toFixed(4)})`;
+    primsSvg = `<g transform="${iconTransform}"><g class="icon-anim-group">\n${primsSvg}\n</g></g>`;
+  }
+
+  if (block.overlayPatternId) {
+    const overlayDef = getPatternDefinition(block.overlayPatternId, resources);
+    if (overlayDef) {
+      const overlayRng = createRng(seed + block.id + '-overlay');
+      const overlayPrims = overlayDef.render({
+        width: rect.width,
+        height: rect.height,
+        variant: block.overlayVariant ?? 0.5,
+        rotation: block.overlayRotation ?? 0,
+        colorRoles: block.colorRoles,
+        palette,
+        seed: seed + block.id + '-overlay',
+        rng: overlayRng,
+      });
+      primsSvg += `\n<g opacity="0.4">\n${overlayPrims.map(primitiveToSvg).join('\n')}\n</g>`;
+    }
+  }
+
+  return { markup: primsSvg, dataAttr };
 }
 
 function renderBlock(
@@ -779,69 +950,27 @@ function renderBlock(
   idPrefix = '',
   previewDom = false,
   resources?: SceneSpec['resources'],
+  scene?: SceneSpec,
+  animState?: AnimationState,
 ): string {
   seed = block.renderSeed ?? seed;
   const rect = getBlockRect(cellRects, block.col, block.row, block.colSpan, block.rowSpan, grid);
-  const patternDef = getPatternDefinition(block.patternId, resources);
-  if (!patternDef) return '';
+  if (!getPatternDefinition(block.patternId, resources)) return '';
 
-  const blockRng = createRng(seed + block.id);
-
-  const primitives = patternDef.render({
-    width: rect.width,
-    height: rect.height,
-    variant: block.variant,
-    rotation: block.rotation,
-    colorRoles: block.colorRoles,
-    palette,
-    seed: seed + block.id,
-    rng: blockRng,
+  const reelFaces =
+    scene && animState?.motion
+      ? tileCycleReelFaces(
+          block,
+          scene,
+          animState.motion.loop,
+          loopContextForBlock(block, { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 }, rect, animState),
+          shouldEmitTileCycleReel(animState, previewDom),
+        )
+      : null;
+  const usingReel = Boolean(reelFaces && reelFaces.length > 1);
+  const blockTransform = layoutAndLoopTransform(block, rect, motionLoop, {
+    includeOrientation: !usingReel,
   });
-
-  // Apply phosphor weight to primitives
-  let adjusted = primitives;
-  if (phosphorWeight && block.patternId.startsWith('phosphor-')) {
-    const style = PHOSPHOR_WEIGHT_STYLES[phosphorWeight];
-    adjusted = primitives.map((p) => {
-      const copy = { ...p };
-      if (style.useFill) {
-        if ('fill' in copy && copy.fill && copy.fill !== 'none') {
-          // keep as-is (already resolved by createCustomPattern)
-        }
-      } else {
-        (copy as Record<string, unknown>).fill = 'none';
-      }
-      if (!style.useStroke) {
-        (copy as Record<string, unknown>).stroke = 'none';
-      }
-      if (style.strokeWidth > 0 && style.useStroke) {
-        (copy as Record<string, unknown>).strokeWidth = style.strokeWidth;
-      }
-      return copy;
-    });
-  }
-
-  const blockTransform = layoutAndLoopTransform(block, rect, motionLoop);
-  let primsSvg = adjusted.map(primitiveToSvg).join('\n');
-
-  const dataAttr = patternDef?.cssAnimation
-    ? ` data-icon-id="${escapeXmlAttribute(sanitizeCssIdent(patternDef.cssAnimation.iconId))}"`
-    : '';
-  if (patternDef?.cssAnimation) {
-    const { viewBox } = patternDef.cssAnimation;
-    const vbParts = viewBox.split(' ');
-    const iconW = parseFloat(vbParts[2] ?? '24');
-    const iconH = parseFloat(vbParts[3] ?? '24');
-    const pad = 0.12;
-    const availW = rect.width * (1 - pad * 2);
-    const availH = rect.height * (1 - pad * 2);
-    const scale = Math.min(availW / iconW, availH / iconH);
-    const offsetX = (rect.width - iconW * scale) / 2;
-    const offsetY = (rect.height - iconH * scale) / 2;
-    const iconTransform = `translate(${offsetX.toFixed(2)}, ${offsetY.toFixed(2)}) scale(${scale.toFixed(4)})`;
-    primsSvg = `<g transform="${iconTransform}"><g class="icon-anim-group">\n${primsSvg}\n</g></g>`;
-  }
-
   const shadowAttr = visualDepth?.blockShadow.enabled ? ` filter="url(#${idPrefix}block-shadow)"` : '';
   const wrapperTransform = revealWrapperTransform(rect, motionReveal);
   const motionTransform = wrapperTransform ? ` transform="${wrapperTransform}"` : '';
@@ -855,29 +984,22 @@ function renderBlock(
     ? ` data-motion-recipe="${motionReveal.recipe}" data-motion-fill="${motionReveal.fillMode}"${motionLoopMode ? ` data-motion-loop="${motionLoopMode}"` : ''}${motionOpacity}${motionTransform}${drawAttrs}`
     : '';
   const blockIdAttr = previewDom ? ` data-block-id="${block.id}"` : '';
-  let blockSvg = `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${dataAttr}${shadowAttr}>\n${primsSvg}\n`;
+  const cycleAttr = usingReel ? ' data-tile-cycle="1"' : '';
 
-  if (block.overlayPatternId) {
-    const overlayDef = getPatternDefinition(block.overlayPatternId, resources);
-    if (overlayDef) {
-      const overlayRng = createRng(seed + block.id + '-overlay');
-      const overlayPrims = overlayDef.render({
-        width: rect.width,
-        height: rect.height,
-        variant: block.overlayVariant ?? 0.5,
-        rotation: block.overlayRotation ?? 0,
-        colorRoles: block.colorRoles,
-        palette,
-        seed: seed + block.id + '-overlay',
-        rng: overlayRng,
-      });
-      const overlaySvg = overlayPrims.map(primitiveToSvg).join('\n');
-      blockSvg += `<g opacity="0.4">\n${overlaySvg}\n</g>\n`;
-    }
+  if (!usingReel || !reelFaces) {
+    const face = renderFaceContent(block, rect, palette, seed, phosphorWeight, resources);
+    return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${face.dataAttr}${shadowAttr}>\n${face.markup}\n</g></g>`;
   }
 
-  blockSvg += `</g></g>`;
-  return blockSvg;
+  const facesMarkup = reelFaces
+    .map((faceBlock, index) => {
+      const face = renderFaceContent(faceBlock, rect, palette, seed, phosphorWeight, resources);
+      const faceTransform = faceOrientationTransform(faceBlock, rect, index);
+      return `<g data-tile-cycle-face="${index}" transform="${faceTransform}"${face.dataAttr}>\n${face.markup}\n</g>`;
+    })
+    .join('\n');
+
+  return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${shadowAttr}>\n${facesMarkup}\n</g></g>`;
 }
 
 function renderTextElement(

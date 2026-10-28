@@ -160,7 +160,9 @@ function LoopControls({ motion, onChange }: { motion: MotionConfig; onChange: Up
       ) : (
         <>
           <p {...stylex.props(motionStyles.hint)}>
-            Continuous motion after the placed frame. Independent of the reveal recipe.
+            {motion.loop.mode === 'tile-cycle'
+              ? 'Occupied cells take turns wiping to another motif and color, then back. Pinned cells stay put.'
+              : 'Continuous motion after the placed frame. Independent of the reveal recipe.'}
           </p>
           <NumberInput
             label="Loop intensity"
@@ -168,7 +170,11 @@ function LoopControls({ motion, onChange }: { motion: MotionConfig; onChange: Up
             min={0}
             max={1}
             step={0.05}
-            hint={LOOP_INTENSITY_HINT}
+            hint={
+              motion.loop.mode === 'tile-cycle'
+                ? 'How many cells cycle and how many motif swaps they make before returning.'
+                : LOOP_INTENSITY_HINT
+            }
             onChange={(value) => updateLoop({ intensity: value })}
           />
           <NumberInput
