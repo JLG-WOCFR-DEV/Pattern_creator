@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — Pixel Motion, 2026-10/11
+
+- Added Pixel Motion: grid authoring of pixel groups, state sequences with hold, transition, easing and stagger, playback and scrubbing, project and draft persistence (schema 11), and 1080p / 30 fps H.264 MP4 export of the sequence.
+- Added the Tile cycle continuous loop.
+- Fixed classic MP4 export, which an early Pixel Motion build had restricted to pixel sequences.
+- The editor now refuses states, moves, groups and timings that the project schema would truncate or clamp, so every accepted edit survives reload and import. Off-grid pixel coordinates keep a steady pace past the positive edge.
+- Pixel MP4 exports show their duration and stop at 2 minutes with an actionable message.
+- Pixel Motion browser-test outputs are ignored by Git, and the roadmap test no longer overwrites its committed capture.
+
 ## Unreleased — audit roadmap, 2026-09-05
 
 - Added a permanent creation bar, real look/saved thumbnails, stable export settings with dimensions and 1×/2× raster scale, live Palette/Brand previews and a compact mobile palette strip.

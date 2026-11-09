@@ -23,7 +23,9 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 - Lazy-loaded Phosphor, Lucide, custom, and animated icon catalogs (Base UI filters).
 - Static SVG, PNG/WebP at 1× or 2×, browser-print PDF, editable project JSON, and share-link exports.
 - Seamless mode (`gutter` or `wrap`) with a 3×3 repeat preview, SVG/PNG/WebP tile exports, and a ready-to-copy CSS background rule.
-- Deterministic animated SVG export and browser-recorded WebM.
+- Deterministic animated SVG export, browser-recorded WebM, and 1080p / 30 fps H.264 MP4.
+- Continuous loops (drift, breathe, rotate, parallax, tile cycle) alongside the entrance reveal.
+- Pixel Motion: draw pixel groups on the grid, compose up to 64 states with hold, transition, easing and stagger, then play, scrub or export the sequence.
 - Local Brand Kits with semantic locks, SVG logo corner marks on pack PNG, multi-format pack + sidecar manifest, WCAG checks, and color-vision approximations.
 
 ## Creation workflow
@@ -101,11 +103,15 @@ Static SVG and seamless assets use the exact current scene. The export panel sho
 
 Animated SVG embeds up to 31 deterministic frame snapshots. WebM requires `MediaRecorder`, `canvas.captureStream`, and a supported VP9, VP8, or generic WebM MIME type. It records in real time at up to 24 logical fps and 121 snapshots, so keep the tab active. Animated SVG is the portable fallback. GIF is intentionally not included.
 
+MP4 loads its encoder only when exported and renders 1920 × 1080 H.264 at a constant 30 fps through WebCodecs, frame by frame, so it does not depend on real-time recording. An active Pixel Motion sequence uses its own clock; any other animation uses the entrance or loop timeline. The export panel shows the video duration. Pixel sequences longer than 2 minutes are refused with a message, since schema limits allow sequences of about an hour.
+
 Brand Kit can download a versioned JSON format-series manifest (logo source excluded) and export a ZIP of multi-format PNGs plus that sidecar. The sidecar lists filenames, canvas dimensions (and 2× raster scale), seed, palette id, semantic colors, and whether a logo mark was applied. When a kit has a sanitized SVG logo, the mark previews on the live canvas for the session and is stamped bottom-right on pack PNGs. Logo SVG is never embedded in share URLs or manifests.
 
 ## Configuration and migrations
 
-Generator data is wrapped as `{ version, config }`. The current schema is version 10 (embedded resources, generation locks and cell edits, including locked text placements). Version 8 hashes and `pattern-creator-config:v8` localStorage still load. Reads accept legacy unwrapped data and older version wrappers, merge missing fields from defaults, clamp unsafe numeric values, upgrade known-slow factory motion timings, reject future schemas, and discard malformed branches. Share URLs support an optional `?view=1` chrome-free preview and omit default-equal fields.
+Generator data is wrapped as `{ version, config }`. The current schema is version 11 (Pixel Motion groups and states, on top of version 10's embedded resources, generation locks and cell edits, including locked text placements). Version 8 hashes and `pattern-creator-config:v8` localStorage still load. Reads accept legacy unwrapped data and older version wrappers, merge missing fields from defaults, clamp unsafe numeric values, upgrade known-slow factory motion timings, reject future schemas, and discard malformed branches. Share URLs support an optional `?view=1` chrome-free preview and omit default-equal fields.
+
+Pixel Motion documents follow one contract in `src/generator/pixel-motion-limits.ts`: at most 64 states, 256 groups and 1024 cells per group, offsets within ±31 columns and ±19 rows, Hold 0–30000 ms and Transition 50–30000 ms. The editor refuses edits beyond these limits, so anything it accepts survives save, reload and project export/import unchanged.
 
 Brand Kits use a separate local version-1 store. Imported SVG logos are limited to 50 KB, sanitized on import and reload, omitted from shared URLs and manifests, previewed on the live canvas for the session, and stamped as a corner mark on brand pack rasters.
 
@@ -115,7 +121,8 @@ Brand Kits use a separate local version-1 store. Imported SVG logos are limited 
 src/app/                 React workspace, panels, modes, export actions
 src/generator/           deterministic scene model and generation
 src/renderers/svg/       static SVG and seamless rendering
-src/renderers/animation/ deterministic timeline, animated SVG, WebM recording
+src/renderers/animation/ deterministic timeline, animated SVG, WebM recording, MP4 encoding
+src/renderers/motion/    continuous loops, tile cycle, pixel sequence evaluation
 src/brand-kit/           roles, persistence, SVG safety, formats, accessibility
 src/patterns/            pattern definitions and previews
 src/palettes/            built-in and custom palette management
@@ -150,7 +157,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `desktop-1920`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
-- Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/project JSON/Animated SVG/WebM downloads and PDF print view, portable resource round trips, invalid imports, recovery, cell editing and locks, favorite history, preview contexts, mobile/tablet navigation and overflow.
+- Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/project JSON/Animated SVG/WebM/MP4 downloads and PDF print view, Pixel Motion drawing, grouping, states, limits, playback and MP4 decoding, portable resource round trips, invalid imports, recovery, cell editing and locks, favorite history, preview contexts, mobile/tablet navigation and overflow.
 
 ## Local quality gate (Mac mini)
 

@@ -38,7 +38,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Create affiche un parcours collé en tête d’inspecteur : Look → Generate → Export. Hors Create, un fil Create › mode (Assets / Palettes / Brand / Compare) ramène au studio.
 - Create sépare le pack d’icônes (Still Phosphor / Live ItsHover) de l’apparition (Instant / Stagger). L’entrée Motion ne s’applique que si Appear = Stagger.
 - L’overlay dégradé s’édite sur une rampe de stops (ajout / suppression / glisser), pas une liste de champs.
-- Les exports animés disponibles sont le SVG autonome et le WebM navigateur ; le GIF est volontairement exclu.
+- Les exports animés disponibles sont le SVG autonome, le WebM navigateur et le MP4 H.264 1080p à 30 images/s ; le GIF est volontairement exclu.
 - Le Brand Kit local gère les rôles de couleurs, les logos SVG (preview session + marque coin TL/TR/BL/BR sur pack), les audits de contraste, les manifestes de formats et l’export ZIP multi-PNG + sidecar JSON, sans gonfler les URLs partagées.
 - Les contrôles first-class (Create, Advanced, Catalog, Asset Generator, Brand Kit select, Preview / Lab scrubbers) s’appuient sur Base UI ; les color pickers et champs texte restent natifs.
 - Distribution locale navigateur ; licence MIT. Aucune promesse commerciale hors du périmètre documenté ne doit être inventée.
@@ -54,6 +54,16 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Sauvegardes sans éviction automatique au 25e élément. Limite réelle : capacité de stockage du navigateur ; fichier de projet pour la copie portable.
 - Terminologie : Looks = directions visuelles ; Templates = réglages réutilisables ; Saved = créations complètes ; Variant history = essais de comparaison conservés.
 - Roadmap opérationnelle et preuves de cette intervention : `ROADMAP_IA_EFFORT.md` et `output/roadmap-2026-09-05/`.
+
+## Pixel Motion — octobre 2026
+
+- Éditeur de grille : dessin, gomme, recoloration, sélection et regroupement de cellules, à la souris, au toucher et au clavier.
+- Séquence d'états : ajout, duplication, réordonnancement et suppression ; poses, visibilité et couleur par état ; Hold, Transition, easing et stagger réglables.
+- Lecture, pause et scrub avec le même évaluateur déterministe que l'export ; `prefers-reduced-motion` laisse la lecture arrêtée.
+- Export MP4 de la séquence complète à 30 images/s, plafonné à 2 minutes ; le MP4 des animations classiques reste disponible sans séquence pixel active.
+- Limites partagées entre éditeur et schéma 11 : 64 états, 256 groupes, 1024 cellules par groupe, décalages ±31 × ±19. L'éditeur refuse au-delà, sans perte silencieuse à la réouverture.
+- Boucle continue Tile cycle ajoutée aux modes drift, breathe, rotate et parallax.
+- Restent à faire : exemples de séquences éditables, et décision produit sur la transition de couleur (aujourd'hui un changement net à mi-transition).
 
 ## Brand Commitments
 

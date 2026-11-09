@@ -563,3 +563,25 @@ test('moving a group stops at the persisted range and the pose survives reload',
   await page.reload();
   expect((await documentConfig(page)).pixelMotion).toEqual(moved.pixelMotion);
 });
+
+test('MP4 shows the sequence duration and refuses sequences over two minutes', async ({ page }) => {
+  const config = fixture();
+  config.pixelMotion.loop = false;
+  await boot(page, config);
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Format', exact: true }).selectOption('mp4');
+  await expect(page.getByText('1920 × 1080 px · 30 fps · H.264 · 1.5 s', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download MP4', exact: true })).toBeEnabled();
+
+  for (const state of config.pixelMotion.states) state.holdMs = 30_000;
+  config.pixelMotion.states = [0, 1, 2, 3, 4].map((index) => ({
+    ...structuredClone(config.pixelMotion.states[index % 2]!),
+    id: `long-${index}`,
+  }));
+  config.pixelMotion.activeStateId = 'long-0';
+  await boot(page, config);
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Format', exact: true }).selectOption('mp4');
+  await expect(page.getByText(/This sequence lasts 152\.0 s; MP4 export stops at 2 min\./u)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Download MP4', exact: true })).toBeDisabled();
+});

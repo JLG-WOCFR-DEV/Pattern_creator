@@ -5,7 +5,8 @@ import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../generator/types.js';
 import { getCanvasSize, fitGridToCanvas } from '../generator/grid.js';
 import { canExportWebM } from '../renderers/animation/webm.js';
-import { canExportMp4 } from '../renderers/animation/mp4-capabilities.js';
+import { getAnimationExportDurationMs } from '../renderers/animation/animated-svg.js';
+import { canExportMp4, formatVideoDuration, pixelMp4DurationError } from '../renderers/animation/mp4-capabilities.js';
 import { hasPixelSequence } from '../renderers/motion/pixel-sequence.js';
 import { getBrandPreviewLogo } from '../brand-kit/preview-logo.js';
 import { buttonStyles, inputStyles } from '../styles/components.stylex';
@@ -39,10 +40,11 @@ function exportUnavailable(
   actions: ExportActions,
   videoAvailable: boolean,
   mp4Available: boolean,
+  mp4Refusal: string | null,
 ): boolean {
   if ((format === 'animated-svg' || format === 'webm' || format === 'mp4') && !actions.hasAnimatedExport) return true;
   if (format === 'webm') return !videoAvailable;
-  if (format === 'mp4') return !mp4Available;
+  if (format === 'mp4') return !mp4Available || mp4Refusal !== null;
   return format === 'css' && !config.seamless.enabled;
 }
 
@@ -151,7 +153,9 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
   const height = Math.round(size.height * (raster ? scale : 1));
   const videoAvailable = canExportWebM();
   const mp4Available = canExportMp4();
-  const unavailable = exportUnavailable(format, config, actions, videoAvailable, mp4Available);
+  const videoDurationMs = getAnimationExportDurationMs(config);
+  const mp4Refusal = hasPixelSequence(config.pixelMotion) ? pixelMp4DurationError(videoDurationMs) : null;
+  const unavailable = exportUnavailable(format, config, actions, videoAvailable, mp4Available, mp4Refusal);
   const download = async () => {
     setError('');
     if (format === 'mp4' || format === 'webm' || format === 'png' || format === 'webp') {
@@ -214,7 +218,7 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
         {format === 'project'
           ? 'Includes settings, palette and imported motifs. Open this file to continue editing.'
           : format === 'mp4'
-            ? '1920 × 1080 px · 30 fps · H.264'
+            ? `1920 × 1080 px · 30 fps · H.264 · ${formatVideoDuration(videoDurationMs)}`
             : `${width} × ${height} px${format === 'svg' || format === 'animated-svg' ? ' · scalable vector' : ''}`}
       </p>
       {format === 'project' && getBrandPreviewLogo() && (
@@ -225,7 +229,9 @@ function ExportSettings({ config, actions }: { config: GeneratorConfig; actions:
       )}
       {unavailable && (
         <p {...stylex.props(studioStyles.hint)}>
-          Enable the required motion and use a browser with video encoding support.
+          {format === 'mp4' && mp4Refusal
+            ? mp4Refusal
+            : 'Enable the required motion and use a browser with video encoding support.'}
         </p>
       )}
       {busy && (

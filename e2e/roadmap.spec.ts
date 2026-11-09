@@ -225,7 +225,8 @@ test('mobile palette accepts spaces and partial hex input and supports arrow sel
   await list.getByRole('option').first().press('ArrowRight');
   await expect(list.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.screenshot({ path: 'output/roadmap-2026-09-05/mobile-palette-production.png' });
+  // The committed roadmap capture is evidence for that release; reruns write to test results.
+  await page.screenshot({ path: test.info().outputPath('mobile-palette-production.png') });
 });
 
 test('optional project logo is explicit and corruption recovers the previous creation', async ({ page }) => {

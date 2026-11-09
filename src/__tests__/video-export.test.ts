@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '../app/app-config.js';
 import { generateScene } from '../generator/generateScene.js';
 import { renderPixelMotionMp4 } from '../renderers/animation/mp4.js';
+import { pixelMp4DurationError } from '../renderers/animation/mp4-capabilities.js';
 import { abortable, waitForVideo, type VideoExportPhase } from '../renderers/animation/video-export.js';
 
 const encoder = vi.hoisted(() => ({
@@ -104,6 +105,20 @@ describe('video export lifecycle', () => {
     encoder.supported.mockResolvedValueOnce(false);
     await expect(renderPixelMotionMp4(generateScene(config), config)).rejects.toThrow(/H.264.*WebM/);
     expect(encoder.start).not.toHaveBeenCalled();
+  });
+
+  it('refuses a pixel sequence longer than two minutes before probing the encoder', async () => {
+    const config = fixture();
+    config.pixelMotion.states[0]!.holdMs = 30_000;
+    config.pixelMotion.states = Array.from({ length: 5 }, (_, index) => ({
+      ...structuredClone(config.pixelMotion.states[0]!),
+      id: `state-${index + 1}`,
+    }));
+    await expect(renderPixelMotionMp4(generateScene(config), config)).rejects.toThrow(
+      'This sequence lasts 152.8 s; MP4 export stops at 2 min. Shorten holds or transitions.',
+    );
+    expect(encoder.supported).not.toHaveBeenCalled();
+    expect(pixelMp4DurationError(120_000)).toBeNull();
   });
 
   it('interrupts an unresolved preparation promise immediately', async () => {

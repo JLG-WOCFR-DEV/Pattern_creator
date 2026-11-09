@@ -5,7 +5,7 @@ import { getAnimationExportDurationMs } from './animated-svg.js';
 import { createAnimationState } from './animation-state.js';
 import { createAnimationTimeline } from './timeline.js';
 import { renderSceneToSvg } from '../svg/SvgRenderer.js';
-import { MP4_WIDTH, MP4_HEIGHT, MP4_FPS, canExportMp4 } from './mp4-capabilities.js';
+import { MP4_WIDTH, MP4_HEIGHT, MP4_FPS, canExportMp4, pixelMp4DurationError } from './mp4-capabilities.js';
 import { VideoExportCapabilityError, VideoExportEncodingError } from './video-export-errors.js';
 import { loadVideoExporter } from './video-export-loader.js';
 import { throwIfAborted } from './video-export.js';
@@ -104,6 +104,8 @@ export async function renderPixelMotionMp4(
   if (!config.pixelMotion.enabled || config.pixelMotion.groups.length === 0)
     throw new VideoExportCapabilityError('mp4', 'Create and enable a pixel composition before exporting MP4.');
   const durationMs = getPixelSequenceDuration(config.pixelMotion);
+  const tooLong = pixelMp4DurationError(durationMs);
+  if (tooLong) throw new VideoExportCapabilityError('mp4', tooLong);
   return renderMp4Video(
     {
       width: MP4_WIDTH,
