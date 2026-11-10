@@ -309,6 +309,15 @@ export const workspaceStyles = stylex.create({
       minHeight: '44px',
     },
   },
+  lookKeepPalette: {
+    alignSelf: 'flex-start',
+    minHeight: '32px',
+    color: tokens.textDim,
+    cursor: 'pointer',
+    '@media (max-width: 800px)': {
+      minHeight: '44px',
+    },
+  },
   atmosphereRow: {
     display: 'grid',
     gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',

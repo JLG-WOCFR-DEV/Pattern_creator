@@ -70,7 +70,11 @@ describe('usage presets', () => {
     expect(first.config).toEqual(second.config);
     expect(source).toEqual(before);
     expect(first.config.seed).toBe('my-authored-seed');
-    expect(first.config.paletteId).toBe('signal-green');
+    // D1 (2026-11): a look applies its suggested palette unless the palette is locked.
+    expect(first.config.paletteId).toBe('cyber-sunset');
+    expect(applyUsagePreset(source, 'social-square', { lockedFields: ['paletteId'] }).config.paletteId).toBe(
+      'signal-green',
+    );
     expect(first.config.enabledPatterns).toEqual(['custom-pattern-a', 'custom-pattern-b']);
     expect(first.config.canvas).toMatchObject({ width: 1080, height: 1080, aspectRatio: '1:1' });
     expect(first.config.motion.reveal.recipe).toBe('radial-burst');

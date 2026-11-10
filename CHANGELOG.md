@@ -5,6 +5,10 @@
 - `npm run smoke` runs the whole unit suite instead of a hand-maintained list that had dropped 13 of the 71 test files.
 - README, `PRODUCT.md` and `scripts/local-ci.sh` now agree: `.github/workflows/ci.yml` exists, GitHub Actions is disabled on the repository, and the local gate is the reference.
 - Vitest workers start with `--no-experimental-webstorage`, which removes the Node `ExperimentalWarning: localStorage` noise from test runs.
+- Looks come in colour: each look suggests a palette and the matching canvas background, applied in one undo step (Mono stays monochrome). Five neutral palettes were added for the promised moods: Pastel Morning (Dawn), Warm Dusk (Sunset), Fresh Mint (Mint), Ink on Paper (Paper) and Frosted Glass (Glass); Neon uses Night Race. Every new palette reaches WCAG AA for icons (3:1) and text (4.5:1).
+- **Keep current palette** next to the looks keeps your palette while switching looks. It is a local preference, off by default, and separate from the Generate palette lock, which stays on by default. Look thumbnails follow it.
+- A blank profile opens on Dawn with Pastel Morning. Drafts, shared links and project files from 1.3.0 reopen unchanged, covered by fixtures written by the 1.3.0 code. Imported look packs still keep the current palette.
+- With the Generate palette lock off, variations now draw from 14 palettes, so a seed may land on a different palette than in 1.3.0; saved documents are unaffected.
 
 ## Unreleased — Pixel Motion, 2026-10/11
 

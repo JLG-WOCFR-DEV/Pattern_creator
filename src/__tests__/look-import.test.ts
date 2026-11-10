@@ -16,7 +16,8 @@ describe('look import', () => {
     source.seed = 'keep-me';
     source.paletteId = 'signal-green';
     const applied = applyLookPack(source, parsed.pack);
-    const direct = applyUsagePreset(source, 'soft-dawn');
+    // Look packs carry no palette, so they match a direct application with the palette kept.
+    const direct = applyUsagePreset(source, 'soft-dawn', { lockedFields: ['paletteId'] });
 
     expect(applied.config.seed).toBe('keep-me');
     expect(applied.config.paletteId).toBe('signal-green');

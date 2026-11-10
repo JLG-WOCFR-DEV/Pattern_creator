@@ -9,6 +9,7 @@ import type {
   SeamlessConfig,
   VisualDepthConfig,
 } from '../generator/types.js';
+import { getPalette } from '../palettes/palette-manager.js';
 import { maskConfig } from './masks.js';
 import { materialConfig } from './materials.js';
 
@@ -42,10 +43,12 @@ export type UsagePresetExportConstraints = {
 /**
  * Locks are paths into the patch below. A parent path (for example `motion`)
  * also locks all of its children. The presets intentionally do not include
- * `seed`, `paletteId`, or `enabledPatterns`, so applying one never replaces
- * a user's authored identity or pattern library by accident.
+ * `seed` or `enabledPatterns`, so applying one never replaces a user's
+ * authored identity or pattern library by accident. The suggested palette is
+ * applied unless `paletteId` is locked.
  */
 export type UsagePresetLock =
+  | 'paletteId'
   | 'canvas'
   | 'canvas.width'
   | 'canvas.height'
@@ -123,6 +126,8 @@ export type UsagePreset = {
   lookLabel: string;
   /** Accent swatch for the look card (CSS color). */
   lookSwatch: string;
+  /** Suggested built-in palette, applied with the look unless the palette is locked. */
+  paletteId?: string;
   patch: UsagePresetPatch;
   export: UsagePresetExportConstraints;
 };
@@ -157,6 +162,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Web Hero Loop',
     lookLabel: 'Hero',
     lookSwatch: 'linear-gradient(180deg, #93c5fd 0%, transparent 70%)',
+    paletteId: 'arctic-ops',
     description: 'Wide, legible motion for a landing-page hero or product header.',
     patch: {
       canvas: { width: 1920, height: 1080, aspectRatio: '16:9' },
@@ -210,6 +216,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Social Square',
     lookLabel: 'Social',
     lookSwatch: 'radial-gradient(circle, #c4b5fd 0%, transparent 70%)',
+    paletteId: 'cyber-sunset',
     description: 'A compact square composition tuned for feeds and share cards.',
     patch: {
       canvas: { width: 1080, height: 1080, aspectRatio: '1:1' },
@@ -260,6 +267,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Story',
     lookLabel: 'Story',
     lookSwatch: 'linear-gradient(160deg, #fda4af 0%, transparent 65%)',
+    paletteId: 'anti-gravity-archive',
     description: 'Portrait-first framing with a deliberate vertical rhythm for stories.',
     patch: {
       canvas: { width: 1080, height: 1920, aspectRatio: '9:16' },
@@ -310,6 +318,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Seamless Texture',
     lookLabel: 'Tile',
     lookSwatch: 'linear-gradient(90deg, #a7f3d0 0%, transparent 100%)',
+    paletteId: 'tau-ceti-fog',
     description: 'A repeat-safe tile with restrained motion and CSS background output.',
     patch: {
       canvas: { width: 1024, height: 1024, aspectRatio: '1:1' },
@@ -359,6 +368,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Motion Poster',
     lookLabel: 'Poster',
     lookSwatch: 'radial-gradient(circle at 30% 20%, #fde68a 0%, transparent 55%)',
+    paletteId: 'ag-league-poster',
     description: 'A tall editorial canvas with stronger reveal and transition choreography.',
     patch: {
       canvas: { width: 1440, height: 1800, aspectRatio: 'custom' },
@@ -412,6 +422,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Soft Dawn',
     lookLabel: 'Dawn',
     lookSwatch: 'linear-gradient(180deg, #bfdbfe 0%, #fef3c7 100%)',
+    paletteId: 'pastel-morning',
     description: 'Calm pastel hero atmosphere with a soft vertical wash.',
     patch: {
       canvas: { width: 1600, height: 900, aspectRatio: '16:9' },
@@ -464,6 +475,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Neon Night',
     lookLabel: 'Neon',
     lookSwatch: 'radial-gradient(circle, #a78bfa 0%, #0f172a 70%)',
+    paletteId: 'night-race-neon',
     description: 'Dark social frame with centre glow and punchy motion.',
     patch: {
       canvas: { width: 1080, height: 1080, aspectRatio: '1:1' },
@@ -517,6 +529,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Sunset Story',
     lookLabel: 'Sunset',
     lookSwatch: 'linear-gradient(135deg, #fb7185 0%, #fdba74 50%, transparent 100%)',
+    paletteId: 'warm-dusk',
     description: 'Warm 9:16 story with a diagonal sunset cast.',
     patch: {
       canvas: { width: 1080, height: 1920, aspectRatio: '9:16' },
@@ -566,6 +579,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Paper Grid',
     lookLabel: 'Paper',
     lookSwatch: 'linear-gradient(180deg, #f5f5f4 0%, #e7e5e4 100%)',
+    paletteId: 'ink-paper',
     description: 'Editorial print feel with quiet depth and paper-like shadow.',
     patch: {
       canvas: { width: 1400, height: 1000, aspectRatio: 'custom' },
@@ -617,6 +631,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Glass HUD',
     lookLabel: 'Glass',
     lookSwatch: 'linear-gradient(160deg, #bae6fd 0%, transparent 60%)',
+    paletteId: 'frosted-glass',
     description: 'Cool product UI mock with frosted atmosphere.',
     patch: {
       canvas: { width: 1440, height: 900, aspectRatio: '16:9' },
@@ -668,6 +683,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Mono Studio',
     lookLabel: 'Mono',
     lookSwatch: 'linear-gradient(180deg, #d4d4d8 0%, #71717a 100%)',
+    paletteId: 'monochrome',
     description: 'Portfolio black-and-white with restrained zinc atmosphere.',
     patch: {
       canvas: { width: 1600, height: 1200, aspectRatio: 'custom' },
@@ -719,6 +735,7 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
     name: 'Mint Seamless',
     lookLabel: 'Mint',
     lookSwatch: 'linear-gradient(90deg, #6ee7b7 0%, #a7f3d0 50%, transparent 100%)',
+    paletteId: 'fresh-mint',
     description: 'Fresh seamless tile with a whisper of mint atmosphere.',
     patch: {
       canvas: { width: 1024, height: 1024, aspectRatio: '1:1' },
@@ -768,6 +785,18 @@ const PRESETS: Record<UsagePresetId, UsagePreset> = {
 export const USAGE_PRESETS: readonly UsagePreset[] = Object.freeze(
   (Object.keys(PRESETS) as UsagePresetId[]).map((id) => PRESETS[id]),
 );
+
+/** Look applied to a blank profile (no draft, no shared link): coloured from the first visit. */
+export const FIRST_VISIT_LOOK_ID: UsagePresetId = 'soft-dawn';
+
+/**
+ * Starting document for a blank profile. `DEFAULT_CONFIG` itself stays the
+ * monochrome baseline because shared links and imports omit fields equal to
+ * it; changing it would recolour every 1.3.0 link that kept the default palette.
+ */
+export function createFirstVisitConfig(defaults: GeneratorConfig): GeneratorConfig {
+  return applyUsagePreset(defaults, FIRST_VISIT_LOOK_ID).config;
+}
 
 /** First-viewport Create looks. Keep Dawn, its listbox neighbor Neon, and e2e staples. */
 export const FEATURED_LOOK_IDS: readonly UsagePresetId[] = [
@@ -881,8 +910,8 @@ function mergeSection<T extends Record<string, unknown>>(
 
 /**
  * Applies a usage patch without mutating the source config. Only fields in a
- * preset's patch are changed; identity, palette, enabled patterns and text
- * remain untouched. When `visualDepth` / `backgroundMaterial` are authored on
+ * preset's patch, plus its suggested palette, are changed; identity, enabled
+ * patterns and text remain untouched. When `visualDepth` / `backgroundMaterial` are authored on
  * the preset they are applied wholesale (unless locked). Locked paths are
  * reported instead of being silently overwritten.
  */
@@ -925,6 +954,19 @@ export function applyUsagePreset(
       ),
     },
   };
+
+  if (definition.paletteId && definition.paletteId !== config.paletteId) {
+    if (isLocked('paletteId', locks)) {
+      skippedFields.push('paletteId');
+    } else {
+      const palette = getPalette(definition.paletteId);
+      next.paletteId = definition.paletteId;
+      next.resources = { ...config.resources, palette, icons: config.resources?.icons ?? [] };
+      // Empty cells show the canvas background; it follows the suggested palette.
+      next.canvas = { ...next.canvas, background: palette.colors.canvasBg };
+      appliedFields.push('paletteId');
+    }
+  }
 
   if (patch.visualDepth) {
     if (isLocked('visualDepth', locks)) {

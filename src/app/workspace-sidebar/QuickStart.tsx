@@ -12,6 +12,7 @@ import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
 import { applyMask, findMaskKindId, type MaskRecipeId } from '../masks.js';
 import { applyMaterial, findMaterialKindId, type MaterialRecipeId } from '../materials.js';
 import { applyPlacement } from '../placement.js';
+import { loadKeepLookPalette, lookApplicationLocks, saveKeepLookPalette } from '../look-palette-preference.js';
 import { remixConfig, type RemixKind } from '../remix.js';
 import { pushSeedHistory, type SeedHistoryEntry } from '../seed-history.js';
 import { completeOnboarding, hasCompletedOnboarding } from '../starter-templates.js';
@@ -64,6 +65,11 @@ export function QuickStart({
   const [copyStatus, setCopyStatus] = useState('');
   const [craftOpen, setCraftOpen] = useState(() => !window.matchMedia(COMPACT_CREATE_QUERY).matches);
   const [looksExpanded, setLooksExpanded] = useState(false);
+  const [keepPalette, setKeepPaletteState] = useState(loadKeepLookPalette);
+  const setKeepPalette = (keep: boolean) => {
+    saveKeepLookPalette(keep);
+    setKeepPaletteState(keep);
+  };
   const visibleLooks = looksForCreateGrid(looksExpanded, selectedPresetId);
   const focusPresetId = visibleLooks.some((preset) => preset.id === selectedPresetId)
     ? selectedPresetId
@@ -92,7 +98,8 @@ export function QuickStart({
 
   const applyPreset = (value: string) => {
     if (!isUsagePresetId(value)) return;
-    const application = applyUsagePreset(config, value);
+    // One commit: layout, atmosphere and suggested palette share a single undo step.
+    const application = applyUsagePreset(config, value, { lockedFields: lookApplicationLocks(keepPalette) });
     stopPlayback();
     setAnimationProgress(1);
     setCanvasPreset(CANVAS_PRESET_BY_USAGE[value]);
@@ -183,6 +190,8 @@ export function QuickStart({
           applyPreset,
           looksExpanded,
           setLooksExpanded,
+          keepPalette,
+          setKeepPalette,
           onOpenComparator,
           showSeamlessChrome,
           setSeamlessEnabled,

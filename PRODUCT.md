@@ -35,6 +35,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Les fonctionnalités existantes, les formats de configuration et les URLs partagées ne doivent pas être cassés par la refonte visuelle.
 - Le mode seamless fournit un aperçu 3×3 ainsi que des exports SVG, PNG, WebP et CSS ; bordures en mode `gutter` (1.0) ou `wrap` (dual-stamp).
 - Looks Create : matériaux de fond, masks/frames, atmosphère, remix de seed, historique de seeds, import/export de look pack, share `?view=1`.
+- Chaque look propose une palette (Mono reste monochrome) et le fond de canvas assorti, appliqués en une seule étape d'annulation. L'option locale « Keep current palette », désactivée par défaut, garde la palette en changeant de look ; elle est indépendante du verrou Palette de « Keep when generating ». Un profil vierge démarre sur Dawn en couleur ; brouillons, liens partagés et projets existants se rouvrent sans changement. Les look packs exportés ne contiennent pas la palette.
 - Create affiche un parcours collé en tête d’inspecteur : Look → Generate → Export. Hors Create, un fil Create › mode (Assets / Palettes / Brand / Compare) ramène au studio.
 - Create sépare le pack d’icônes (Still Phosphor / Live ItsHover) de l’apparition (Instant / Stagger). L’entrée Motion ne s’applique que si Appear = Stagger.
 - L’overlay dégradé s’édite sur une rampe de stops (ajout / suppression / glisser), pas une liste de champs.

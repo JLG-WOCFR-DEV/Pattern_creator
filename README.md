@@ -17,7 +17,7 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 ## Capabilities
 
 - Deterministic scene generation, undo/redo, local templates, saved creations, and shareable URLs (`?view=1` preview).
-- Twelve looks with atmosphere, background materials, frame masks, and per-layer opacity/blend.
+- Twelve looks with atmosphere, background materials, frame masks, per-layer opacity/blend and a suggested palette. A blank profile opens on Dawn in colour; **Keep current palette** (a local preference, off by default) keeps your palette while switching looks.
 - Remix + recent seeds, Variation Lab batch PNG, look pack import/export/copy.
 - Four-way variant comparison from one art direction.
 - Lazy-loaded Phosphor, Lucide, custom, and animated icon catalogs (Base UI filters).

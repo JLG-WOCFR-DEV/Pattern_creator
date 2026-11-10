@@ -1,0 +1,86 @@
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { it, vi } from 'vitest';
+import { DEFAULT_CONFIG } from '../app/app-config.js';
+import { applyUsagePreset, findMatchingUsagePresetId } from '../app/usage-presets.js';
+import type { GeneratorConfig } from '../generator/types.js';
+import { generateScene } from '../generator/generateScene.js';
+import { getPalette } from '../palettes/palette-manager.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
+import { wrapConfig } from '../templates/config-schema.js';
+import { CONFIG_STORAGE_KEY, loadConfig } from '../templates/config-persistence.js';
+import { captureDocument } from '../templates/document-resources.js';
+import { createProjectFile, parseProjectFile } from '../templates/project-file.js';
+import { decodeConfigFromUrl, encodeConfigToUrl } from '../templates/url-share.js';
+
+const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+const withPalette = (config: GeneratorConfig, paletteId: string): GeneratorConfig => ({
+  ...config,
+  paletteId,
+  resources: { ...config.resources, palette: getPalette(paletteId), icons: config.resources?.icons ?? [] },
+});
+const customPalette = {
+  id: 'custom-1700000000000',
+  name: 'Fixture custom',
+  colors: { ...getPalette('arctic-ops').colors, canvasBg: '#123456', accentA: '#FF00AA' },
+};
+
+it('writes 1.3.0 fixtures', () => {
+  const data = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+    removeItem: (key: string) => data.delete(key),
+  });
+  vi.stubGlobal('window', {
+    location: { origin: 'https://studio.test', pathname: '/', hash: '', search: '' },
+    history: { replaceState() {} },
+  });
+  const documents: Record<string, GeneratorConfig> = {
+    'default-monochrome': DEFAULT_CONFIG,
+    'first-visit-dawn': applyUsagePreset(DEFAULT_CONFIG, 'soft-dawn').config,
+    'neon-custom-palette': {
+      ...applyUsagePreset({ ...DEFAULT_CONFIG, seed: 'fixture-neon' }, 'neon-night').config,
+      paletteId: customPalette.id,
+      resources: { palette: customPalette, icons: [] },
+    },
+    'mint-cyber-sunset': {
+      ...withPalette(applyUsagePreset({ ...DEFAULT_CONFIG, seed: 'fixture-mint' }, 'mint-seamless').config, 'cyber-sunset'),
+      generationLocks: { format: true, palette: false, patterns: true, placement: false },
+    },
+    'mono-text-locks': {
+      ...applyUsagePreset({ ...DEFAULT_CONFIG, seed: 'fixture-mono' }, 'mono-studio').config,
+      text: { ...DEFAULT_CONFIG.text, enabled: true, value: 'FIXTURE' },
+      generationLocks: { format: true, palette: true, patterns: false, placement: true },
+    },
+  };
+  const out: Record<string, unknown> = {};
+  for (const [name, config] of Object.entries(documents)) {
+    const link = encodeConfigToUrl(config, { defaults: DEFAULT_CONFIG })!;
+    const shareHash = new URL(link).hash.slice(1);
+    const projectFile = JSON.stringify(createProjectFile(config));
+    const draft = JSON.stringify(wrapConfig(captureDocument(config)));
+    (window as unknown as { location: { hash: string } }).location.hash = `#${shareHash}`;
+    const fromShare = decodeConfigFromUrl(DEFAULT_CONFIG)!;
+    const fromProject = parseProjectFile(projectFile, DEFAULT_CONFIG).config;
+    data.clear();
+    data.set(CONFIG_STORAGE_KEY, draft);
+    const fromDraft = loadConfig(DEFAULT_CONFIG)!;
+    const expect = (reopened: GeneratorConfig) => ({
+      paletteId: reopened.paletteId,
+      lookId: findMatchingUsagePresetId(reopened) ?? null,
+      configSha256: sha(JSON.stringify(reopened)),
+      svgSha256: sha(renderSettledExportSvg(generateScene(reopened), reopened)),
+    });
+    out[name] = {
+      shareHash,
+      projectFile,
+      draft,
+      expected: { share: expect(fromShare), project: expect(fromProject), draft: expect(fromDraft) },
+    };
+  }
+  writeFileSync(
+    '/Volumes/Dev/Code/Pattern_creator/src/__tests__/fixtures/documents-1.3.0.json',
+    `${JSON.stringify({ generatedFrom: '3be7f81 (1.3.0, schema 11)', documents: out }, null, 2)}\n`,
+  );
+});

@@ -214,7 +214,7 @@ Brand Kit is a contextual workspace section, not a global chrome layer. It group
 
 The 64px top bar carries Generate, Save, Saved and Export in a fixed order. Mobile keeps this bar and the 56px Preview/Controls navigation visible. Export is a viewport-constrained popover with native format/scale selects and explicit labels. Its controls do not change position based on the selected look.
 
-Look cards use generated thumbnails in the active palette. The compact Create header includes a small live preview; its measured height drives anchor offsets. Palette choices become a horizontal strip below 800px, with one outer vertical scroll. Palette/Brand modes retain a preview on both device classes and Brand has a preview-format selector.
+Look cards use generated thumbnails in each look's suggested palette, or in the active palette when **Keep current palette** is on. The compact Create header includes a small live preview; its measured height drives anchor offsets. Palette choices become a horizontal strip below 800px, with one outer vertical scroll. Palette/Brand modes retain a preview on both device classes and Brand has a preview-format selector.
 
 Artwork controls expose preview contexts and cell editing. A selected cell has a two-tone outline; keyboard arrows, Home/End and Enter/Space operate the SVG motifs. The cell panel is bounded by the canvas viewport. Editing settles playback. Context mockups are clearly previews and leave downloads unchanged.
 

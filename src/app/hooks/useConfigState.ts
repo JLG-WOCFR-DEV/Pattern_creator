@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GeneratorConfig, SceneSpec } from '../../generator/types.js';
 import { generateScene } from '../../generator/generateScene.js';
-import { applyUsagePreset } from '../usage-presets.js';
+import { createFirstVisitConfig } from '../usage-presets.js';
 import {
   generateSceneWithPacks,
   iconPacksReadyForConfig,
@@ -34,7 +34,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const [sharedConfig] = useState(() => decodeConfigFromUrl(defaultConfig));
   const fromSharedLink = sharedConfig !== null;
   const [initialConfig] = useState<GeneratorConfig>(() => {
-    const initial = sharedConfig ?? loadConfig(defaultConfig) ?? applyUsagePreset(defaultConfig, 'soft-dawn').config;
+    const initial = sharedConfig ?? loadConfig(defaultConfig) ?? createFirstVisitConfig(defaultConfig);
     syncImportedPatterns();
     void ensureIconPacksForConfig(initial);
     return initial;

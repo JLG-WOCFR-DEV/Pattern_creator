@@ -3,6 +3,7 @@ import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../../generator/types.js';
 import { buttonStyles } from '../../styles/components.stylex';
+import { studioStyles } from '../../styles/studio.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import type { IconMode } from '../icon-mode.js';
 import { USAGE_PRESETS, type UsagePreset, type UsagePresetId } from '../usage-presets.js';
@@ -35,6 +36,8 @@ type QuickStartPrimaryProps = {
   applyPreset: (id: string) => void;
   looksExpanded: boolean;
   setLooksExpanded: Dispatch<SetStateAction<boolean>>;
+  keepPalette: boolean;
+  setKeepPalette: (keep: boolean) => void;
   onOpenComparator: () => void;
   showSeamlessChrome: boolean;
   setSeamlessEnabled: (enabled: boolean) => void;
@@ -53,6 +56,8 @@ export function QuickStartPrimary({
   applyPreset,
   looksExpanded,
   setLooksExpanded,
+  keepPalette,
+  setKeepPalette,
   onOpenComparator,
   showSeamlessChrome,
   setSeamlessEnabled,
@@ -157,7 +162,7 @@ export function QuickStartPrimary({
                 onClick={() => applyPreset(preset.id)}
                 {...stylex.props(workspaceStyles.lookCard, active && workspaceStyles.lookCardActive)}
               >
-                <LookThumbnail config={config} preset={preset} />
+                <LookThumbnail config={config} preset={preset} keepPalette={keepPalette} />
                 <span {...stylex.props(workspaceStyles.lookCardName)}>{preset.lookLabel}</span>
               </button>
             );
@@ -171,10 +176,21 @@ export function QuickStartPrimary({
         >
           {looksExpanded ? 'Fewer looks' : `All ${USAGE_PRESETS.length} looks`}
         </button>
+        <label {...stylex.props(studioStyles.check, workspaceStyles.lookKeepPalette)}>
+          <input
+            id="look-keep-palette"
+            type="checkbox"
+            checked={keepPalette}
+            onChange={(event) => setKeepPalette(event.target.checked)}
+          />
+          Keep current palette
+        </label>
         <p {...stylex.props(workspaceStyles.lookDescription)}>
           {selectedPreset
             ? `${selectedPreset.description} Best export: ${exportLabel(selectedPreset.export.recommendedFormat)}.`
-            : 'Pick a look for format, motion, and atmosphere — palette and seed stay yours.'}
+            : keepPalette
+              ? 'Pick a look for format, motion, and atmosphere — palette and seed stay yours.'
+              : 'Pick a look for format, motion, atmosphere, and palette — your seed stays yours.'}
         </p>
       </div>
 
