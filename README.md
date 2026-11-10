@@ -57,24 +57,24 @@ The development server is Vite. Agents working in this repository must manage pe
 
 ## Commands
 
-| Command                  | Purpose                                                              |
-| ------------------------ | -------------------------------------------------------------------- |
-| `npm run dev`            | Start the Vite development server                                    |
-| `npm run build`          | Type-check and build `dist/`                                         |
-| `npm test`               | Run the Vitest suite once                                            |
-| `npm run lint`           | Run Oxlint diagnostics                                               |
-| `npm run lint:all`       | Zero-warning release gate for correctness and suspicious-code rules  |
-| `npm run lint:advisory`  | Non-blocking pedantic, complexity, and performance suggestions       |
-| `npm run format:check`   | Verify dprint formatting                                             |
-| `npm run check`          | Build, test, lint, and format-check                                  |
-| `npm run smoke`          | Fast unit invariants (motion, export, schema, generator, lazy packs) |
-| `npm run smoke:e2e`      | Production-bundle Playwright smoke at desktop/1920/tablet/mobile     |
-| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                   |
-| `npm run smoke:all`      | Unit smoke + Playwright e2e                                          |
-| `npm run screenshots`    | R5.2 canvas pixel gate (not part of smoke:e2e)                       |
-| `npm run check:release`  | Full check + smoke:all (release gate)                                |
-| `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`                 |
-| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                     |
+| Command                  | Purpose                                                               |
+| ------------------------ | --------------------------------------------------------------------- |
+| `npm run dev`            | Start the Vite development server                                     |
+| `npm run build`          | Type-check and build `dist/`                                          |
+| `npm test`               | Run the Vitest suite once                                             |
+| `npm run lint`           | Run Oxlint diagnostics                                                |
+| `npm run lint:all`       | Zero-warning release gate for correctness and suspicious-code rules   |
+| `npm run lint:advisory`  | Non-blocking pedantic, complexity, and performance suggestions        |
+| `npm run format:check`   | Verify dprint formatting                                              |
+| `npm run check`          | Build, test, lint, and format-check                                   |
+| `npm run smoke`          | Whole unit suite (every `src/__tests__/*.test.ts`, never a hand list) |
+| `npm run smoke:e2e`      | Production-bundle Playwright smoke at desktop/1920/tablet/mobile      |
+| `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                    |
+| `npm run smoke:all`      | Unit smoke + Playwright e2e                                           |
+| `npm run screenshots`    | R5.2 canvas pixel gate (not part of smoke:e2e)                        |
+| `npm run check:release`  | Full check + smoke:all (release gate)                                 |
+| `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`                  |
+| `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                      |
 
 Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
 
@@ -145,7 +145,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 ## Release procedure
 
 1. Run `npm ci` from a clean dependency install.
-2. Run `npm audit`, then `npm run check:release` (or `npm run local-ci`). For interactive work, point `PLAYWRIGHT_BASE_URL` at a Portly-managed production preview; CI starts its own ephemeral preview.
+2. Run `npm audit`, then `npm run check:release` (or `npm run local-ci`). Point `PLAYWRIGHT_BASE_URL` at a Portly-managed production preview.
 3. Run `npm run matrix:v1.2` and review `output/playwright/v1.2/index.html` (Create/Dawn default, Sunset, Seamless wrap, Variation Lab, Brand Kit × light/dark desktop, plus 768 preview, 390 controls, and canvas crops).
 4. Rebuild `dist/` and smoke-test keyboard focus and reduced motion.
 5. Verify cold-load catalog chunks, static/seamless/animated exports, share URL reload, and Brand Kit local persistence.
@@ -153,7 +153,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 ### Playwright e2e notes
 
-- On macOS, start or reuse a healthy Portly-managed development or preview server and pass `PLAYWRIGHT_BASE_URL` to Playwright. Tests never start a local server themselves. Linux CI alone provisions a disposable preview fixture for its test run.
+- On macOS, start or reuse a healthy Portly-managed development or preview server and pass `PLAYWRIGHT_BASE_URL` to Playwright. Tests never start a local server themselves. Only the Linux runner of `.github/workflows/ci.yml` provisions a disposable preview fixture, and that workflow does not run while GitHub Actions is disabled (see below).
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `desktop-1920`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
@@ -161,7 +161,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 ## Local quality gate (Mac mini)
 
-GitHub Actions runs the unit/build/format gate and the production-bundle browser matrix on every push and pull request. The Mac mini remains the reference machine for screenshot baselines and nightly checks.
+The reference quality gate is local. `.github/workflows/ci.yml` still describes a unit/build/format job and a production-bundle browser job, but GitHub Actions is disabled on the repository (last run: 5 September 2026), so nothing runs on push or pull request. Re-enabling Actions is a repository setting for a maintainer, not for an agent. Until then, run `npm run check` (or `npm run local-ci`) before pushing; the Mac mini is also the reference machine for screenshot baselines.
 
 | Mechanism             | What it runs                                            | When                                   |
 | --------------------- | ------------------------------------------------------- | -------------------------------------- |

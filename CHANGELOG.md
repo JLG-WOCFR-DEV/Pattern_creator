@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — improvement plan, 2026-11
+
+- `npm run smoke` runs the whole unit suite instead of a hand-maintained list that had dropped 13 of the 71 test files.
+- README, `PRODUCT.md` and `scripts/local-ci.sh` now agree: `.github/workflows/ci.yml` exists, GitHub Actions is disabled on the repository, and the local gate is the reference.
+- Vitest workers start with `--no-experimental-webstorage`, which removes the Node `ExperimentalWarning: localStorage` noise from test runs.
+
 ## Unreleased — Pixel Motion, 2026-10/11
 
 - Added Pixel Motion: grid authoring of pixel groups, state sequences with hold, transition, easing and stagger, playback and scrubbing, project and draft persistence (schema 11), and 1080p / 30 fps H.264 MP4 export of the sequence.
