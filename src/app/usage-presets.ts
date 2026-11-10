@@ -955,16 +955,22 @@ export function applyUsagePreset(
     },
   };
 
-  if (definition.paletteId && definition.paletteId !== config.paletteId) {
+  if (definition.paletteId) {
     if (isLocked('paletteId', locks)) {
       skippedFields.push('paletteId');
     } else {
       const palette = getPalette(definition.paletteId);
-      next.paletteId = definition.paletteId;
-      next.resources = { ...config.resources, palette, icons: config.resources?.icons ?? [] };
-      // Empty cells show the canvas background; it follows the suggested palette.
-      next.canvas = { ...next.canvas, background: palette.colors.canvasBg };
-      appliedFields.push('paletteId');
+      if (definition.paletteId !== config.paletteId) {
+        next.paletteId = definition.paletteId;
+        next.resources = { ...config.resources, palette, icons: config.resources?.icons ?? [] };
+        appliedFields.push('paletteId');
+      }
+      // Empty cells show the canvas background; it follows the suggested palette,
+      // even when the palette itself was already selected.
+      if (next.canvas.background !== palette.colors.canvasBg) {
+        next.canvas = { ...next.canvas, background: palette.colors.canvasBg };
+        appliedFields.push('canvas.background');
+      }
     }
   }
 

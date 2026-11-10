@@ -91,6 +91,17 @@ describe('look palettes', () => {
     expect(source).toEqual(DEFAULT_CONFIG);
   });
 
+  it('sets the matching background even when the palette is already the suggested one', () => {
+    const base: GeneratorConfig = {
+      ...applyUsagePreset(DEFAULT_CONFIG, 'soft-dawn').config,
+      paletteId: 'warm-dusk',
+      resources: { palette: getPalette('warm-dusk'), icons: [] },
+    };
+    const result = applyUsagePreset(base, 'sunset-story');
+    expect(result.config.paletteId).toBe('warm-dusk');
+    expect(result.config.canvas.background).toBe(getPalette('warm-dusk').colors.canvasBg);
+  });
+
   it('keeps the current palette and imported icons when the palette is locked', () => {
     const base: GeneratorConfig = {
       ...DEFAULT_CONFIG,

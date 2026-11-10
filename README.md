@@ -30,7 +30,7 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 
 ## Creation workflow
 
-A permanent **Generate / Save / Saved / Export** bar remains accessible in every mode. Looks display actual thumbnails. Palette and Brand editing keep a preview visible; mobile palette choices scroll horizontally. Entrance playback, automatic variants and continuous motion have separate, explicit controls.
+A permanent **Generate / Save / Saved / Export** bar remains accessible in every mode. Looks display actual thumbnails, cached and re-rendered only when the image changes; the six extra looks render when **All 12 looks** opens. Palette and Brand editing keep a preview visible; mobile palette choices scroll horizontally. Entrance playback, automatic variants and continuous motion have separate, explicit controls.
 
 - **Project file:** export `.pattern.json` with settings, palette and imported motifs, then use **Open project file…** to continue elsewhere. The preview logo is optional and included only by checking its export option; it remains a session preview after import. Invalid imports leave the current creation untouched. A previous valid local document is kept for automatic recovery.
 - **Keep when generating:** lock format, palette, motif selection or placement. Placement retains motif and text rectangles and requires the current format. Generate and Compare respect these locks.

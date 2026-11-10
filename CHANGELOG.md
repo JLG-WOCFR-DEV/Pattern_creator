@@ -9,6 +9,8 @@
 - **Keep current palette** next to the looks keeps your palette while switching looks. It is a local preference, off by default, and separate from the Generate palette lock, which stays on by default. Look thumbnails follow it.
 - A blank profile opens on Dawn with Pastel Morning. Drafts, shared links and project files from 1.3.0 reopen unchanged, covered by fixtures written by the 1.3.0 code. Imported look packs still keep the current palette.
 - With the Generate palette lock off, variations now draw from 14 palettes, so a seed may land on a different palette than in 1.3.0; saved documents are unaffected.
+- Look thumbnails re-render only when their image changes (seed, motifs, icon pack, text, cell edits, or the palette when it is kept). Motion and Craft sliders, Generate locks and, with the toggle off, palette changes no longer trigger any thumbnail work. Renders are cached (48 entries), run one at a time, and a request superseded before it starts is dropped; the previous image stays until the new one is ready. The six collapsed looks render only when **All 12 looks** opens, and reopening the grid is served from cache.
+- Fixed: a look whose palette was already selected now still applies its matching canvas background.
 
 ## Unreleased — Pixel Motion, 2026-10/11
 
