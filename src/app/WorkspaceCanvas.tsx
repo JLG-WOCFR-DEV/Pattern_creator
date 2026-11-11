@@ -1,5 +1,6 @@
 import type { ConfigEditLifecycle } from './config-edit-transaction.js';
-import { lazy, Suspense, useCallback, useState, useSyncExternalStore } from 'react';
+import { Suspense, useCallback, useState, useSyncExternalStore } from 'react';
+import { ErrorBoundary, retryableLazy } from './components/ErrorBoundary.js';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
@@ -21,9 +22,12 @@ import { ContextPreview, type PreviewContext } from './ContextPreview.js';
 import { VariantComparator } from './VariantComparator.js';
 import type { AppMode, MobileView } from './workspace-types.js';
 
-const AssetGenerator = lazy(() => import('./AssetGenerator.js').then((module) => ({ default: module.AssetGenerator })));
-const PaletteEditor = lazy(() => import('./PaletteEditor.js').then((module) => ({ default: module.PaletteEditor })));
-const BrandKitSurface = lazy(() => import('./BrandKit.js').then((module) => ({ default: module.BrandKitSurface })));
+const assetGenerator = retryableLazy(() => import('./AssetGenerator.js').then((module) => module.AssetGenerator));
+const paletteEditor = retryableLazy(() => import('./PaletteEditor.js').then((module) => module.PaletteEditor));
+const brandKit = retryableLazy(() => import('./BrandKit.js').then((module) => module.BrandKitSurface));
+const AssetGeneratorSurface = assetGenerator.Surface;
+const PaletteEditorSurface = paletteEditor.Surface;
+const BrandKitPanel = brandKit.Surface;
 
 interface WorkspaceCanvasProps {
   activePaletteId: string;
@@ -42,6 +46,8 @@ interface WorkspaceCanvasProps {
   transport?: Omit<TransportProps, 'config' | 'palette'>;
   onCloseComparator: () => void;
   onClosePaletteEditor: () => void;
+  /** Leave a failed surface: back to the Create canvas. */
+  onBackToCreate: () => void;
   onPaletteChange: (palette?: SceneSpec['palette']) => void;
   onCopySeed: () => void;
   onStatusMessage?: (message: string) => void;
@@ -66,6 +72,7 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
     onChooseVariant,
     onCloseComparator,
     onClosePaletteEditor,
+    onBackToCreate,
     onPaletteChange,
     onSelectPalette,
     onStatusMessage,
@@ -93,15 +100,23 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
       )}
       {mode === 'asset-generator' && (
         <div {...stylex.props(assetGeneratorContainerStyles.container)}>
-          <Suspense
-            fallback={
-              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
-                Loading assets…
-              </div>
-            }
+          <ErrorBoundary
+            kind="surface"
+            name="Asset Generator"
+            onRetry={assetGenerator.retry}
+            onLeave={onBackToCreate}
+            leaveLabel="Back to Create"
           >
-            <AssetGenerator paletteId={config.paletteId} />
-          </Suspense>
+            <Suspense
+              fallback={
+                <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                  Loading assets…
+                </div>
+              }
+            >
+              <AssetGeneratorSurface paletteId={config.paletteId} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
       {mode === 'palette-editor' && (
@@ -113,21 +128,29 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
               {...stylex.props(studioStyles.mobileMini)}
             />
           </div>
-          <Suspense
-            fallback={
-              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
-                Loading palettes…
-              </div>
-            }
+          <ErrorBoundary
+            kind="surface"
+            name="Palette Editor"
+            onRetry={paletteEditor.retry}
+            onLeave={onBackToCreate}
+            leaveLabel="Back to Create"
           >
-            <PaletteEditor
-              activePaletteId={activePaletteId}
-              activePalette={scene.palette}
-              onSelect={onSelectPalette}
-              onChange={onPaletteChange}
-              onClose={onClosePaletteEditor}
-            />
-          </Suspense>
+            <Suspense
+              fallback={
+                <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                  Loading palettes…
+                </div>
+              }
+            >
+              <PaletteEditorSurface
+                activePaletteId={activePaletteId}
+                activePalette={scene.palette}
+                onSelect={onSelectPalette}
+                onChange={onPaletteChange}
+                onClose={onClosePaletteEditor}
+              />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
       {mode === 'brand-kit' && (
@@ -139,15 +162,23 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
               {...stylex.props(studioStyles.mobileMini)}
             />
           </div>
-          <Suspense
-            fallback={
-              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
-                Loading brand kit…
-              </div>
-            }
+          <ErrorBoundary
+            kind="surface"
+            name="Brand Kit"
+            onRetry={brandKit.retry}
+            onLeave={onBackToCreate}
+            leaveLabel="Back to Create"
           >
-            <BrandKitSurface onSelectPalette={onSelectPalette} sceneConfig={config} />
-          </Suspense>
+            <Suspense
+              fallback={
+                <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                  Loading brand kit…
+                </div>
+              }
+            >
+              <BrandKitPanel onSelectPalette={onSelectPalette} sceneConfig={config} />
+            </Suspense>
+          </ErrorBoundary>
         </div>
       )}
     </main>

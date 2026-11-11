@@ -4,6 +4,7 @@ import { Dialog } from '@base-ui/react/dialog';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig } from '../generator/types.js';
 import { DEFAULT_CONFIG } from './app-config.js';
+import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { GALLERY_TAGS, type GalleryTag } from '../templates/gallery-tags.js';
 import {
   loadGallery,
@@ -65,6 +66,7 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [state, updateState] = useReducer(galleryReducer, undefined, createGalleryState);
+  useCollectionRefresh('gallery', () => updateState({ snapshots: loadGallery(DEFAULT_CONFIG) }));
   const { filterTag, pendingDelete, saveError, saveName, showSave, snapshots } = state;
 
   useEffect(() => {

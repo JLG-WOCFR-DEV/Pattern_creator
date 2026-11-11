@@ -14,6 +14,7 @@ import { useComparisonExport } from './ComparisonExportContext.js';
 import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
 import { DEFAULT_CONFIG } from './app-config.js';
+import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { generateVariation } from '../generator/variation.js';
 import {
   deleteSavedVariant,
@@ -59,6 +60,7 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
   const { exporting, feedback, start, cancel, setItems } = useComparisonExport();
   const [round, setRound] = useState(0);
   const [records, setRecords] = useState(() => loadVariantHistory(DEFAULT_CONFIG));
+  useCollectionRefresh('variants', () => setRecords(loadVariantHistory(DEFAULT_CONFIG)));
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const comparisonBase = useMemo(
     () => (round ? generateVariation(config, `${config.seed}-set${round}`) : config),

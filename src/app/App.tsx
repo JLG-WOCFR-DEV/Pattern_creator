@@ -35,6 +35,8 @@ import {
 import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
 import { ComparisonExportProvider } from './ComparisonExportContext.js';
 import { useWorkspaceBindings } from './hooks/useWorkspaceBindings.js';
+import { COLLECTION_LABELS, subscribeExternalStorage } from './storage-sync.js';
+import { resilienceStyles } from '../styles/resilience.stylex';
 
 function App() {
   return (
@@ -85,6 +87,14 @@ function WorkspaceApp() {
   useEffect(() => {
     if (wasConfigRecovered()) notify('Your previous creation was recovered from the backup.');
   }, [notify]);
+  useEffect(
+    () =>
+      subscribeExternalStorage((change) => {
+        if (change.kind === 'collection')
+          notify(`${COLLECTION_LABELS[change.collection]} changed in another tab. Lists here now show it.`);
+      }),
+    [notify],
+  );
   const { activePalette, tileSize, previewRepeats, mountKey, seamlessPreviewSvg, gallerySvg, contextSvg } =
     useCreationPreview(state, previewConfig);
   const exports = useExportActions(
@@ -166,6 +176,7 @@ function WorkspaceApp() {
     },
     onCloseComparator: workspace.closeComparator,
     onClosePaletteEditor: () => workspace.setMode('live'),
+    onBackToCreate: () => workspace.setMode('live'),
     onPaletteChange: (palette) => {
       if (!palette) return;
       const current = state.configRef.current;
@@ -271,6 +282,23 @@ function WorkspaceApp() {
             }
           }}
         />
+      )}
+      {state.externalDraft && !shareView && (
+        <section
+          role="alert"
+          aria-label="Changed in another tab"
+          {...stylex.props(resilienceStyles.banner, resilienceStyles.floatingBanner)}
+        >
+          <p {...stylex.props(resilienceStyles.bannerText)}>
+            This creation was changed in another tab. Edits made here are not saved until you choose.
+          </p>
+          <Button {...stylex.props(buttonStyles.base, buttonStyles.primary)} onClick={state.loadExternalDraft}>
+            Load the other tab's version
+          </Button>
+          <Button {...stylex.props(buttonStyles.base)} onClick={state.keepLocalDraft}>
+            Keep this version
+          </Button>
+        </section>
       )}
       <div
         {...stylex.props(appStyles.app, !shareView && studioStyles.content, shareView && workspaceStyles.shareViewApp)}

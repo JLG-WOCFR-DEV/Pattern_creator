@@ -9,12 +9,19 @@ import {
   syncImportedPatterns,
 } from '../icon-pack-runtime.js';
 import { loadConfig, saveConfig } from '../../templates/config-persistence.js';
+import { externalDraft as readExternalDraft, subscribeExternalStorage } from '../storage-sync.js';
 import { clearUrlHash, decodeConfigFromUrl, isShareViewMode } from '../../templates/url-share.js';
 import { pushHistory, takeRedo, takeUndo } from '../config-history.js';
 import { createConfigEditTransaction, requiresSceneRegeneration } from '../config-edit-transaction.js';
 
 export interface ConfigState {
   fromSharedLink: boolean;
+  /** Another tab saved a different draft; this tab's saves are held until the user chooses. */
+  externalDraft: GeneratorConfig | null;
+  /** Load the other tab's draft as one undoable edit. */
+  loadExternalDraft: () => void;
+  /** Keep this tab's document; the other tab's draft becomes the recovery copy. */
+  keepLocalDraft: () => void;
   canRedo: boolean;
   canUndo: boolean;
   beginConfigEdit: () => void;
@@ -49,6 +56,12 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   const sceneTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sceneGenRef = useRef(0);
   const [configEdit] = useState(createConfigEditTransaction);
+  const [externalDraft, setExternalDraft] = useState<GeneratorConfig | null>(null);
+  const holdSavesRef = useRef(false);
+  /** Never overwrite another tab's draft silently: while a conflict is open, nothing is written. */
+  const persist = useCallback((next: GeneratorConfig) => {
+    if (!holdSavesRef.current) saveConfig(next);
+  }, []);
 
   const applyGeneratedScene = useCallback((next: GeneratorConfig) => {
     const token = ++sceneGenRef.current;
@@ -69,9 +82,9 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
   useEffect(() => {
     // Viewing a shared creation must not replace the recipient's local draft.
     if (fromSharedLink && !isShareViewMode()) clearUrlHash();
-    else if (!fromSharedLink) saveConfig(configRef.current);
+    else if (!fromSharedLink) persist(configRef.current);
     return () => clearTimeout(sceneTimerRef.current);
-  }, [fromSharedLink]);
+  }, [fromSharedLink, persist]);
 
   useEffect(() => {
     if (iconPacksReadyForConfig(configRef.current)) return;
@@ -84,7 +97,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
       if (!configEdit.active) {
         setHistory((items) => pushHistory(items, previous));
         setFuture([]);
-        saveConfig(next);
+        persist(next);
       }
       configRef.current = next;
       setConfig(next);
@@ -93,7 +106,7 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
         sceneTimerRef.current = setTimeout(() => applyGeneratedScene(next), 16);
       }
     },
-    [applyGeneratedScene, configEdit],
+    [applyGeneratedScene, configEdit, persist],
   );
 
   const beginConfigEdit = useCallback(() => {
@@ -105,8 +118,8 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     if (baseline === null || baseline === configRef.current) return;
     setHistory((items) => pushHistory(items, baseline));
     setFuture([]);
-    saveConfig(configRef.current);
-  }, [configEdit]);
+    persist(configRef.current);
+  }, [configEdit, persist]);
 
   const cancelConfigEdit = useCallback(() => {
     const baseline = configEdit.cancel();
@@ -114,9 +127,9 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     clearTimeout(sceneTimerRef.current);
     configRef.current = baseline;
     setConfig(baseline);
-    saveConfig(baseline);
+    persist(baseline);
     applyGeneratedScene(baseline);
-  }, [applyGeneratedScene, configEdit]);
+  }, [applyGeneratedScene, configEdit, persist]);
 
   const undo = useCallback(() => {
     const next = takeUndo(historyRef.current, futureRef.current, configRef.current);
@@ -126,9 +139,9 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     setFuture(next.future);
     configRef.current = next.current;
     setConfig(next.current);
-    saveConfig(next.current);
+    persist(next.current);
     applyGeneratedScene(next.current);
-  }, [applyGeneratedScene]);
+  }, [applyGeneratedScene, persist]);
 
   const redo = useCallback(() => {
     const next = takeRedo(historyRef.current, futureRef.current, configRef.current);
@@ -138,9 +151,34 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
     setFuture(next.future);
     configRef.current = next.current;
     setConfig(next.current);
-    saveConfig(next.current);
+    persist(next.current);
     applyGeneratedScene(next.current);
-  }, [applyGeneratedScene]);
+  }, [applyGeneratedScene, persist]);
+
+  useEffect(() => {
+    if (fromSharedLink) return;
+    return subscribeExternalStorage((change) => {
+      if (change.kind !== 'draft') return;
+      const other = readExternalDraft(change.value, configRef.current, defaultConfig);
+      if (!other) return;
+      holdSavesRef.current = true;
+      setExternalDraft(other);
+    });
+  }, [defaultConfig, fromSharedLink]);
+
+  const loadExternalDraft = useCallback(() => {
+    if (!externalDraft) return;
+    holdSavesRef.current = false;
+    setExternalDraft(null);
+    commitConfig(externalDraft);
+  }, [commitConfig, externalDraft]);
+
+  const keepLocalDraft = useCallback(() => {
+    holdSavesRef.current = false;
+    setExternalDraft(null);
+    // saveConfig moves the other tab's draft into the recovery copy before writing this one.
+    saveConfig(configRef.current);
+  }, []);
 
   const regenerateScene = useCallback(() => {
     clearTimeout(sceneTimerRef.current);
@@ -149,6 +187,9 @@ export function useConfigState(defaultConfig: GeneratorConfig): ConfigState {
 
   return {
     fromSharedLink,
+    externalDraft,
+    loadExternalDraft,
+    keepLocalDraft,
     beginConfigEdit,
     cancelConfigEdit,
     canRedo: future.length > 0,

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import type { PaletteSpec, ColorRole } from '../generator/types.js';
@@ -59,6 +60,8 @@ export function PaletteEditor({ activePaletteId, activePalette, onSelect, onChan
       ? library.map((palette) => (palette.id === activePalette.id ? { ...palette, ...activePalette } : palette))
       : [...library, { ...activePalette, isBuiltIn: false }];
   });
+
+  useCollectionRefresh('palettes', () => setPalettes(getAllPalettes()));
 
   const selectedPalette = useMemo(() => {
     return palettes.find((p) => p.id === selectedId) ?? (palettes[0] as PaletteSpec);

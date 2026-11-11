@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig } from '../generator/types.js';
 import { loadTemplates, saveTemplate, deleteTemplate, type ConfigTemplate } from '../templates/template-manager.js';
+import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { panelStyles, buttonStyles, templateStyles } from '../styles/components.stylex';
 
 interface TemplateManagerProps {
@@ -12,6 +13,7 @@ interface TemplateManagerProps {
 
 export function TemplateManager({ config, onLoad }: TemplateManagerProps) {
   const [templates, setTemplates] = useState(() => loadTemplates());
+  useCollectionRefresh('templates', () => setTemplates(loadTemplates()));
   const [saveName, setSaveName] = useState('');
   const [showSave, setShowSave] = useState(false);
 

@@ -110,6 +110,11 @@ export function deleteCustomPalette(id: string): boolean {
   return saveCustomPalettes(palettes);
 }
 
+/** Forget the in-memory list so the next read sees changes made by another tab. */
+export function invalidateCustomPaletteCache(): void {
+  customPaletteCache = null;
+}
+
 export function resetCustomPalettes(): boolean {
   const result = safeStorageRemove(STORAGE_KEY);
   reportPersistFailure(result);

@@ -53,6 +53,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Édition locale de cellules avec remplacement, rotation, épinglage, undo/redo et persistance.
 - Historique de variantes persistant : favoris, noms, recherche, reprise et export de sélection.
 - Aperçus hero avec texte, social et répétition ; Flat preview et contextes ne modifient pas le document exporté.
+- Résilience : barrière d’erreur à la racine (recharger, télécharger le projet depuis le dernier brouillon valide, restaurer la copie de récupération) et autour de chaque surface chargée à la demande (Catalog, Saved, Assets, Palettes, Brand). Deux onglets sur le même brouillon : l’onglet qui reçoit une modification prévient et suspend ses sauvegardes jusqu’au choix de l’utilisateur ; aucun écrasement silencieux. Galerie, templates, brand kits, palettes et historique de variantes se rechargent quand un autre onglet les modifie.
 - Sauvegardes sans éviction automatique au 25e élément. Limite réelle : capacité de stockage du navigateur ; fichier de projet pour la copie portable.
 - Terminologie : Looks = directions visuelles ; Templates = réglages réutilisables ; Saved = créations complètes ; Variant history = essais de comparaison conservés.
 - Roadmap opérationnelle et preuves de cette intervention : `ROADMAP_IA_EFFORT.md` et `output/roadmap-2026-09-05/`.

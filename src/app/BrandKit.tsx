@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
+import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { auditBrandContrast } from '../brand-kit/accessibility.js';
 import { exportBrandPackPngs } from '../brand-kit/export-pack.js';
 import { sanitizeBrandLogo } from '../brand-kit/logo.js';
@@ -38,6 +39,7 @@ type BrandKitProps = {
 export function BrandKit({ palette, canApplyPalette, onApplyPalette, sceneConfig }: BrandKitProps) {
   const [kits, setKits] = useState<BrandKitData[]>(() => loadBrandKits());
   const [selectedId, setSelectedId] = useState(() => loadBrandKits()[0]?.id ?? '');
+  useCollectionRefresh('brand-kits', () => setKits(loadBrandKits()));
   const [status, setStatus] = useState('');
   const [exportingPack, setExportingPack] = useState(false);
   const exportJobRef = useRef<AbortController | null>(null);

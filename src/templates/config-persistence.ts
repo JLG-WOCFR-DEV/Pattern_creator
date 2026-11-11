@@ -80,7 +80,12 @@ export function saveConfig(config: GeneratorConfig): StorageWriteResult {
   if (existing) {
     try {
       const migrated = migrate(JSON.parse(existing));
-      if (migrated.ok && normalizeConfig(migrated.config, config)) safeStorageSet(CONFIG_RECOVERY_KEY, existing);
+      const previous = migrated.ok ? normalizeConfig(migrated.config, config) : null;
+      if (existing === serialized) return { ok: true };
+      // Re-saving the same document (start-up, a reload after a restore) normalizes the draft
+      // but must not rotate the recovery copy, or the version it holds would be lost.
+      const sameDocument = previous !== null && JSON.stringify(wrapConfig(captureDocument(previous))) === serialized;
+      if (previous && !sameDocument) safeStorageSet(CONFIG_RECOVERY_KEY, existing);
     } catch {
       /* Preserve the recovery copy when the primary is corrupt. */
     }

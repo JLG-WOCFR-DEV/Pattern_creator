@@ -34,7 +34,7 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      testMatch: /(smoke|roadmap|pixel-studio)\.spec\.ts/,
+      testMatch: /(smoke|roadmap|pixel-studio|resilience)\.spec\.ts/,
       use: {
         ...devices['Desktop Chrome'],
         // Prefer system Chrome when Playwright's bundled chromium build is not installed yet.

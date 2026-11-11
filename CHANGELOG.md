@@ -15,6 +15,9 @@
 - The canvas is never empty without a reason: when nothing plays and the playhead was not placed by the user, it shows the placed composition. A continuous loop is previewed fully placed, as it is exported; 1.3.0 replayed the entrance inside every loop and showed an empty canvas at 0 %.
 - No control is drawn over the artwork any more: the view options take their own row (a View menu under 480 px) and the canvas facts and undo/zoom dock sit below it. Box assertions cover 390, 768, 1280 and 1920 px in both themes.
 - 1.3.0 animated documents (entrance, repeated entrance, two continuous loops, a Pixel sequence) export identically: fixtures written by the 1.3.0 code pin every 30 fps frame and the animated SVG.
+- Error barriers (lot 3): a crash shows a recovery screen instead of a blank page, with Reload, Download project (from the last valid draft or its recovery copy) and Restore recovery copy (the current draft becomes the recovery copy). The Catalog, Saved creations, Assets, Palettes and Brand surfaces each have their own barrier: a failure there, including a chunk that fails to load, leaves the canvas and the draft untouched, and Try again really reloads the chunk.
+- Two tabs no longer overwrite each other: when another tab saves a different draft, this tab says so and holds its own saves until you choose Load the other tab's version (one undo step brings yours back) or Keep this version (the other tab's draft becomes the recovery copy, and that tab is warned in turn). Saved creations, templates, brand kits, custom palettes and variant history reload when another tab changes them; the custom palette cache no longer writes a stale list back.
+- Saving a draft identical to the stored one no longer rotates the recovery copy, so a reload after Restore recovery copy keeps the version it replaced.
 
 ## Unreleased — Pixel Motion, 2026-10/11
 

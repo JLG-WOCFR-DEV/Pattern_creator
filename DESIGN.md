@@ -231,3 +231,9 @@ Animation has one home: the **Motion** mode, next to Create. Create keeps a sing
 - **Canvas rule** — when nothing plays and the playhead was not placed by the user, the canvas shows the placed composition. A continuous loop is always shown fully placed, as in the exported file.
 - **Compact layouts** — Preview shows the canvas and the transport; Controls shows the inspector. The Pixel grid takes the inspector width and grows in height rather than scrolling inside it; its tool row sits directly above it.
 - **Words** — `Entrance` (not Appear, Reveal or Stagger), `Loop` (not Keep moving or Continuous motion), `Repeat` (the transport toggle that replays the clip), `Pixel sequence` (not Pixel motion editor).
+
+## Resilience surfaces — 2026-11
+
+- **Recovery screen** — a crash replaces the app with one centred panel (`12px` radius, surface background): the title "Pattern Creator stopped working", one sentence, and three actions — `Reload` (primary), `Download project`, `Restore recovery copy` — plus collapsed technical details. It uses the same tokens, so it follows the current theme.
+- **Surface fallback** — a failing lazy surface shows an inline `role="alert"` card in its own area (`8px` radius), or centred over a dimmed canvas for overlays: "{Surface} could not open", "Your creation and its draft are safe.", `Try again` (primary) and `Back to Create` or `Close`.
+- **Other-tab banner** — a floating `role="alert"` card at the bottom centre, like the status toast, never moving the canvas: the message and `Load the other tab's version` (primary) / `Keep this version`.
