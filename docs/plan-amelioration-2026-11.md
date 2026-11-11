@@ -23,7 +23,7 @@ Les quatre bugs de l'audit du 28 octobre (`docs/bilan-claude-2026-10-28.md`) son
 3. **Aucune barrière d'erreur React.** Une exception au rendu laisse une page blanche, sans accès au brouillon ni à l'export de projet.
 4. **Deux onglets s'écrasent en silence.** Aucune écoute de l'événement `storage` : le dernier onglet qui écrit remplace le brouillon de l'autre.
 5. **Tout est dans `localStorage`** (environ 5 Mo) : galerie avec SVG complet par création, historique de variantes, icônes importées, templates (73 ko dès le premier lancement). La seule réponse au dépassement est le message « Storage full ».
-6. **La barre du canvas recouvre l'œuvre.** À 375 px, « Pixel motion » passe à la ligne et couvre le coin haut gauche ; à 1440 px avec un format carré, « Edit cells » mord sur le bord supérieur. L'éditeur Pixel Motion flotte par-dessus l'inspecteur, avec une grille séparée du canvas.
+6. **La barre du canvas recouvre l'œuvre.** À 375 px, « Pixel motion » passe à la ligne et couvre le coin haut gauche ; à 1440 px avec un format carré, « Edit cells » mord sur le bord supérieur. L'éditeur Pixel Motion flotte par-dessus l'inspecteur, avec une grille séparée du canvas. Plus largement, l'interface d'animation est éclatée sur cinq endroits (voir lot 5).
 7. **Pixel Motion reste incomplet** selon `PRODUCT.md` : pas d'exemples de séquences, et la couleur bascule net à mi-transition ([pixel-sequence.ts:146](../src/renderers/motion/pixel-sequence.ts)).
 8. **Le bundle initial dépasse 500 kB.** Le seuil d'alerte a été relevé à 600 ([vite.config.ts:9](../vite.config.ts)) plutôt que traité. `PixelMotionEditor`, `VariantComparator`, `CellEditor` et les réglages avancés sont chargés d'emblée.
 9. **Seul Chromium est testé.** Safari et Firefox n'ont jamais été vérifiés, alors que les exports vidéo dépendent de WebCodecs et de `MediaRecorder`.
@@ -44,7 +44,7 @@ Sans réponse, l'exécutant applique la recommandation et le note dans le commit
 
 ## Lots
 
-Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse. Ordre conseillé : 0 → 1 → 2 → 3 → 5 → 4 → 6 → 7 → 8 → 9.
+Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse. Ordre conseillé : 0 → 1 → 2 → 5 → 3 → 4 → 6 → 7 → 8 → 9.
 
 ### Lot 0 — Garde-fous de qualité (S)
 
@@ -88,13 +88,27 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse. Or
 
 **Terminé quand :** une galerie 1.3.0 existante est intacte après migration (test sur fixture) ; 200 créations denses se sauvegardent sans erreur de quota ; une migration interrompue ne perd rien ; navigation privée et stockage bloqué gardent un message clair.
 
-### Lot 5 — Canvas dégagé et éditeur Pixel Motion ancré (M)
+### Lot 5 — Refonte de l'interface d'animation (L)
 
-- La barre du canvas ne recouvre plus l'œuvre : elle réserve sa hauteur, et se replie en menu sous 480 px.
-- L'éditeur Pixel Motion devient un panneau ancré (inspecteur sur desktop, feuille basse sur mobile) au lieu d'un flottant par-dessus l'inspecteur. La grille d'édition occupe la largeur disponible sans double défilement.
-- Cibles tactiles ≥ 44 px, focus visible, ordre de tabulation vérifié.
+Demande de l'utilisateur du 11 novembre 2026 : l'interface d'animation actuelle est à refaire. Ce lot remplace l'ancien lot 5 (canvas dégagé, éditeur Pixel Motion ancré) et l'englobe.
 
-**Terminé quand :** à 390, 768, 1280 et 1920 px, aucun contrôle ne chevauche le canvas (assertion de boîtes dans les tests `mobile`, `tablet`, `responsive-1920`) ; le parcours Pixel Motion existant de `e2e/pixel-studio.spec.ts` passe sans modification de ses intentions.
+**Ce qui ne va pas aujourd'hui.** L'animation est répartie sur cinq endroits : `Appear` en haut de Create, la section `Motion` tout en bas de l'inspecteur, `Motion details` dans Advanced, `Pixel motion` dans un panneau flottant ouvert depuis la barre du canvas, et les formats animés dans Export. La lecture et le scrub sont dans l'inspecteur qui défile, loin du canvas ; le curseur de position n'a ni libellé ni durée. Le même concept porte plusieurs noms : Appear / Stagger / Entrance / Reveal / Recipe d'un côté, Keep moving / Continuous motion / Loop / Repeat entrance de l'autre. Un scrub laissé à 0 % montre un canvas vide sans explication.
+
+**Direction retenue.**
+
+- **Un mode Motion** dans la barre de modes, à côté de Create, Assets, Palettes et Brand. Tout réglage d'animation s'y trouve, et nulle part ailleurs. Raccourci `M` s'il est libre ; les raccourcis existants ne changent pas.
+- **Un transport ancré sous le canvas**, visible en mode Motion : lecture/pause, retour au début, boucle, curseur avec temps courant et durée totale en secondes, et un accès direct à l'export animé. Le même transport pilote l'animation classique et la séquence Pixel Motion ; pour une séquence, la piste des états (vignettes) s'affiche au-dessus du curseur. `Espace` lance et arrête la lecture.
+- **Un inspecteur Motion en trois blocs**, avec un seul vocabulaire : **Entrance** (aucune, ou une recette présentée en cartes ; intensité ; durée, décalage, easing, direction et ordre sous « Timing »), **Loop** (aucune, Drift, Breathe, Rotate, Parallax, Tile cycle ; intensité et durée), **Pixel sequence** (dessin, groupes, états). Les outils d'aperçu qui ne sont pas exportés (transition entre seeds, variantes automatiques) vont dans un bloc secondaire replié. La graine de mouvement reste accessible.
+- **Pixel Motion sans panneau flottant** : ses outils sont dans l'inspecteur Motion sur desktop et dans une feuille basse sur mobile ; la grille d'édition occupe la largeur disponible sans double défilement.
+- **Create ne garde qu'une ligne de résumé** : l'animation en cours, un bouton de lecture et « Edit motion » qui ouvre le mode Motion. `Appear`, la section `Motion` et `Motion details` disparaissent de Create et d'Advanced. Le choix du pack d'icônes Still / Live reste en Create ; le mode Motion indique quand des icônes animées sont actives.
+- **Le canvas n'est jamais vide sans raison** : hors lecture et hors scrub en cours, il montre la composition posée ; pendant un scrub, le transport affiche la position.
+- **La barre du canvas ne recouvre plus l'œuvre** : elle réserve sa hauteur et se replie en menu sous 480 px.
+
+**Contraintes.** Refonte d'interface seulement : aucun changement de schéma, d'évaluateur ni de rendu exporté. Mêmes primitives Base UI et StyleX, même sobriété que `DESIGN.md` ; mettre `DESIGN.md` à jour avec le nouveau modèle. Clavier complet, focus visible, cibles tactiles ≥ 44 px ; avec `prefers-reduced-motion`, la lecture reste arrêtée et le scrub reste disponible. Les tests navigateur qui visent les anciens libellés sont réécrits vers les nouveaux en gardant leurs intentions.
+
+**Fichiers :** `src/app/panels/MotionPanel.tsx`, `src/app/workspace-sidebar/PrimaryMotionControls.tsx`, `ModeToggle.tsx`, `QuickStart*.tsx`, `AdvancedControls.tsx`, `src/app/components/PlaybackSlider.tsx`, `src/app/PixelMotionEditor.tsx`, `PixelTimeline.tsx`, `PixelGrid.tsx`, `WorkspaceCanvas.tsx`, `CanvasViewport.tsx`, `src/app/hooks/usePatternAnimation.ts`, `useWorkspaceUiState.ts`, `app-shortcuts.ts`, `workspace-types.ts`, styles associés, `e2e/`.
+
+**Terminé quand :** chaque réglage d'animation existant reste atteignable, depuis le mode Motion uniquement (inventaire avant/après joint au commit) ; lecture, pause, scrub et boucle fonctionnent depuis le transport pour l'animation classique et pour une séquence Pixel Motion ; la durée affichée correspond à celle de l'export ; à 390, 768, 1280 et 1920 px, clair et sombre, aucun contrôle ne chevauche le canvas (assertion de boîtes dans les tests) ; un document 1.3.0 animé s'ouvre et s'exporte à l'identique ; les parcours de `e2e/pixel-studio.spec.ts` et les tests d'export vidéo passent avec leurs intentions intactes.
 
 ### Lot 6 — Pixel Motion : exemples et transition de couleur (M)
 
