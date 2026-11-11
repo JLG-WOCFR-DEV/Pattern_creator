@@ -8,7 +8,8 @@ import { AdvancedControls } from './workspace-sidebar/AdvancedControls.js';
 import { CompareContextPanel } from './workspace-sidebar/CompareContextPanel.js';
 import { ModeContextPanel } from './workspace-sidebar/ModeContextPanel.js';
 import { ModeToggle } from './workspace-sidebar/ModeToggle.js';
-import { PrimaryMotionControls } from './workspace-sidebar/PrimaryMotionControls.js';
+import { MotionInspector } from './motion/MotionInspector.js';
+import { MotionSummary } from './motion/MotionSummary.js';
 import { QuickStart } from './workspace-sidebar/QuickStart.js';
 import { ShortcutHints } from './workspace-sidebar/ShortcutHints.js';
 import { CommandToolbar } from './workspace-sidebar/ToolbarSections.js';
@@ -48,12 +49,17 @@ export const WorkspaceSidebar = memo(function WorkspaceSidebar({
             onStatusMessage={onStatusMessage}
           />
           <ConfigEditProvider lifecycle={handlers.configEdit}>
-            <PrimaryMotionControls />
+            <MotionSummary onEditMotion={() => setMode('motion')} />
             <AdvancedControls mode={mode} onOpenCatalog={onOpenCatalog} setMode={setMode} />
           </ConfigEditProvider>
           <CommandToolbar onOpenCatalog={onOpenCatalog} onOpenGallery={onOpenGallery} />
           <ShortcutHints />
         </>
+      ) : mode === 'motion' ? (
+        <ConfigEditProvider lifecycle={handlers.configEdit}>
+          <MotionInspector />
+          <ShortcutHints />
+        </ConfigEditProvider>
       ) : (
         <ModeContextPanel mode={mode} setMode={setMode} />
       )}

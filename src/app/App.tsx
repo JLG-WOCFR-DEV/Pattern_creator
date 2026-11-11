@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ComponentProps, type SetStateAction } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
@@ -7,7 +7,7 @@ import { lightTheme } from '../styles/theme.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { clearShareViewQuery, clearUrlHash, isShareViewMode } from '../templates/url-share.js';
 import { DEFAULT_CONFIG } from './app-config.js';
-import { StudioActions } from './StudioActions.js';
+import { preferredAnimatedFormat, StudioActions, type ExportFormat } from './StudioActions.js';
 import { studioStyles } from '../styles/studio.stylex';
 import { createGalleryThumbnail, saveSnapshot } from '../templates/gallery-manager.js';
 import { generateSceneWithPacks } from './icon-pack-runtime.js';
@@ -20,6 +20,7 @@ import { useConfigHandlers } from './hooks/useConfigHandlers.js';
 import { useConfigState } from './hooks/useConfigState.js';
 import { useExportActions } from './hooks/useExportActions.js';
 import { usePatternAnimation } from './hooks/usePatternAnimation.js';
+import { useReducedMotion } from './hooks/useReducedMotion.js';
 import { useWorkspaceUiState } from './hooks/useWorkspaceUiState.js';
 import { ensureStarterTemplates } from './starter-templates.js';
 import { WorkspaceCanvas } from './WorkspaceCanvas.js';
@@ -61,9 +62,22 @@ function WorkspaceApp() {
   } = useConfigHandlers(state.configRef, state.commitConfig, configEdit);
   const animation = usePatternAnimation(state.config, state.configRef, state.commitConfig);
   const workspace = useWorkspaceUiState();
+  const reducedMotion = useReducedMotion();
   const notify = workspace.setStatusMessage;
   const [flatPreview, setFlatPreview] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
+  const [exportOpen, setExportOpenState] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
+  const setExportOpen = useCallback((open: SetStateAction<boolean>) => {
+    setExportOpenState((current) => {
+      const next = typeof open === 'function' ? open(current) : open;
+      if (!next) setExportFormat(null);
+      return next;
+    });
+  }, []);
+  const openAnimatedExport = useCallback(() => {
+    setExportFormat(preferredAnimatedFormat());
+    setExportOpenState(true);
+  }, []);
   const previewConfig = useMemo(
     () => (flatPreview ? flattenLook(state.config) : state.config),
     [flatPreview, state.config],
@@ -87,7 +101,7 @@ function WorkspaceApp() {
     config: state.config,
     configRef: state.configRef,
     handleTransition: animation.handleTransition,
-    setAnimationProgress: animation.setAnimationProgress,
+    showSettledFrame: animation.showSettledFrame,
     setScene: state.setScene,
     setStatusMessage: workspace.setStatusMessage,
   });
@@ -124,12 +138,31 @@ function WorkspaceApp() {
     onChooseVariant: commands.chooseVariant,
     onConfigChange: state.commitConfig,
     editLifecycle: configEdit,
-    onSelectPixelState: animation.handleSelectPixelState,
+    transport:
+      workspace.mode === 'motion'
+        ? {
+            clip: animation.clip,
+            playhead: animation.playhead,
+            isPlaying: animation.isPlaying,
+            isRepeating: animation.isRepeating,
+            reducedMotion,
+            onPlay: animation.handlePlay,
+            onRestart: animation.handleRestart,
+            onRepeat: animation.handleRepeat,
+            onScrub: animation.handleScrub,
+            onSelectPixelState: (id: string) => {
+              const current = state.configRef.current;
+              if (current.pixelMotion.activeStateId !== id)
+                state.commitConfig({ ...current, pixelMotion: { ...current.pixelMotion, activeStateId: id } });
+              animation.handleSelectPixelState(id);
+            },
+            onExport: openAnimatedExport,
+          }
+        : undefined,
     onStartCellEditing: () => {
-      animation.stopPlayback();
       if (state.configRef.current.pixelMotion.enabled)
         animation.handleSelectPixelState(state.configRef.current.pixelMotion.activeStateId);
-      else animation.setAnimationProgress(1);
+      else animation.showSettledFrame();
     },
     onCloseComparator: workspace.closeComparator,
     onClosePaletteEditor: () => workspace.setMode('live'),
@@ -174,6 +207,7 @@ function WorkspaceApp() {
     setFlatPreview,
     seamlessPreviewSvg,
     setExportOpen,
+    openAnimatedExport,
   });
   const sidebarProps: WorkspaceSidebarProps = {
     compareOpen: workspace.compareOpen,
@@ -218,6 +252,7 @@ function WorkspaceApp() {
           }}
           onOpenSaved={workspace.openGallery}
           exportOpen={exportOpen}
+          exportFormat={exportFormat}
           setExportOpen={setExportOpen}
           theme={workspace.theme}
           onSave={async () => {

@@ -12,13 +12,21 @@ type PlaybackSliderProps = {
   value: number;
   onChange: (value: number) => void;
   ariaLabel: string;
-  /** Stable hook for e2e track clicks. Default matches Create Preview. */
+  /** Spoken position, for example "1.2 s of 2.4 s". Defaults to a percentage. */
+  valueText?: string;
+  /** Stable hook for e2e track clicks. Default matches the Motion transport. */
   controlClassName?: string;
 };
 
 /** Playback-only Base UI slider — not a config field, so it skips FormSlider undo. */
-export function PlaybackSlider({ value, onChange, ariaLabel, controlClassName = 'scrubber' }: PlaybackSliderProps) {
-  const percent = `${Math.round(value * 100)}%`;
+export function PlaybackSlider({
+  value,
+  onChange,
+  ariaLabel,
+  valueText,
+  controlClassName = 'scrubber',
+}: PlaybackSliderProps) {
+  const percent = valueText ?? `${Math.round(value * 100)}%`;
   const controlProps = appendClassName(stylex.props(formControlStyles.sliderControl), controlClassName);
 
   return (

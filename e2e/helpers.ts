@@ -97,19 +97,81 @@ export async function canvasSvgMarkup(page: Page): Promise<string> {
   return (await canvasSvg(page).evaluate((node) => node.outerHTML)) ?? '';
 }
 
+/** Switch to Motion mode. On compact layouts this lands on Preview, with the transport under the canvas. */
+export async function openMotion(page: Page) {
+  const width = page.viewportSize()?.width ?? 1280;
+  if (width <= 800) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await page
+    .getByRole('navigation', { name: 'Workspace mode' })
+    .getByRole('button', { name: 'Motion', exact: true })
+    .click();
+  await expect(transport(page)).toBeVisible();
+}
+
+/** Compact layouts: show the Motion inspector (Entrance, Loop, Pixel sequence). */
+export async function showMotionInspector(page: Page) {
+  const width = page.viewportSize()?.width ?? 1280;
+  if (width <= 800) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Entrance', exact: true })).toBeVisible();
+}
+
+export function transport(page: Page) {
+  return page.getByRole('region', { name: 'Motion transport' });
+}
+
 export function playButton(page: Page) {
-  return page.getByRole('button', { name: 'Play entrance', exact: true });
+  return transport(page).getByRole('button', { name: 'Play', exact: true });
 }
 
 export function pauseButton(page: Page) {
-  return page.getByRole('button', { name: 'Pause entrance', exact: true });
+  return transport(page).getByRole('button', { name: 'Pause', exact: true });
 }
 
 export function scrubber(page: Page) {
-  return page.getByRole('slider', { name: 'Animation progress' });
+  return page.getByRole('slider', { name: 'Playback position' });
 }
 
-/** Set the Create Preview slider. Base UI thumbs are not native range inputs. */
+/** True when the transport playhead sits at the end of the clip (the placed composition). */
+export async function playheadAtEnd(page: Page): Promise<boolean> {
+  return (await scrubber(page).getAttribute('aria-valuenow')) === '1';
+}
+
+/** Asserts that no canvas chrome (bar, info, dock, transport) overlaps the artwork. */
+export async function expectNothingOverCanvas(page: Page) {
+  const boxes = await page.evaluate(() => {
+    const rect = (element: Element | null) => {
+      // A closed <details> still lays out its hidden content; only what is shown counts.
+      if (!element || !element.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })) return null;
+      const { left, top, right, bottom, width, height } = element.getBoundingClientRect();
+      return width > 0 && height > 0 ? { left, top, right, bottom } : null;
+    };
+    const main = document.querySelector('#main-content');
+    return {
+      canvas: rect(main?.querySelector('.svg-container svg') ?? null),
+      chrome: [
+        ['canvas bar', main?.querySelector('[aria-label="Preview context"]')?.closest('details, div') ?? null],
+        ['canvas controls', main?.querySelector('[role="toolbar"][aria-label="Canvas controls"]') ?? null],
+        ['info', main?.querySelector('.info-overlay') ?? null],
+        ['transport', main?.querySelector('[aria-label="Motion transport"]') ?? null],
+      ].map(([name, element]) => ({ name: name as string, box: rect(element as Element | null) })),
+    };
+  });
+  expect(boxes.canvas).not.toBeNull();
+  const canvas = boxes.canvas!;
+  const overlapping = boxes.chrome
+    .filter(({ box }) => box !== null)
+    .filter(
+      ({ box }) =>
+        box!.left < canvas.right - 0.5 &&
+        box!.right > canvas.left + 0.5 &&
+        box!.top < canvas.bottom - 0.5 &&
+        box!.bottom > canvas.top + 0.5,
+    )
+    .map(({ name }) => name);
+  expect(overlapping).toEqual([]);
+}
+
+/** Set the Motion transport slider. Base UI thumbs are not native range inputs. */
 export async function setScrubber(page: Page, value: number) {
   const slider = scrubber(page);
   await expect(slider).toBeVisible();
@@ -122,7 +184,7 @@ export async function setScrubber(page: Page, value: number) {
   } else {
     const control = page.locator('.scrubber');
     const box = await control.boundingBox();
-    if (!box) throw new Error('Animation progress scrubber has no box');
+    if (!box) throw new Error('Playback position slider has no box');
     const pad = 8;
     await control.click({
       position: {

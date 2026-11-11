@@ -3,6 +3,7 @@ import { appStyles } from '../../styles/components.stylex';
 
 const SHORTCUTS = [
   ['Space', 'Play'],
+  ['M', 'Motion'],
   ['R', 'New seed'],
   ['G', 'Same seed'],
   ['P', 'Palette'],

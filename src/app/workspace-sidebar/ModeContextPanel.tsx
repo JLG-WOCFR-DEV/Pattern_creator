@@ -33,7 +33,7 @@ function modeContextCopy(mode: WorkspaceSidebarProps['mode']): { title: string; 
 
 export function ModeContextPanel({ mode, setMode }: Pick<WorkspaceSidebarProps, 'mode' | 'setMode'>) {
   const { previewSvg, config, handlers } = useWorkspaceConfig();
-  if (mode === 'live') return null;
+  if (mode === 'live' || mode === 'motion') return null;
   const copy = modeContextCopy(mode);
 
   return (

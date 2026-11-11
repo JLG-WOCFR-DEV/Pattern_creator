@@ -138,7 +138,7 @@ export function QuickStartCraft({
         <div {...stylex.props(workspaceStyles.quickField)}>
           <span id="remix-label">Remix</span>
           <div role="group" aria-labelledby="remix-label" {...stylex.props(workspaceStyles.remixRow)}>
-            {REMIX_OPTIONS.map((option) => (
+            {REMIX_OPTIONS.filter((option) => option.id !== 'motion').map((option) => (
               <Button
                 key={option.id}
                 {...stylex.props(buttonStyles.base, workspaceStyles.remixButton)}

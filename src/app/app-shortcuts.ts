@@ -54,6 +54,7 @@ export type AppShortcutAction =
   | 'regenerate'
   | 'set-asset-generator'
   | 'set-live'
+  | 'set-motion'
   | 'set-palette-editor'
   | 'set-brand-kit'
   | 'undo';
@@ -83,7 +84,7 @@ export function resolveAppShortcut(
   if ((event.ctrlKey || event.metaKey) && key === 'z') return event.shiftKey ? 'redo' : 'undo';
   if ((event.ctrlKey || event.metaKey) && key === 'y') return 'redo';
 
-  if (catalogOpen || galleryOpen || mode !== 'live') {
+  if (catalogOpen || galleryOpen || (mode !== 'live' && mode !== 'motion')) {
     return event.key === 'Escape' && catalogOpen ? 'close-catalog' : null;
   }
 
@@ -102,6 +103,8 @@ export function resolveAppShortcut(
       return 'open-gallery';
     case 'p':
       return 'next-palette';
+    case 'm':
+      return 'set-motion';
     case '1':
       return 'set-live';
     case '2':

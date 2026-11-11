@@ -1,5 +1,6 @@
 import type { ComponentProps, Dispatch, SetStateAction } from 'react';
-import type { GeneratorConfig, MotionLoopMode } from '../../generator/types.js';
+import type { GeneratorConfig, MotionLoopMode, PaletteSpec } from '../../generator/types.js';
+import type { MotionClip } from '../motion/motion-model.js';
 import type { ConfigState } from '../hooks/useConfigState.js';
 import type { ConfigHandlers } from '../panels/config-types.js';
 import type { TemplateManager } from '../TemplateManager.js';
@@ -10,15 +11,19 @@ export type WorkspacePlaybackControls = {
   isRepeating: boolean;
   isSlideshow: boolean;
   onPlay: () => void;
+  onRestart: () => void;
   onLoopModeChange: (mode: MotionLoopMode) => void;
   onReplay: () => void;
   onRepeat: () => void;
+  onSelectPixelState: (stateId: string) => void;
   onSlideshow: () => void;
   onTransition: () => void;
 };
 
 export type WorkspaceConfigValue = {
   previewSvg: string;
+  /** Resolved palette of the current scene (Pixel sequence thumbnails and grid). */
+  palette: PaletteSpec;
   flatPreview: boolean;
   setFlatPreview: Dispatch<SetStateAction<boolean>>;
   canvasPreset: string;
@@ -34,21 +39,21 @@ export type WorkspaceConfigValue = {
 };
 
 export type WorkspacePlaybackValue = {
-  animationProgress: number;
-  onScrubProgress: (progress: number) => void;
+  /** Transport position as a fraction of `clip.durationMs`. */
+  playhead: number;
+  clip: MotionClip;
+  onScrub: (playhead: number) => void;
   playback: WorkspacePlaybackControls;
-  setAnimationProgress: Dispatch<SetStateAction<number>>;
-  setIsPlaying: Dispatch<SetStateAction<boolean>>;
+  showSettledFrame: () => void;
   stopPlayback: () => void;
 };
 
-export type WorkspacePlaybackCommandsValue = Pick<
-  WorkspacePlaybackValue,
-  'setAnimationProgress' | 'setIsPlaying' | 'stopPlayback'
->;
+export type WorkspacePlaybackCommandsValue = Pick<WorkspacePlaybackValue, 'showSettledFrame' | 'stopPlayback'>;
 
 export type WorkspaceExportsValue = {
   onOpenExport: () => void;
+  /** Opens Export on the best available animated format (MP4, then WebM, then animated SVG). */
+  onOpenAnimatedExport: () => void;
   hasAnimatedExport: boolean;
   onCopyCss: () => void;
   onCopySvg: () => void;

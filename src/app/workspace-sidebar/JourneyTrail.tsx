@@ -22,6 +22,7 @@ const DEEPEN_STEPS: Array<{ id: CreateStep; label: string; jump: string; targetI
 const ALL_STEPS = [...RECIPE_STEPS, ...DEEPEN_STEPS];
 
 function modeCrumbLabel(mode: AppMode): string {
+  if (mode === 'motion') return 'Motion';
   if (mode === 'asset-generator') return 'Assets';
   if (mode === 'palette-editor') return 'Palettes';
   if (mode === 'brand-kit') return 'Brand';

@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import {
   canvasSvg,
+  expectNothingOverCanvas,
   openApp,
+  openMotion,
   playButton,
   readSeed,
   scrubber,
@@ -49,7 +51,7 @@ test.describe('Pattern Creator mobile (390px)', () => {
       .toBe(true);
   });
 
-  test('Animated icon timing holds on mobile Controls scrub', async ({ page }) => {
+  test('Animated icon timing holds on the mobile transport scrub', async ({ page }) => {
     await openApp(page, { mobile: true });
 
     await page.getByRole('button', { name: 'Live', exact: true }).click();
@@ -61,23 +63,21 @@ test.describe('Pattern Creator mobile (390px)', () => {
         return style.getAttribute('media') !== 'not all';
       });
 
+    // Motion mode lands on Preview: canvas above, transport below.
+    await openMotion(page);
     await setScrubber(page, 0.25);
-
-    // Switch to Preview to inspect the live SVG markup.
-    await showMobilePreview(page);
     await expect
       .poll(async () => (await canvasSvg(page).evaluate((node) => node.outerHTML)).includes('@keyframes'))
       .toBe(true);
     await expect.poll(iconCssEnabled).toBe(false);
 
-    await showMobileControls(page);
     await setScrubber(page, 1);
-    await showMobilePreview(page);
     await expect.poll(iconCssEnabled).toBe(true);
   });
 
-  test('Play / scrub stay reachable and touch-sized on Controls', async ({ page }) => {
+  test('Play / scrub stay reachable and touch-sized in the mobile transport', async ({ page }) => {
     await openApp(page, { mobile: true });
+    await openMotion(page);
 
     const play = playButton(page);
     await expect(play).toBeVisible();
@@ -91,6 +91,25 @@ test.describe('Pattern Creator mobile (390px)', () => {
     expect(progress).toBeGreaterThan(0.25);
     expect(progress).toBeLessThan(0.55);
   });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`no canvas chrome overlaps the artwork in Create and Motion (${theme})`, async ({ page }) => {
+      await openApp(page, { mobile: true, compactView: 'preview' });
+      if (theme === 'dark') {
+        await showMobileControls(page);
+        await page.getByRole('button', { name: /Switch to dark/ }).click();
+        await showMobilePreview(page);
+      }
+      // Under 480 px the canvas options fold into a View menu that takes its own row.
+      await expect(page.locator('#main-content summary').filter({ hasText: 'View' })).toBeVisible();
+      await expectNothingOverCanvas(page);
+      await openMotion(page);
+      await expectNothingOverCanvas(page);
+      await page.locator('#main-content summary').filter({ hasText: 'View' }).click();
+      await expect(page.getByRole('combobox', { name: 'Preview context' })).toBeVisible();
+      await expectNothingOverCanvas(page);
+    });
+  }
 
   test('Craft stays collapsed so Look, Generate, and Export sit above the tab bar', async ({ page }) => {
     await openApp(page, { mobile: true });

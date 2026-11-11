@@ -12,7 +12,11 @@ import {
   pauseButton,
   playButton,
   readSeed,
-  scrubber,
+  expectNothingOverCanvas,
+  openMotion,
+  playheadAtEnd,
+  setTheme,
+  transport,
   setScrubber,
 } from './helpers.js';
 
@@ -46,9 +50,11 @@ test.describe('Pattern Creator smoke', () => {
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Still', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Live', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Instant', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toBeVisible();
-    await expect(playButton(page)).toBeVisible();
+    // Create keeps one Motion line: what plays, Play, and the way into Motion mode.
+    const motionLine = page.locator('#create-step-motion');
+    await expect(motionLine).toContainText('Cell fill entrance');
+    await expect(page.getByRole('button', { name: 'Play motion', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit motion', exact: true })).toBeVisible();
     await openExportFormat(page, 'png');
     await expect(page.getByRole('button', { name: 'Download PNG' })).toBeVisible();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
@@ -56,7 +62,11 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Download SVG' })).toBeVisible();
     await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('button', { name: /Switch to (dark|light) theme/ })).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'Keep moving', exact: true })).toBeVisible();
+    // Continuous motion stays one click away, in Motion mode.
+    await page.getByRole('button', { name: 'Edit motion', exact: true }).click();
+    await expect(page.getByRole('radiogroup', { name: 'Loop' })).toBeVisible();
+    await expect(page.getByRole('radiogroup', { name: 'Entrance' })).toBeVisible();
+    await expect(playButton(page)).toBeVisible();
   });
 
   test('Create path and workspace crumb keep the journey visible', async ({ page }) => {
@@ -80,21 +90,64 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
   });
 
-  test('Appear Instant skips entrance; Stagger plays it', async ({ page }) => {
+  test('Entrance None skips the entrance; a recipe plays it', async ({ page }) => {
     await openApp(page);
-    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await openMotion(page);
+    const entrance = page.getByRole('radiogroup', { name: 'Entrance' });
+    await expect(entrance.getByRole('radio', { name: /^Cell fill/ })).toHaveAttribute('aria-checked', 'true');
 
-    await page.getByRole('button', { name: 'Instant', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Instant', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await entrance.getByRole('radio', { name: /^None/ }).click();
+    await expect(entrance.getByRole('radio', { name: /^None/ })).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => playheadAtEnd(page)).toBe(true);
     await playButton(page).click();
     await expect(playButton(page)).toBeVisible();
-    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await expect.poll(() => playheadAtEnd(page)).toBe(true);
 
-    await page.getByRole('button', { name: 'Stagger', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Stagger', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await playButton(page).click();
-    await expect.poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) !== '100%').toBe(true);
+    // Choosing a recipe replays the entrance from the start.
+    await entrance.getByRole('radio', { name: /^Cell fill/ }).click();
+    await expect(entrance.getByRole('radio', { name: /^Cell fill/ })).toHaveAttribute('aria-checked', 'true');
+    await expect.poll(() => playheadAtEnd(page)).toBe(false);
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`no canvas chrome overlaps the artwork at 1280px (${theme})`, async ({ page }) => {
+      await openApp(page);
+      await setTheme(page, theme);
+      await expectNothingOverCanvas(page);
+      await openMotion(page);
+      await expectNothingOverCanvas(page);
+    });
+  }
+
+  test('Motion mode works from the keyboard: M opens it, Space plays and pauses', async ({ page }) => {
+    await openApp(page);
+    await page.locator('body').click({ position: { x: 5, y: 120 } });
+    await page.keyboard.press('m');
+    await expect(transport(page)).toBeVisible();
+    await expect(
+      page.getByRole('navigation', { name: 'Workspace mode' }).getByRole('button', { name: 'Motion' }),
+    ).toHaveAttribute('aria-current', 'page');
+    await page.locator('body').click({ position: { x: 5, y: 120 } });
+    await page.keyboard.press('Space');
+    await expect(pauseButton(page)).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(playButton(page)).toBeVisible();
+    // The radio cards move with the arrow keys.
+    const entrance = page.getByRole('radiogroup', { name: 'Entrance' });
+    await entrance.getByRole('radio', { name: /^Cell fill/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(entrance.getByRole('radio', { name: /^Racing wipe/ })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('the transport shows the exported duration and opens the video export', async ({ page }) => {
+    await openApp(page);
+    await openMotion(page);
+    const total = ((await transport(page).textContent()) ?? '').match(/\/ (\d+\.\d) s/)?.[1];
+    expect(total).toBeTruthy();
+    await transport(page).getByRole('button', { name: 'Export video…' }).click();
+    const panel = page.getByRole('dialog', { name: 'Export creation' });
+    await expect(panel.getByRole('combobox', { name: 'Format', exact: true })).toHaveValue('mp4');
+    await expect(panel.getByText(`1920 × 1080 px · 30 fps · H.264 · ${total} s`, { exact: true })).toBeVisible();
   });
 
   test('Create shows six featured looks and can expand the rest', async ({ page }) => {
@@ -291,6 +344,8 @@ test.describe('Pattern Creator smoke', () => {
 
     await page.getByRole('button', { name: 'Live', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Live', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await openMotion(page);
+    await expect(page.getByText(/Live icons are on/)).toBeVisible();
 
     const iconCssEnabled = async () =>
       page.evaluate(() => {
@@ -311,24 +366,18 @@ test.describe('Pattern Creator smoke', () => {
     // During playback, playback-policy still keeps decorative CSS off.
     await playButton(page).click();
     await expect(pauseButton(page)).toBeVisible();
-    await expect
-      .poll(async () => {
-        const label = await scrubber(page).getAttribute('aria-valuetext');
-        return label !== '100%';
-      })
-      .toBe(true);
+    await expect.poll(() => playheadAtEnd(page)).toBe(false);
     await expect.poll(iconCssEnabled).toBe(false);
 
     // Wait for placement to finish.
-    await expect
-      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
-      .toBe(true);
+    await expect.poll(() => playheadAtEnd(page), { timeout: 15_000 }).toBe(true);
     await expect(playButton(page)).toBeVisible({ timeout: 5_000 });
     await expect.poll(iconCssEnabled).toBe(true);
   });
 
   test('Play patches the same preview <svg> node', async ({ page }) => {
     await openApp(page);
+    await openMotion(page);
     const container = page.locator('.svg-container');
     await expect(canvasSvg(page)).toBeVisible();
     await expect.poll(async () => page.locator('.svg-container [data-block-id]').count()).toBeGreaterThan(8);
@@ -341,12 +390,7 @@ test.describe('Pattern Creator smoke', () => {
 
     await playButton(page).click();
     await expect(pauseButton(page)).toBeVisible();
-    await expect
-      .poll(async () => {
-        const label = await scrubber(page).getAttribute('aria-valuetext');
-        return label !== '100%';
-      })
-      .toBe(true);
+    await expect.poll(() => playheadAtEnd(page)).toBe(false);
 
     await expect(container).toHaveAttribute('data-preview-mounts', mountsBefore ?? '');
     const sameNode = await page.evaluate(
@@ -360,8 +404,9 @@ test.describe('Pattern Creator smoke', () => {
 
   test('scrubbing exits slideshow mode', async ({ page }) => {
     await openApp(page);
+    await openMotion(page);
 
-    await page.getByText('Automatic variants', { exact: true }).click();
+    await page.getByText('Preview only — not exported', { exact: true }).click();
     await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
 
@@ -395,7 +440,10 @@ test.describe('Pattern Creator smoke', () => {
     expect(prefixes).toEqual(expect.arrayContaining(['A', 'B', 'C', 'D']));
     expect(new Set(prefixes).size).toBe(4);
 
-    await page.getByRole('button', { name: 'Motion', exact: true }).click();
+    await page
+      .getByRole('region', { name: 'Variation Lab' })
+      .getByRole('button', { name: 'Motion', exact: true })
+      .click();
     await expect(cards).toHaveCount(4);
     const html = await page.getByRole('region', { name: 'Variation Lab' }).innerHTML();
     const bareClipRefs = (html.match(/url\(#canvas-clip\)/g) ?? []).length;
@@ -420,6 +468,7 @@ test.describe('Pattern Creator smoke', () => {
 
   test('static export path remains available after mid-reveal scrub', async ({ page }) => {
     await openApp(page);
+    await openMotion(page);
 
     await setScrubber(page, 0.3);
     await openExportFormat(page, 'svg');
@@ -432,6 +481,7 @@ test.describe('Pattern Creator smoke', () => {
 
   test('Export SVG downloads a settled full SVG file while scrubbed mid-reveal', async ({ page }) => {
     await openApp(page);
+    await openMotion(page);
     await setScrubber(page, 0.3);
 
     await expectDownload(
@@ -465,6 +515,7 @@ test.describe('Pattern Creator smoke', () => {
 
   test('Generate changes the seed and restarts placement', async ({ page }) => {
     await openApp(page);
+    await openMotion(page);
     const before = await readSeed(page);
 
     await page.getByRole('button', { name: 'Generate', exact: true }).click();
@@ -476,16 +527,9 @@ test.describe('Pattern Creator smoke', () => {
       })
       .toBe(true);
 
-    // Generate uses transition playback — progress leaves 100% then settles.
-    await expect
-      .poll(async () => {
-        const label = await scrubber(page).getAttribute('aria-valuetext');
-        return label !== null;
-      })
-      .toBe(true);
-    await expect
-      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
-      .toBe(true);
+    // Generate uses transition playback: the playhead leaves the end, then settles there.
+    await expect.poll(() => playheadAtEnd(page)).toBe(false);
+    await expect.poll(() => playheadAtEnd(page), { timeout: 15_000 }).toBe(true);
   });
 
   test('Assets and Palettes modes show context and return to Create', async ({ page }) => {
@@ -507,7 +551,7 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeVisible();
 
     const modeNav = page.getByRole('navigation', { name: 'Workspace mode' });
-    await expect(modeNav.getByRole('button')).toHaveCount(4);
+    await expect(modeNav.getByRole('button')).toHaveCount(5);
     await page.getByRole('button', { name: 'Brand', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Brand kit' })).toBeVisible();
     await page.getByRole('button', { name: 'Create from palette' }).click();
@@ -531,13 +575,17 @@ test.describe('Pattern Creator smoke', () => {
   test('reduced motion keeps preview fully placed and disables autoplay', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openApp(page);
+    await openMotion(page);
 
-    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await expect.poll(() => playheadAtEnd(page)).toBe(true);
     await playButton(page).click();
-    // With reduced motion, Play should not enter a real playing state.
+    // With reduced motion, Play should not enter a real playing state; the slider still scrubs.
     await expect(playButton(page)).toBeVisible();
     await expect(pauseButton(page)).toHaveCount(0);
-    await expect(scrubber(page)).toHaveAttribute('aria-valuetext', '100%');
+    await expect.poll(() => playheadAtEnd(page)).toBe(true);
+    await expect(transport(page)).toContainText('Reduced motion is on');
+    await setScrubber(page, 0.5);
+    await expect.poll(() => playheadAtEnd(page)).toBe(false);
   });
 
   test('keyboard randomize changes the seed when focus is neutral', async ({ page }) => {
@@ -681,10 +729,8 @@ test.describe('Pattern Creator smoke', () => {
 
   test('canvas undo/redo restores the previous seed after Generate', async ({ page }) => {
     await openApp(page);
-    // Wait until placement finishes so Generate is the next history commit we care about.
-    await expect
-      .poll(async () => (await scrubber(page).getAttribute('aria-valuetext')) === '100%', { timeout: 15_000 })
-      .toBe(true);
+    // Nothing plays on load, so Generate is the next history commit we care about.
+    await expect(page.getByRole('button', { name: 'Play motion', exact: true })).toBeVisible();
 
     const before = await readSeed(page);
     await page.getByRole('button', { name: 'Generate', exact: true }).click();

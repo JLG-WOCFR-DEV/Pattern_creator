@@ -30,7 +30,7 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 
 ## Creation workflow
 
-A permanent **Generate / Save / Saved / Export** bar remains accessible in every mode. Looks display actual thumbnails, cached and re-rendered only when the image changes; the six extra looks render when **All 12 looks** opens. Palette and Brand editing keep a preview visible; mobile palette choices scroll horizontally. Entrance playback, automatic variants and continuous motion have separate, explicit controls.
+A permanent **Generate / Save / Saved / Export** bar remains accessible in every mode. Looks display actual thumbnails, cached and re-rendered only when the image changes; the six extra looks render when **All 12 looks** opens. Palette and Brand editing keep a preview visible; mobile palette choices scroll horizontally. All animation lives in the **Motion** mode: a transport docked under the canvas (play, back to start, a slider in seconds, repeat, video export) and an inspector with three blocks, Entrance, Loop and Pixel sequence. The transport's duration is the exported duration. Create keeps one Motion line with Play and Edit motion. No control is drawn over the canvas.
 
 - **Project file:** export `.pattern.json` with settings, palette and imported motifs, then use **Open project file…** to continue elsewhere. The preview logo is optional and included only by checking its export option; it remains a session preview after import. Invalid imports leave the current creation untouched. A previous valid local document is kept for automatic recovery.
 - **Keep when generating:** lock format, palette, motif selection or placement. Placement retains motif and text rectangles and requires the current format. Generate and Compare respect these locks.
@@ -80,11 +80,12 @@ Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
 
 ## Keyboard shortcuts
 
-Shortcuts are ignored while an input, button, link, slider, or editable element has focus.
+Shortcuts work in Create and Motion and are ignored while an input, button, link, slider, or editable element has focus.
 
 | Shortcut                      | Action                          |
 | ----------------------------- | ------------------------------- |
 | `Space`                       | Play or pause the preview       |
+| `M`                           | Open the Motion mode            |
 | `R`                           | Generate a random seed          |
 | `G`                           | Regenerate the current seed     |
 | `P`                           | Cycle the palette               |
@@ -95,7 +96,7 @@ Shortcuts are ignored while an input, button, link, slider, or editable element 
 | `Ctrl/Cmd+Z`                  | Undo                            |
 | `Ctrl/Cmd+Y` or `Cmd+Shift+Z` | Redo                            |
 
-`prefers-reduced-motion` disables automatic preview playback and slideshow motion. Explicit animated exports remain unchanged.
+`prefers-reduced-motion` keeps preview playback and the slideshow stopped; the transport slider still scrubs frames. Explicit animated exports remain unchanged.
 
 ## Export behavior
 
@@ -157,7 +158,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `desktop-1920`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
-- Coverage: boot, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/project JSON/Animated SVG/WebM/MP4 downloads and PDF print view, Pixel Motion drawing, grouping, states, limits, playback and MP4 decoding, portable resource round trips, invalid imports, recovery, cell editing and locks, favorite history, preview contexts, mobile/tablet navigation and overflow.
+- Coverage: boot, Motion mode (keyboard, transport duration, reduced motion), no control over the canvas at 390/768/1280/1920 in both themes, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/project JSON/Animated SVG/WebM/MP4 downloads and PDF print view, Pixel Motion drawing, grouping, states, limits, playback and MP4 decoding, portable resource round trips, invalid imports, recovery, cell editing and locks, favorite history, preview contexts, mobile/tablet navigation and overflow.
 
 ## Local quality gate (Mac mini)
 

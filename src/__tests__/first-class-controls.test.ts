@@ -12,7 +12,8 @@ import canvasGridPanel from '../app/panels/CanvasGridPanel.tsx?raw';
 import cellBackgroundPanel from '../app/panels/CellBackgroundPanel.tsx?raw';
 import depthLayersPanel from '../app/panels/DepthLayersPanel.tsx?raw';
 import gradientRamp from '../app/components/GradientRamp.tsx?raw';
-import motionPanel from '../app/panels/MotionPanel.tsx?raw';
+import motionInspector from '../app/motion/MotionInspector.tsx?raw';
+import motionTransport from '../app/motion/MotionTransport.tsx?raw';
 import textPanel from '../app/panels/TextPanel.tsx?raw';
 
 /**
@@ -24,7 +25,8 @@ const SURFACES: Array<{ name: string; source: string }> = [
   { name: 'AssetGenerator', source: assetGenerator },
   { name: 'PatternCatalog', source: patternCatalog },
   { name: 'BrandKit', source: brandKit },
-  { name: 'MotionPanel', source: motionPanel },
+  { name: 'MotionInspector', source: motionInspector },
+  { name: 'MotionTransport', source: motionTransport },
   { name: 'GradientRamp', source: gradientRamp },
   { name: 'CanvasGridPanel', source: canvasGridPanel },
   { name: 'CellBackgroundPanel', source: cellBackgroundPanel },
@@ -46,6 +48,7 @@ describe('first-class controls inventory (F.4)', () => {
     expect(formSlider).not.toMatch(/type=["']range["']/u);
     expect(playbackSlider).not.toMatch(/type=["']range["']/u);
     expect(toolbarSections).not.toMatch(/type=["']range["']/u);
+    expect(motionTransport).not.toMatch(/type=["']range["']/u);
     expect(variantComparator).not.toMatch(/type=["']range["']/u);
   });
 });

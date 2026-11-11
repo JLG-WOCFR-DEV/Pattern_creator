@@ -1,10 +1,11 @@
 import { Button } from '@base-ui/react/button';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { SceneSpec } from '../generator/types.js';
 import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
 import { applyPreviewFrame, applySeamGridOverlay, mountPreviewSvg } from '../renderers/svg/preview-mount.js';
 import { appStyles } from '../styles/components.stylex';
+import { studioStyles } from '../styles/studio.stylex';
 import { appendClassName } from './append-class-name.js';
 import { bindCellSelection } from './cell-selection.js';
 
@@ -26,6 +27,8 @@ interface CanvasViewportProps {
   scene: SceneSpec;
   seamGrid: { enabled: boolean; repeats: number; tileHeight: number; tileWidth: number };
   svg: string;
+  /** Canvas facts shown in the footer, left of the canvas controls. */
+  info?: ReactNode;
 }
 
 type CanvasIconName = 'redo' | 'undo' | 'zoom-in' | 'zoom-out';
@@ -44,6 +47,7 @@ export function CanvasViewport({
   scene,
   seamGrid,
   svg,
+  info,
 }: CanvasViewportProps) {
   const [zoom, setZoom] = useState(1);
   const [mounts, setMounts] = useState(0);
@@ -99,45 +103,50 @@ export function CanvasViewport({
 
   return (
     <>
-      <div
-        {...stylex.props(appStyles.canvasViewport)}
-        style={{ alignItems: zoom > 1 ? 'flex-start' : 'center', justifyContent: zoom > 1 ? 'flex-start' : 'center' }}
-      >
+      <div {...stylex.props(studioStyles.artworkStage)}>
         <div
-          ref={containerRef}
-          {...svgContainerProps}
-          style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
-          role={editing ? 'group' : 'img'}
-          aria-label={ariaLabel}
-          data-preview-mounts={mounts}
-        />
-      </div>
-      <div role="toolbar" aria-label="Canvas controls" {...stylex.props(appStyles.canvasToolbar)}>
-        <CanvasIconButton label="Undo" title="Undo (Ctrl+Z)" icon="undo" onClick={onUndo} disabled={!canUndo} />
-        <CanvasIconButton label="Redo" title="Redo (Ctrl+Y)" icon="redo" onClick={onRedo} disabled={!canRedo} />
-        <span aria-hidden="true" {...stylex.props(appStyles.canvasToolbarDivider)} />
-        <CanvasIconButton
-          label="Zoom out"
-          title="Zoom out"
-          icon="zoom-out"
-          onClick={() => changeZoom(-ZOOM_STEP)}
-          disabled={zoom <= MIN_ZOOM}
-        />
-        <Button
-          {...stylex.props(appStyles.canvasZoomValue)}
-          onClick={() => setZoom(1)}
-          aria-label={`Reset zoom, currently ${percentage}%`}
-          title="Reset zoom"
+          {...stylex.props(appStyles.canvasViewport)}
+          style={{ alignItems: zoom > 1 ? 'flex-start' : 'center', justifyContent: zoom > 1 ? 'flex-start' : 'center' }}
         >
-          {percentage}%
-        </Button>
-        <CanvasIconButton
-          label="Zoom in"
-          title="Zoom in"
-          icon="zoom-in"
-          onClick={() => changeZoom(ZOOM_STEP)}
-          disabled={zoom >= MAX_ZOOM}
-        />
+          <div
+            ref={containerRef}
+            {...svgContainerProps}
+            style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }}
+            role={editing ? 'group' : 'img'}
+            aria-label={ariaLabel}
+            data-preview-mounts={mounts}
+          />
+        </div>
+      </div>
+      <div {...stylex.props(studioStyles.artworkFooter)}>
+        {info}
+        <div role="toolbar" aria-label="Canvas controls" {...stylex.props(appStyles.canvasToolbar)}>
+          <CanvasIconButton label="Undo" title="Undo (Ctrl+Z)" icon="undo" onClick={onUndo} disabled={!canUndo} />
+          <CanvasIconButton label="Redo" title="Redo (Ctrl+Y)" icon="redo" onClick={onRedo} disabled={!canRedo} />
+          <span aria-hidden="true" {...stylex.props(appStyles.canvasToolbarDivider)} />
+          <CanvasIconButton
+            label="Zoom out"
+            title="Zoom out"
+            icon="zoom-out"
+            onClick={() => changeZoom(-ZOOM_STEP)}
+            disabled={zoom <= MIN_ZOOM}
+          />
+          <Button
+            {...stylex.props(appStyles.canvasZoomValue)}
+            onClick={() => setZoom(1)}
+            aria-label={`Reset zoom, currently ${percentage}%`}
+            title="Reset zoom"
+          >
+            {percentage}%
+          </Button>
+          <CanvasIconButton
+            label="Zoom in"
+            title="Zoom in"
+            icon="zoom-in"
+            onClick={() => changeZoom(ZOOM_STEP)}
+            disabled={zoom >= MAX_ZOOM}
+          />
+        </div>
       </div>
     </>
   );

@@ -29,7 +29,6 @@ type QuickStartPrimaryProps = {
   showOnboarding: boolean;
   dismissOnboarding: () => void;
   setIconMode: (mode: IconMode) => void;
-  setPlacement: (placement: 'instant' | 'reveal') => void;
   visibleLooks: readonly UsagePreset[];
   focusPresetId: UsagePresetId | undefined;
   selectedPreset: UsagePreset | undefined;
@@ -49,7 +48,6 @@ export function QuickStartPrimary({
   showOnboarding,
   dismissOnboarding,
   setIconMode,
-  setPlacement,
   visibleLooks,
   focusPresetId,
   selectedPreset,
@@ -100,29 +98,6 @@ export function QuickStartPrimary({
                 }
               >
                 {mode === 'simple' ? 'Still' : 'Live'}
-              </Button>
-            ))}
-          </div>
-        </div>
-        <div {...stylex.props(workspaceStyles.iconModeField)}>
-          <span id="placement-label">Appear</span>
-          <div role="group" aria-labelledby="placement-label" {...stylex.props(workspaceStyles.iconModeToggle)}>
-            {(['instant', 'reveal'] as const).map((placement) => (
-              <Button
-                key={placement}
-                {...stylex.props(
-                  workspaceStyles.iconModeButton,
-                  config.motion.placement === placement && workspaceStyles.iconModeButtonActive,
-                )}
-                aria-pressed={config.motion.placement === placement}
-                onClick={() => setPlacement(placement)}
-                title={
-                  placement === 'instant'
-                    ? 'The whole grid appears at once. Independent of Still / Live.'
-                    : 'Cells appear in sequence using the Motion recipe.'
-                }
-              >
-                {placement === 'instant' ? 'Instant' : 'Stagger'}
               </Button>
             ))}
           </div>

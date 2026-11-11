@@ -179,13 +179,13 @@ Forms are gently rounded rather than pill-shaped: `6px` for compact controls and
 
 ### Navigation
 
-- **Desktop:** Product identity, theme control, and four semantic workspace tabs (`Create`, `Assets`, `Palettes`, `Brand`) sit at the top of the 360px inspector.
+- **Desktop:** Product identity, theme control, and five semantic workspace tabs (`Create`, `Motion`, `Assets`, `Palettes`, `Brand`) sit at the top of the 360px inspector.
 - **Mobile:** A fixed, two-column bottom navigation switches between `Preview` and `Controls`, with the active view using the accent fill.
-- **Progressive disclosure:** Craft, generation locks and advanced settings use `details`/`summary`. Export opens one stable Base UI popover with format, size, scale and progress; entrance playback stays with Motion.
+- **Progressive disclosure:** Craft, generation locks and advanced settings use `details`/`summary`. Export opens one stable Base UI popover with format, size, scale and progress; playback lives in the Motion transport.
 
 ### Signature Component: Generated Canvas
 
-The generated SVG is the primary surface. It is centered inside the flexible canvas, exposes a descriptive `role="img"` label, and can display a quiet metadata overlay for dimensions, block count, grid, and copyable seed. A compact translucent dock groups direct canvas manipulation—Undo, Redo, zoom out, reset zoom, and zoom in—at bottom-center on desktop and top-center on mobile. Seamless mode can show a repeated 3×3 preview while keeping the exported tile as the source artifact.
+The generated SVG is the primary surface. It is centered inside the flexible canvas and exposes a descriptive `role="img"` label. Nothing is drawn over it: the view options (preview context, Edit cells) take their own row above it and fold into a `View` menu under 480 px; below it, a footer row carries the metadata (dimensions, block count, grid, copyable seed — only the seed under 480 px) and a compact dock for Undo, Redo, zoom out, reset zoom and zoom in. Seamless mode can show a repeated 3×3 preview while keeping the exported tile as the source artifact.
 
 ### Signature Component: Brand Kit
 
@@ -221,3 +221,13 @@ Artwork controls expose preview contexts and cell editing. A selected cell has a
 Variation Lab uses two columns above 560px, one below, with fixed minimum card space, separate favorite buttons, and a history area that cannot overlap the cards. History supports editable names, search, favorites and export selection. All chrome continues to use the existing neutral tokens and light/dark themes.
 
 `src/styles/studio.stylex.ts` owns the new surfaces. `useCreationPreview` owns rendering and brand preview composition; `useWorkspaceBindings` owns memoized inspector contexts. The existing Base UI/StyleX design language remains authoritative.
+
+## Motion mode — 2026-11
+
+Animation has one home: the **Motion** mode, next to Create. Create keeps a single Motion line (what plays, `Play motion`, `Edit motion`); `M` opens the mode from Create.
+
+- **Transport** — docked under the canvas, in flow, never over the artwork: back to start, Play/Pause, a `Playback position` slider read in seconds (`1.2 / 2.4 s`), `Repeat`, and `Export video…`. Its duration and frame clock are those of the animated exports. For a Pixel sequence, the state track (thumbnails with hold and transition times) sits above the slider. `Space` plays and pauses. With `prefers-reduced-motion`, playback stays stopped and the slider still scrubs; a one-line note says so.
+- **Inspector** — three blocks with one vocabulary: **Entrance** (`None` or one of eight recipe cards, Intensity, Fill style, and a `Timing` disclosure), **Loop** (None, Drift, Breathe, Rotate, Parallax, Tile cycle; Intensity, Duration), **Pixel sequence** (drawing, groups and states, inline). Cards are Base UI radio groups: arrow keys move, the selected card takes the accent border. A collapsed `Preview only — not exported` block holds the seed-change preview and the slideshow. The header shows the summary line, the motion seed, `New seed`, `Remix motion` and `Export video…`.
+- **Canvas rule** — when nothing plays and the playhead was not placed by the user, the canvas shows the placed composition. A continuous loop is always shown fully placed, as in the exported file.
+- **Compact layouts** — Preview shows the canvas and the transport; Controls shows the inspector. The Pixel grid takes the inspector width and grows in height rather than scrolling inside it; its tool row sits directly above it.
+- **Words** — `Entrance` (not Appear, Reveal or Stagger), `Loop` (not Keep moving or Continuous motion), `Repeat` (the transport toggle that replays the clip), `Pixel sequence` (not Pixel motion editor).

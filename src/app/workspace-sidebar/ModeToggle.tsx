@@ -7,10 +7,11 @@ import { useWorkspaceConfig } from './workspace-contexts.js';
 import { studioStyles } from '../../styles/studio.stylex';
 import type { WorkspaceSidebarProps } from './types.js';
 
-const MODES = ['live', 'asset-generator', 'palette-editor', 'brand-kit'] as const;
+const MODES = ['live', 'motion', 'asset-generator', 'palette-editor', 'brand-kit'] as const;
 
 function modeLabel(mode: (typeof MODES)[number]) {
   if (mode === 'live') return 'Create';
+  if (mode === 'motion') return 'Motion';
   if (mode === 'asset-generator') return 'Assets';
   if (mode === 'palette-editor') return 'Palettes';
   return 'Brand';

@@ -1,5 +1,5 @@
 import type { ConfigEditLifecycle } from './config-edit-transaction.js';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState, useSyncExternalStore } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
@@ -16,7 +16,7 @@ import { studioStyles } from '../styles/studio.stylex';
 import { appendClassName } from './append-class-name.js';
 import { CanvasViewport } from './CanvasViewport.js';
 import { CellEditor } from './CellEditor.js';
-import { PixelMotionEditor } from './PixelMotionEditor.js';
+import { MotionTransport, type TransportProps } from './motion/MotionTransport.js';
 import { ContextPreview, type PreviewContext } from './ContextPreview.js';
 import { VariantComparator } from './VariantComparator.js';
 import type { AppMode, MobileView } from './workspace-types.js';
@@ -38,7 +38,8 @@ interface WorkspaceCanvasProps {
   onConfigChange: (config: GeneratorConfig) => void;
   onStartCellEditing: () => void;
   editLifecycle: ConfigEditLifecycle;
-  onSelectPixelState: (id: string) => void;
+  /** Present in Motion mode: the transport docked under the canvas. */
+  transport?: Omit<TransportProps, 'config' | 'palette'>;
   onCloseComparator: () => void;
   onClosePaletteEditor: () => void;
   onPaletteChange: (palette?: SceneSpec['palette']) => void;
@@ -81,7 +82,7 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
         mobileView === 'controls' && workspaceStyles.mobileHidden,
       )}
     >
-      {mode === 'live' && !compareOpen && <ArtworkWorkspace {...props} />}
+      {(mode === 'motion' || (mode === 'live' && !compareOpen)) && <ArtworkWorkspace {...props} />}
       {mode === 'live' && compareOpen && (
         <VariantComparator
           config={config}
@@ -153,6 +154,63 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
   );
 }
 
+const NARROW_CANVAS_QUERY = '(max-width: 480px)';
+const subscribeNarrow = (notify: () => void) => {
+  const media = window.matchMedia(NARROW_CANVAS_QUERY);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
+const isNarrow = () => window.matchMedia(NARROW_CANVAS_QUERY).matches;
+
+/** Canvas view options. They take their own row; under 480 px they fold into a View menu. */
+function CanvasBar({
+  previewContext,
+  setPreviewContext,
+  cellEditing,
+  onToggleCellEditing,
+}: {
+  previewContext: PreviewContext;
+  setPreviewContext: (context: PreviewContext) => void;
+  cellEditing: boolean;
+  onToggleCellEditing: () => void;
+}) {
+  const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+  const controls = (
+    <div {...stylex.props(studioStyles.viewControls)}>
+      <select
+        aria-label="Preview context"
+        value={previewContext}
+        onChange={(event) => setPreviewContext(event.target.value as PreviewContext)}
+        {...stylex.props(inputStyles.textInput, studioStyles.contextSelect)}
+      >
+        <option value="artwork">Artwork</option>
+        <option value="hero">Hero with text</option>
+        <option value="social">Social post</option>
+        <option value="repeat">Repeating background</option>
+      </select>
+      {previewContext === 'artwork' && (
+        <Button
+          {...stylex.props(buttonStyles.base, cellEditing && buttonStyles.active)}
+          aria-pressed={cellEditing}
+          onClick={onToggleCellEditing}
+        >
+          Edit cells
+        </Button>
+      )}
+    </div>
+  );
+  if (!narrow) return controls;
+  return (
+    <details aria-label="Canvas view" {...stylex.props(studioStyles.viewMenu)}>
+      <summary {...stylex.props(studioStyles.viewMenuSummary)}>
+        View{previewContext === 'artwork' ? '' : ' · preview'}
+        {cellEditing ? ' · editing cells' : ''}
+      </summary>
+      {controls}
+    </details>
+  );
+}
+
 function ArtworkWorkspace({
   config,
   contextSvg,
@@ -163,17 +221,15 @@ function ArtworkWorkspace({
   onUndo,
   onCopySeed,
   onStartCellEditing,
-  editLifecycle,
-  onSelectPixelState,
   scene,
   previewAnimState,
   previewMountKey,
   seamGrid,
   seamlessPreviewSvg,
   shareView = false,
+  transport,
 }: WorkspaceCanvasProps) {
   const [cellEditing, setCellEditing] = useState(false);
-  const [pixelEditing, setPixelEditing] = useState(false);
   const [previewContext, setPreviewContext] = useState<PreviewContext>('artwork');
   const [selectedPosition, setSelectedPosition] = useState<{ col: number; row: number } | null>(null);
   const selectedCell = scene.blocks.find(
@@ -189,9 +245,43 @@ function ArtworkWorkspace({
     },
     [scene],
   );
+  const info = (
+    <div {...appendClassName(stylex.props(appStyles.infoOverlay), 'info-overlay')}>
+      <span {...stylex.props(studioStyles.infoStat)}>
+        {config.canvas.width}×{config.canvas.height}
+      </span>
+      <span {...stylex.props(studioStyles.infoStat)}>{scene.blocks.length} blocks</span>
+      <span {...stylex.props(studioStyles.infoStat)}>
+        {config.grid.cols}×{config.grid.rows} grid
+      </span>
+      <button
+        type="button"
+        {...stylex.props(appStyles.infoOverlaySeed)}
+        onClick={onCopySeed}
+        title="Copy seed"
+        aria-label={`Copy seed ${config.seed}`}
+      >
+        {config.seed}
+      </button>
+    </div>
+  );
   return (
-    <>
-      {(previewContext === 'artwork' || shareView) && (
+    <div {...stylex.props(studioStyles.artworkLayout)}>
+      {!shareView && (
+        <CanvasBar
+          previewContext={previewContext}
+          setPreviewContext={(context) => {
+            setPreviewContext(context);
+            setCellEditing(false);
+          }}
+          cellEditing={cellEditing}
+          onToggleCellEditing={() => {
+            if (!cellEditing) onStartCellEditing();
+            setCellEditing((editing) => !editing);
+          }}
+        />
+      )}
+      {previewContext === 'artwork' || shareView ? (
         <CanvasViewport
           editing={cellEditing && !shareView}
           selectedCellId={selectedCell?.id}
@@ -206,96 +296,24 @@ function ArtworkWorkspace({
           scene={scene}
           seamGrid={seamGrid}
           svg={seamlessPreviewSvg}
+          info={info}
         />
-      )}
-      {!shareView && (
-        <>
-          <div {...stylex.props(studioStyles.viewControls)}>
-            <select
-              aria-label="Preview context"
-              value={previewContext}
-              onChange={(event) => {
-                setPreviewContext(event.target.value as PreviewContext);
-                setCellEditing(false);
-                setPixelEditing(false);
-              }}
-              {...stylex.props(inputStyles.textInput, studioStyles.contextSelect)}
-            >
-              <option value="artwork">Artwork</option>
-              <option value="hero">Hero with text</option>
-              <option value="social">Social post</option>
-              <option value="repeat">Repeating background</option>
-            </select>
-            {previewContext === 'artwork' && (
-              <>
-                <Button
-                  {...stylex.props(buttonStyles.base, cellEditing && buttonStyles.active)}
-                  aria-pressed={cellEditing}
-                  onClick={() => {
-                    if (!cellEditing) onStartCellEditing();
-                    setPixelEditing(false);
-                    setCellEditing((editing) => !editing);
-                  }}
-                >
-                  Edit cells
-                </Button>
-                <Button
-                  {...stylex.props(buttonStyles.base, pixelEditing && buttonStyles.active)}
-                  aria-pressed={pixelEditing}
-                  onClick={() => {
-                    if (!pixelEditing) onStartCellEditing();
-                    setCellEditing(false);
-                    setPixelEditing((editing) => !editing);
-                  }}
-                >
-                  Pixel motion
-                </Button>
-              </>
-            )}
-          </div>
-          {previewContext !== 'artwork' && <ContextPreview svg={contextSvg} context={previewContext} />}
-          {cellEditing && (
-            <CellEditor
-              config={config}
-              scene={scene}
-              selected={selectedCell}
-              onSelect={selectCell}
-              onChange={onConfigChange}
-              onClose={() => setCellEditing(false)}
-            />
-          )}
-          {pixelEditing && (
-            <PixelMotionEditor
-              config={config}
-              palette={scene.palette}
-              editLifecycle={editLifecycle}
-              onSelectState={onSelectPixelState}
-              onChange={onConfigChange}
-              onClose={() => setPixelEditing(false)}
-            />
-          )}
-        </>
-      )}
-      {previewContext === 'artwork' && (
-        <div {...appendClassName(stylex.props(appStyles.infoOverlay), 'info-overlay')}>
-          <span>
-            {config.canvas.width}×{config.canvas.height}
-          </span>
-          <span>{scene.blocks.length} blocks</span>
-          <span>
-            {config.grid.cols}×{config.grid.rows} grid
-          </span>
-          <button
-            type="button"
-            {...stylex.props(appStyles.infoOverlaySeed)}
-            onClick={onCopySeed}
-            title="Copy seed"
-            aria-label={`Copy seed ${config.seed}`}
-          >
-            {config.seed}
-          </button>
+      ) : (
+        <div {...stylex.props(studioStyles.artworkStage)}>
+          <ContextPreview svg={contextSvg} context={previewContext} />
         </div>
       )}
-    </>
+      {!shareView && cellEditing && (
+        <CellEditor
+          config={config}
+          scene={scene}
+          selected={selectedCell}
+          onSelect={selectCell}
+          onChange={onConfigChange}
+          onClose={() => setCellEditing(false)}
+        />
+      )}
+      {!shareView && transport && <MotionTransport config={config} palette={scene.palette} {...transport} />}
+    </div>
   );
 }

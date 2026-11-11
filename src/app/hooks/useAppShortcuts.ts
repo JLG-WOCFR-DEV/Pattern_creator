@@ -59,6 +59,9 @@ function runShortcut(action: AppShortcutAction, handlers: AppShortcutHandlers): 
     case 'set-live':
       handlers.setMode('live');
       break;
+    case 'set-motion':
+      handlers.setMode('motion');
+      break;
     case 'set-palette-editor':
       handlers.setMode('palette-editor');
       break;

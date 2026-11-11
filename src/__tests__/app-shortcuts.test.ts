@@ -58,6 +58,10 @@ describe('app shortcuts', () => {
     expect(resolveAppShortcut({ key: 'g' }, { mode: 'live' })).toBe('regenerate');
     expect(resolveAppShortcut({ key: 'e' }, { mode: 'live' })).toBe('export-svg');
     expect(resolveAppShortcut({ key: 'p' }, { mode: 'live' })).toBe('next-palette');
+    expect(resolveAppShortcut({ key: 'm' }, { mode: 'live' })).toBe('set-motion');
+    expect(resolveAppShortcut({ key: 'M' }, { mode: 'motion' })).toBe('set-motion');
+    expect(resolveAppShortcut({ key: ' ' }, { mode: 'motion' })).toBe('play');
+    expect(resolveAppShortcut({ key: 'm' }, { mode: 'brand-kit' })).toBeNull();
     expect(resolveAppShortcut({ key: '4' }, { mode: 'live' })).toBe('set-brand-kit');
     expect(resolveAppShortcut({ key: 'b' }, { mode: 'live' })).toBe('set-brand-kit');
     expect(resolveAppShortcut({ key: ' ', interactiveTarget: true }, { mode: 'live' })).toBeNull();

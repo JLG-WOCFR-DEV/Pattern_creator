@@ -4,7 +4,18 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
 import type { GeneratorConfig } from '../src/generator/types.js';
+import { openMotion, playButton, scrubber, showMotionInspector, transport } from './helpers.js';
 import { readSeed } from './helpers.js';
+
+/** Motion mode, Pixel sequence block in view (on compact layouts, the Controls view). */
+async function openPixel(page: Page) {
+  await openMotion(page);
+  await showMotionInspector(page);
+  const block = page.getByRole('region', { name: 'Pixel sequence' });
+  await block.scrollIntoViewIfNeeded();
+  await expect(block.getByRole('grid', { name: 'Pixel composition grid' })).toBeVisible();
+  return block;
+}
 
 function fixture(compatible = false): GeneratorConfig {
   const config = structuredClone(DEFAULT_CONFIG);
@@ -72,7 +83,8 @@ test('shared preview survives reload and preserves the recipient draft', async (
 
 test('pixel repeat toggles its own loop flag', async ({ page }) => {
   await boot(page);
-  const repeat = page.getByRole('button', { name: /Repeat (entrance|sequence)/ });
+  await openMotion(page);
+  const repeat = transport(page).getByRole('button', { name: 'Repeat', exact: true });
   await expect(repeat).toHaveAttribute('aria-pressed', 'true');
   await repeat.click();
   await expect(repeat).toHaveAttribute('aria-pressed', 'false');
@@ -83,7 +95,7 @@ test('pixel repeat toggles its own loop flag', async ({ page }) => {
 
 test('incompatible grouping refuses without changing the document or Undo', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   await page.getByRole('button', { name: 'Left', exact: true }).press('Enter');
   await page.getByRole('button', { name: 'Right', exact: true }).press('Enter');
   const before = await documentConfig(page);
@@ -117,12 +129,12 @@ test('failed shared save preserves its link and draft; invalid hashes use the dr
   await page.reload();
   expect(await readSeed(page)).toBe(draft.seed);
   await expect(page.getByRole('button', { name: 'Open in editor' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Pixel motion', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit motion', exact: true })).toBeVisible();
 });
 
 test('compatible grouping preserves poses and can Undo and Redo once', async ({ page }) => {
   await boot(page, fixture(true));
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   await page.getByRole('button', { name: 'Left', exact: true }).click();
   await page.getByRole('button', { name: 'Right', exact: true }).click();
   const before = await documentConfig(page);
@@ -144,26 +156,29 @@ test('state selection stops playback and scrubbing reaches the non-looping last 
   const config = fixture();
   config.pixelMotion.loop = false;
   await boot(page, config);
-  await expect(page.getByText('Sequence preview', { exact: true })).toBeVisible();
-  await expect(page.getByText('Automatic variants', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Play sequence', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Pause sequence', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
-  const finish = page.getByRole('button', { name: /^Finish Hold/ });
+  await openMotion(page);
+  // A sequence shows its state track in the transport; seed slideshows do not apply to it.
+  await expect(transport(page).getByRole('group', { name: 'Sequence states' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveCount(0);
+  await playButton(page).click();
+  await expect(transport(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  const finish = transport(page).getByRole('button', { name: /^Finish Hold/ });
   await finish.click();
-  await expect(page.getByRole('button', { name: 'Play sequence', exact: true })).toBeVisible();
+  await expect(playButton(page)).toBeVisible();
   const rendered = page.locator('#main-content svg [data-pixel-cell-id="left-cell"]').first();
   await expect(rendered).not.toHaveAttribute('x', '0.000');
   const lastPosition = await rendered.getAttribute('x');
-  await page.getByRole('button', { name: /^Start Hold/ }).click();
+  await transport(page)
+    .getByRole('button', { name: /^Start Hold/ })
+    .click();
   await expect(rendered).toHaveAttribute('x', '0.000');
-  const slider = page.getByRole('slider', { name: 'Sequence progress' });
+  const slider = scrubber(page);
   await slider.press('End');
   await expect(slider).toHaveAttribute('aria-valuenow', '1');
   await expect(rendered).toHaveAttribute('x', lastPosition!);
   await slider.press('Home');
   await expect(rendered).toHaveAttribute('x', '0.000');
-  await page.getByRole('button', { name: 'Repeat sequence', exact: true }).click();
+  await transport(page).getByRole('button', { name: 'Repeat', exact: true }).click();
   await slider.press('End');
   await expect(rendered).toHaveAttribute('x', '0.000');
 });
@@ -177,7 +192,7 @@ async function gridPoint(page: Page, row: number, col: number) {
 
 test('interpolated strokes have one Undo, Escape rolls back and interrupted strokes commit', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   const before = await documentConfig(page);
   const from = await gridPoint(page, 2, 1);
   const to = await gridPoint(page, 2, 4);
@@ -196,7 +211,8 @@ test('interpolated strokes have one Undo, Escape rolls back and interrupted stro
   await page.keyboard.press('Escape');
   await page.mouse.up();
   expect(await documentConfig(page)).toEqual(before);
-  await expect(page.getByRole('dialog', { name: 'Pixel motion' })).toBeVisible();
+  // Escape cancels the stroke, never the editor.
+  await expect(page.getByRole('grid', { name: 'Pixel composition grid' })).toBeVisible();
   await page.mouse.move(from.x, from.y);
   await page.mouse.down();
   await page.mouse.move(to.x, to.y);
@@ -204,9 +220,12 @@ test('interpolated strokes have one Undo, Escape rolls back and interrupted stro
   await page.mouse.up();
   expect((await documentConfig(page)).pixelMotion.groups.at(-1).cells).toHaveLength(4);
   await page.getByRole('button', { name: 'Erase', exact: true }).click();
-  await page.mouse.move(from.x, from.y);
+  // The inspector may scroll to show the tool row: measure the cells again.
+  const eraseFrom = await gridPoint(page, 2, 1);
+  const eraseTo = await gridPoint(page, 2, 4);
+  await page.mouse.move(eraseFrom.x, eraseFrom.y);
   await page.mouse.down();
-  await page.mouse.move(to.x, to.y);
+  await page.mouse.move(eraseTo.x, eraseTo.y);
   await page.mouse.up();
   expect((await documentConfig(page)).pixelMotion.groups).toHaveLength(2);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
@@ -215,7 +234,7 @@ test('interpolated strokes have one Undo, Escape rolls back and interrupted stro
 
 test('keyboard drawing, zoom and Pan work without changing the document while panning', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   const cell = page.getByRole('gridcell', { name: 'Row 2, column 1, empty' });
   await cell.focus();
   await cell.press('ArrowRight');
@@ -254,11 +273,10 @@ test('keyboard drawing, zoom and Pan work without changing the document while pa
 test('reduced motion keeps pixel playback stopped', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await boot(page);
-  await page.getByRole('button', { name: 'Play sequence', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Play sequence', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'false',
-  );
+  await openMotion(page);
+  await playButton(page).click();
+  await expect(playButton(page)).toHaveAttribute('aria-pressed', 'false');
+  await expect(transport(page)).toContainText('Reduced motion is on');
 });
 
 test('video progress survives popover closure, cancels cleanly and snapshots a relaunched export', async ({ page }) => {
@@ -389,21 +407,18 @@ for (const width of [390, 768, 1280, 1920]) {
   test(`pixel editor has usable cells and themed layouts at ${width}px`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: width <= 800 ? 900 : 1080 });
     await boot(page);
-    await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
-    const dialog = page.getByRole('dialog', { name: 'Pixel motion' });
-    await expect(dialog).toBeVisible();
-    const bounds = await dialog.boundingBox();
-    if (width <= 800) {
-      expect(bounds!.x).toBe(0);
-      expect(bounds!.y).toBe(0);
-      expect(bounds!.width).toBe(width);
-      expect(bounds!.height).toBe(900);
-      await expect(dialog).toHaveAttribute('aria-modal', 'true');
-    }
+    const block = await openPixel(page);
+    // Docked in the inspector (Controls view on compact layouts): no floating panel, no modal.
+    await expect(page.getByRole('dialog', { name: 'Pixel motion' })).toHaveCount(0);
+    const bounds = (await block.boundingBox())!;
+    if (width <= 800) expect(bounds.width).toBeGreaterThanOrEqual(width - 40);
     const first = page.getByRole('gridcell', { name: 'Row 1, column 1, filled' });
     const cellBox = (await first.boundingBox())!;
     expect(cellBox.width).toBeGreaterThanOrEqual(44);
     expect(cellBox.height).toBeGreaterThanOrEqual(44);
+    // The grid grows in height instead of scrolling inside the inspector.
+    const grid = page.getByRole('grid', { name: 'Pixel composition grid' });
+    expect(await grid.evaluate((node) => node.parentElement!.scrollHeight - node.parentElement!.clientHeight)).toBe(0);
     if (width <= 800) {
       const from = await gridPoint(page, 2, 1);
       const to = await gridPoint(page, 2, 4);
@@ -413,31 +428,26 @@ for (const width of [390, 768, 1280, 1920]) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       expect((await documentConfig(page)).pixelMotion.groups.at(-1).cells).toHaveLength(4);
       await cdp.detach();
-      const close = page.getByRole('button', { name: 'Close pixel editor' });
-      await close.focus();
-      await page.keyboard.press('Shift+Tab');
-      await expect.poll(() => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
     }
     await mkdir('output/playwright/pixel-studio', { recursive: true });
     await page.screenshot({ path: `output/playwright/pixel-studio/editor-${width}-light.png`, animations: 'disabled' });
-    const toolBounds = await page.getByRole('toolbar', { name: 'Pixel tools' }).boundingBox();
-    await page.getByRole('button', { name: /^Finish Hold/ }).scrollIntoViewIfNeeded();
-    expect(await page.getByRole('toolbar', { name: 'Pixel tools' }).boundingBox()).toEqual(toolBounds);
-    await page.getByRole('button', { name: 'Close pixel editor' }).click();
-    if (width <= 800) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+    // The tool row sits directly above the grid it acts on, inside the same block.
+    const tools = (await page.getByRole('toolbar', { name: 'Pixel tools' }).boundingBox())!;
+    const gridBox = (await grid.boundingBox())!;
+    expect(tools.y + tools.height).toBeLessThanOrEqual(gridBox.y);
+    expect(gridBox.y - (tools.y + tools.height)).toBeLessThan(200);
     await page.getByRole('button', { name: /Switch to dark/ }).click();
-    if (width <= 800) await page.getByRole('button', { name: 'Preview', exact: true }).click();
-    await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
-    await expect(dialog).toBeVisible();
+    await expect(block).toBeVisible();
     await page.screenshot({ path: `output/playwright/pixel-studio/editor-${width}-dark.png`, animations: 'disabled' });
-    await page.getByRole('button', { name: 'Close pixel editor' }).click();
-    await expect(dialog).toHaveCount(0);
+    // Leaving Motion mode puts the editor away; Create keeps only the Motion line.
+    await page.getByRole('navigation', { name: 'Workspace mode' }).getByRole('button', { name: 'Create' }).click();
+    await expect(block).toHaveCount(0);
   });
 }
 
 test('pointer cancellation and lost capture retain the stroke and complete one Undo', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   const before = await documentConfig(page);
   for (const interruption of ['cancel', 'capture'] as const) {
     const from = await gridPoint(page, 2, 1);
@@ -510,7 +520,7 @@ test('the 64th state survives reload with Undo and Redo while a 65th is refused'
   }));
   config.pixelMotion.activeStateId = 'state-63';
   await boot(page, config);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   const before = await documentConfig(page);
   await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
   const full = await documentConfig(page);
@@ -528,7 +538,7 @@ test('the 64th state survives reload with Undo and Redo while a 65th is refused'
 
 test('invalid timings never reach the document and settle to the persisted value', async ({ page }) => {
   await boot(page);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   const hold = page.getByRole('spinbutton', { name: 'Hold (ms)' });
   const transition = page.getByRole('spinbutton', { name: 'Transition (ms)' });
   await hold.fill('-1000');
@@ -552,7 +562,7 @@ test('moving a group stops at the persisted range and the pose survives reload',
   const config = fixture();
   config.pixelMotion.states[0]!.poses[0]!.col = 30;
   await boot(page, config);
-  await page.getByRole('button', { name: 'Pixel motion', exact: true }).click();
+  await openPixel(page);
   await page.getByRole('button', { name: 'Left', exact: true }).click();
   const right = page.getByRole('toolbar', { name: 'Move selected group' }).getByRole('button', { name: '→' });
   await right.click();

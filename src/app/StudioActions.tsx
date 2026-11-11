@@ -16,7 +16,7 @@ import type { useExportActions } from './hooks/useExportActions.js';
 import { findMatchingUsagePresetId, getUsagePreset } from './usage-presets.js';
 
 type ExportActions = ReturnType<typeof useExportActions>;
-type ExportFormat = 'svg' | 'png' | 'webp' | 'animated-svg' | 'webm' | 'mp4' | 'pdf' | 'project' | 'css';
+export type ExportFormat = 'svg' | 'png' | 'webp' | 'animated-svg' | 'webm' | 'mp4' | 'pdf' | 'project' | 'css';
 type Props = {
   config: GeneratorConfig;
   actions: ExportActions;
@@ -24,9 +24,18 @@ type Props = {
   onSave: () => Promise<void>;
   onOpenSaved: () => void;
   exportOpen: boolean;
+  /** Format to show when the popover opens from a shortcut (the Motion transport). */
+  exportFormat?: ExportFormat | null;
   setExportOpen: (open: boolean) => void;
   theme: 'light' | 'dark';
 };
+
+/** Best animated format this browser can produce: MP4, then WebM, then animated SVG. */
+export function preferredAnimatedFormat(): ExportFormat {
+  if (canExportMp4()) return 'mp4';
+  if (canExportWebM()) return 'webm';
+  return 'animated-svg';
+}
 
 function exportBusyMessage(format: ExportFormat): string {
   if (format === 'webm') return 'Recording video — keep this tab active…';
@@ -75,6 +84,7 @@ export function StudioActions({
   onSave,
   onOpenSaved,
   exportOpen,
+  exportFormat,
   setExportOpen,
   theme,
 }: Props) {
@@ -114,7 +124,7 @@ export function StudioActions({
                   <Popover.Title {...stylex.props(studioStyles.title)}>Export creation</Popover.Title>
                   <Popover.Close {...stylex.props(buttonStyles.base)}>Close</Popover.Close>
                 </div>
-                <ExportSettings config={config} actions={actions} />
+                <ExportSettings config={config} actions={actions} requestedFormat={exportFormat ?? null} />
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>
@@ -124,11 +134,21 @@ export function StudioActions({
   );
 }
 
-function ExportSettings({ config, actions }: { config: GeneratorConfig; actions: ExportActions }) {
+function ExportSettings({
+  config,
+  actions,
+  requestedFormat,
+}: {
+  config: GeneratorConfig;
+  actions: ExportActions;
+  requestedFormat: ExportFormat | null;
+}) {
   const preset = findMatchingUsagePresetId(config);
   const recommended = preset ? getUsagePreset(preset).export.recommendedFormat : 'svg';
   const [format, setFormat] = useState<ExportFormat>(
-    (actions.videoExport?.status === 'running' ? actions.videoExport.format : actions.rasterExport?.format) ??
+    (actions.videoExport?.status === 'running' ? actions.videoExport.format : null) ??
+      requestedFormat ??
+      actions.rasterExport?.format ??
       actions.videoExport?.format ??
       (recommended === 'json' ? 'project' : recommended),
   );

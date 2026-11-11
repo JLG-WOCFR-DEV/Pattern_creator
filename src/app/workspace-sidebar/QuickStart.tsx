@@ -11,7 +11,6 @@ import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
 import { applyMask, findMaskKindId, type MaskRecipeId } from '../masks.js';
 import { applyMaterial, findMaterialKindId, type MaterialRecipeId } from '../materials.js';
-import { applyPlacement } from '../placement.js';
 import { loadKeepLookPalette, lookApplicationLocks, saveKeepLookPalette } from '../look-palette-preference.js';
 import { remixConfig, type RemixKind } from '../remix.js';
 import { pushSeedHistory, type SeedHistoryEntry } from '../seed-history.js';
@@ -54,7 +53,7 @@ export function QuickStart({
 }: Pick<WorkspaceSidebarProps, 'onOpenComparator' | 'onShowPreview' | 'onStatusMessage'>) {
   const { config, handlers, setCanvasPreset, flatPreview, setFlatPreview } = useWorkspaceConfig();
   const palettes = getAllPalettes();
-  const { setAnimationProgress, stopPlayback } = useWorkspacePlaybackCommands();
+  const { showSettledFrame } = useWorkspacePlaybackCommands();
   const selectedPresetId = findMatchingUsagePresetId(config);
   const selectedPreset = selectedPresetId ? getUsagePreset(selectedPresetId) : undefined;
   const atmosphereChip = resolveAtmosphereChip(config.visualDepth);
@@ -82,16 +81,14 @@ export function QuickStart({
 
   const restoreSeed = (seed: string) => {
     if (seed === config.seed) return;
-    stopPlayback();
-    setAnimationProgress(1);
+    showSettledFrame();
     handlers.commitConfig({ ...config, seed });
     onShowPreview();
   };
 
   const applyRemix = (kind: RemixKind) => {
     const next = remixConfig(config, kind, `${config.seed}|${kind}|${Date.now()}`);
-    stopPlayback();
-    setAnimationProgress(1);
+    showSettledFrame();
     handlers.commitConfig(next);
     onShowPreview();
   };
@@ -100,23 +97,13 @@ export function QuickStart({
     if (!isUsagePresetId(value)) return;
     // One commit: layout, atmosphere and suggested palette share a single undo step.
     const application = applyUsagePreset(config, value, { lockedFields: lookApplicationLocks(keepPalette) });
-    stopPlayback();
-    setAnimationProgress(1);
+    showSettledFrame();
     setCanvasPreset(CANVAS_PRESET_BY_USAGE[value]);
     handlers.commitConfig(application.config);
   };
 
   const setIconMode = (iconMode: IconMode) => {
     handlers.commitConfig(applyIconMode(config, iconMode, DEFAULT_ENABLED_PATTERNS));
-  };
-
-  const setPlacement = (placement: 'instant' | 'reveal') => {
-    const next = applyPlacement(config, placement);
-    if (next === config) return;
-    stopPlayback();
-    setAnimationProgress(placement === 'instant' ? 1 : 0);
-    handlers.commitConfig(next);
-    if (placement === 'reveal') onShowPreview();
   };
 
   const setAtmosphere = (id: AtmosphereId) => handlers.commitConfig(applyAtmosphere(config, id));
@@ -149,8 +136,7 @@ export function QuickStart({
   };
 
   const toggleFlatPreview = () => {
-    stopPlayback();
-    setAnimationProgress(1);
+    showSettledFrame();
     setFlatPreview((flat) => !flat);
   };
 
@@ -166,8 +152,7 @@ export function QuickStart({
       }
       const candidate = applyLookPack(config, parsed.pack).config;
       renderSettledExportSvg(await generateSceneWithPacks(candidate), candidate);
-      stopPlayback();
-      setAnimationProgress(1);
+      showSettledFrame();
       handlers.commitConfig(candidate);
       onShowPreview();
     } catch {
@@ -183,7 +168,6 @@ export function QuickStart({
           showOnboarding,
           dismissOnboarding,
           setIconMode,
-          setPlacement,
           visibleLooks,
           focusPresetId,
           selectedPreset,

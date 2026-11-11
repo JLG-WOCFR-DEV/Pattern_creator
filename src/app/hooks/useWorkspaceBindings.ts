@@ -23,6 +23,7 @@ type Bindings = {
   setFlatPreview: Dispatch<SetStateAction<boolean>>;
   seamlessPreviewSvg: string;
   setExportOpen: Dispatch<SetStateAction<boolean>>;
+  openAnimatedExport: () => void;
 };
 export function useWorkspaceBindings({
   state,
@@ -35,12 +36,14 @@ export function useWorkspaceBindings({
   setFlatPreview,
   seamlessPreviewSvg,
   setExportOpen,
+  openAnimatedExport,
 }: Bindings) {
   const workspaceConfig = useMemo<WorkspaceConfigValue>(
     () => ({
       flatPreview,
       setFlatPreview,
       previewSvg: seamlessPreviewSvg,
+      palette: state.scene.palette,
       canvasPreset: workspace.canvasPreset,
       config: state.config,
       configRef: state.configRef,
@@ -62,6 +65,7 @@ export function useWorkspaceBindings({
       panelHandlers,
       state.config,
       state.configRef,
+      state.scene.palette,
       workspace.canvasPreset,
       workspace.setCanvasPreset,
       workspace.setShowSeamGrid,
@@ -70,8 +74,9 @@ export function useWorkspaceBindings({
   );
   const workspacePlayback = useMemo<WorkspacePlaybackValue>(
     () => ({
-      animationProgress: animation.animationProgress,
-      onScrubProgress: animation.handleScrub,
+      playhead: animation.playhead,
+      clip: animation.clip,
+      onScrub: animation.handleScrub,
       playback: {
         isPlaying: animation.isPlaying,
         isRepeating: animation.isRepeating,
@@ -80,41 +85,41 @@ export function useWorkspaceBindings({
         onPlay: animation.handlePlay,
         onReplay: animation.handleReplay,
         onRepeat: animation.handleRepeat,
+        onRestart: animation.handleRestart,
+        onSelectPixelState: animation.handleSelectPixelState,
         onSlideshow: animation.handleSlideshow,
         onTransition: animation.handleTransition,
       },
-      setAnimationProgress: animation.setAnimationProgress,
-      setIsPlaying: animation.setIsPlaying,
+      showSettledFrame: animation.showSettledFrame,
       stopPlayback: animation.stopPlayback,
     }),
     [
-      animation.animationProgress,
+      animation.playhead,
+      animation.clip,
       animation.handleLoopModeChange,
       animation.handlePlay,
       animation.handleReplay,
       animation.handleRepeat,
+      animation.handleRestart,
       animation.handleScrub,
+      animation.handleSelectPixelState,
       animation.handleSlideshow,
       animation.handleTransition,
       animation.isPlaying,
       animation.isRepeating,
       animation.isSlideshow,
-      animation.setAnimationProgress,
-      animation.setIsPlaying,
+      animation.showSettledFrame,
       animation.stopPlayback,
     ],
   );
   const workspacePlaybackCommands = useMemo<WorkspacePlaybackCommandsValue>(
-    () => ({
-      setAnimationProgress: animation.setAnimationProgress,
-      setIsPlaying: animation.setIsPlaying,
-      stopPlayback: animation.stopPlayback,
-    }),
-    [animation.setAnimationProgress, animation.setIsPlaying, animation.stopPlayback],
+    () => ({ showSettledFrame: animation.showSettledFrame, stopPlayback: animation.stopPlayback }),
+    [animation.showSettledFrame, animation.stopPlayback],
   );
   const workspaceExports = useMemo<WorkspaceExportsValue>(
     () => ({
       onOpenExport: () => setExportOpen(true),
+      onOpenAnimatedExport: openAnimatedExport,
       hasAnimatedExport: exports.hasAnimatedExport,
       onCopyCss: exports.handleCopyCss,
       onCopySvg: exports.handleCopySvg,
@@ -131,6 +136,7 @@ export function useWorkspaceBindings({
     }),
     [
       setExportOpen,
+      openAnimatedExport,
       exports.handleCopyCss,
       exports.handleCopySvg,
       exports.handleExportAnimatedSvg,

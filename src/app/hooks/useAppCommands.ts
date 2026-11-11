@@ -14,7 +14,7 @@ interface AppCommandOptions {
   config: GeneratorConfig;
   configRef: ConfigState['configRef'];
   handleTransition: () => void;
-  setAnimationProgress: (progress: number) => void;
+  showSettledFrame: () => void;
   setScene: ConfigState['setScene'];
   setStatusMessage: (message: string) => void;
 }
@@ -25,7 +25,7 @@ export function useAppCommands({
   config,
   configRef,
   handleTransition,
-  setAnimationProgress,
+  showSettledFrame,
   setScene,
   setStatusMessage,
 }: AppCommandOptions) {
@@ -43,17 +43,17 @@ export function useAppCommands({
   const loadTemplate = useCallback(
     (template: ConfigTemplate) => {
       commitConfig(template.config);
-      setAnimationProgress(1);
+      showSettledFrame();
     },
-    [commitConfig, setAnimationProgress],
+    [commitConfig, showSettledFrame],
   );
 
   const loadSnapshot = useCallback(
     (snapshot: GallerySnapshot) => {
       commitConfig(snapshot.config);
-      setAnimationProgress(1);
+      showSettledFrame();
     },
-    [commitConfig, setAnimationProgress],
+    [commitConfig, showSettledFrame],
   );
 
   const copySeed = useCallback(async () => {
