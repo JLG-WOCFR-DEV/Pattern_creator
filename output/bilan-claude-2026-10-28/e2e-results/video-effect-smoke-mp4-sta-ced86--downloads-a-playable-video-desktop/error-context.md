@@ -285,7 +285,7 @@ waiting for event "download"
   26  |   await expect(page.locator('#main-content svg').first()).toBeVisible();
   27  |   await page.getByRole('button', { name: 'Export', exact: true }).click();
   28  | }
-  29  | 
+  29  |
   30  | /** Probe actual browser resources; pause the second decoded frame after an encoder/recorder starts. */
   31  | async function holdVideoFrame(page: Page) {
   32  |   await page.evaluate(() => {
@@ -360,7 +360,7 @@ waiting for event "download"
   101 |     ).videoProbe.state(),
   102 |   );
   103 | }
-  104 | 
+  104 |
   105 | for (const format of ['mp4', 'webm'] as const) {
   106 |   test(`${format} stays lazy and downloads a playable video`, async ({ page }, testInfo) => {
   107 |     const requests: string[] = [];
@@ -421,7 +421,7 @@ waiting for event "download"
   161 |     await expect(page.getByText('Video exported · 100%', { exact: true })).toBeVisible();
   162 |   });
   163 | }
-  164 | 
+  164 |
   165 | test('cancelling a pending MP4 import cannot start an encoder or download later', async ({ page }) => {
   166 |   let release!: () => void;
   167 |   const gate = new Promise<void>((resolve) => {

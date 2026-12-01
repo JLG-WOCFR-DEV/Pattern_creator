@@ -401,8 +401,7 @@ export const CONFIG_SCHEMA_VERSION = 8;
 
 export function unwrapConfig(value: unknown): unknown {
   if (!isRecord(value)) return value;
-  if (typeof value.version === 'number' && 'config' in value)
-    return value.config;
+  if (typeof value.version === 'number' && 'config' in value) return value.config;
   return value;
 }
 
@@ -414,10 +413,7 @@ export function wrapConfig(config: GeneratorConfig): StoredConfig {
 ```ts
 // src/templates/config-persistence.ts
 const STORAGE_KEY = 'pattern-creator-config:v3';
-const LEGACY_STORAGE_KEYS = [
-  'pattern-creator-config:v2',
-  'pattern-creator-config:v1',
-];
+const LEGACY_STORAGE_KEYS = ['pattern-creator-config:v2', 'pattern-creator-config:v1'];
 ```
 
 Faits : `unwrapConfig` accepte **n’importe quel** `version` numérique (y compris 99) et rend `config` ; `normalizeConfig` merge ensuite avec `DEFAULT_CONFIG` (champs inconnus perdus, pas d’erreur). La clé storage est **v3** alors que le schema est **v8** — la version vit dans le JSON, pas dans la clé. `loadConfig` lit v3 puis v2/v1. Tests : roundtrip enveloppe uniquement (`config-schema.test.ts` « round-trips the versioned envelope »).
@@ -472,9 +468,7 @@ export function saveConfig(config: GeneratorConfig): void {
 export function saveBrandKit(kit: BrandKit): void {
   const normalized = normalizeBrandKit({ ...kit, updatedAt: Date.now() });
   if (!normalized) throw new Error('Invalid brand kit.');
-  const kits = loadBrandKits().filter(
-    (existing) => existing.id !== normalized.id,
-  );
+  const kits = loadBrandKits().filter((existing) => existing.id !== normalized.id);
   localStorage.setItem(STORAGE_KEY, JSON.stringify([...kits, normalized]));
 }
 ```
@@ -570,10 +564,7 @@ npm run smoke
 **Contexte :**
 
 ```ts
-export function encodeConfigToUrl(
-  config: GeneratorConfig,
-  options: { shareView?: boolean } = {},
-): string {
+export function encodeConfigToUrl(config: GeneratorConfig, options: { shareView?: boolean } = {}): string {
   try {
     const json = JSON.stringify(wrapConfig(config));
     const b64 = btoa(encodeURIComponent(json));
@@ -643,12 +634,8 @@ npm run smoke
 import { loadPhosphorIcons } from '../assets/phosphor-icons.js';
 import { ITSHOVER_ICONS } from '../assets/itshover-icons.js';
 
-const defaultCategoryIcons = loadPhosphorIcons().filter(
-  (icon) => icon.categories?.includes('system') ?? false,
-);
-export const DEFAULT_ENABLED_PATTERNS = defaultCategoryIcons.map(
-  (icon) => icon.id,
-);
+const defaultCategoryIcons = loadPhosphorIcons().filter((icon) => icon.categories?.includes('system') ?? false);
+export const DEFAULT_ENABLED_PATTERNS = defaultCategoryIcons.map((icon) => icon.id);
 
 registerCustomPatterns([
   ...defaultCategoryIcons.map((icon) => createPhosphorPattern(icon)),
@@ -755,18 +742,13 @@ const svgOutput = useMemo(
       seamless: state.config.seamless.enabled,
       seamlessMode: state.config.seamless.mode ?? 'gutter',
     }),
-  [
-    animation.animState,
-    state.config.seamless.enabled,
-    state.config.seamless.mode,
-    state.scene,
-  ],
+  [animation.animState, state.config.seamless.enabled, state.config.seamless.mode, state.scene],
 );
 ```
 
 ```tsx
 // CanvasViewport.tsx
-<div className="svg-container" dangerouslySetInnerHTML={{ __html: svg }} />;
+<div className="svg-container" dangerouslySetInnerHTML={{ __html: svg }} />
 ```
 
 `animation.animState` change **chaque frame** de playback → `renderSceneToSvg` → string complète → innerHTML → destruction/recréation du sous-arbre SVG. Les exports settled (`renderSettledExportSvg`) et animated SVG/WebM sont des chemins **séparés** (`useExportActions.ts`) : la spec ne les fusionne pas.
@@ -850,11 +832,7 @@ import { renderSettledExportSvg } from '../app/hooks/useExportActions.js';
 import { renderSettledExportSvg } from './hooks/useExportActions.js';
 
 // templates/gallery-manager.ts
-import {
-  inferGalleryTags,
-  normalizeGalleryTags,
-  type GalleryTag,
-} from '../app/gallery-tags.js';
+import { inferGalleryTags, normalizeGalleryTags, type GalleryTag } from '../app/gallery-tags.js';
 ```
 
 ```ts
@@ -1402,14 +1380,14 @@ R5.1 dès extraits ; R5.2 baselines Mac mini en fin de vague 3.
 
 ## 14. Risques & mitigations
 
-| Risque                                        | P | Impact                       | Mitigation                                                       |
-| --------------------------------------------- | - | ---------------------------- | ---------------------------------------------------------------- |
-| `reuseExistingServer` masque un Portly stale  | M | e2e faux verts / faux rouges | `portly status --json` ; health URL                              |
-| Screenshots flaky (AA, GPU Mac mini ≠ laptop) | H | Nightly rouge                | Project séparé ; flag LOCAL_CI_SCREENSHOTS ; baselines mini only |
-| R2.3b casse ItsHover / seamless 3×3           | H | Preview inutilisable         | Spec R2.3a + revue humaine ; fallback innerHTML si flag          |
-| Schema v9 casse hashes Slack                  | M | Liens morts                  | migrate v8 ; tests url-share                                     |
-| Contextes R3.2 = rerender storms              | M | Play jank                    | memo values ; ne pas mettre `animState` dans Config context      |
-| Scope R0+R1+R2+R3+R4                          | H | 1.3.0 ne ship pas            | DoD min = R0 + R1 + R2.1 + R4.1 ; le reste known limits          |
+| Risque                                        | P   | Impact                       | Mitigation                                                       |
+| --------------------------------------------- | --- | ---------------------------- | ---------------------------------------------------------------- |
+| `reuseExistingServer` masque un Portly stale  | M   | e2e faux verts / faux rouges | `portly status --json` ; health URL                              |
+| Screenshots flaky (AA, GPU Mac mini ≠ laptop) | H   | Nightly rouge                | Project séparé ; flag LOCAL_CI_SCREENSHOTS ; baselines mini only |
+| R2.3b casse ItsHover / seamless 3×3           | H   | Preview inutilisable         | Spec R2.3a + revue humaine ; fallback innerHTML si flag          |
+| Schema v9 casse hashes Slack                  | M   | Liens morts                  | migrate v8 ; tests url-share                                     |
+| Contextes R3.2 = rerender storms              | M   | Play jank                    | memo values ; ne pas mettre `animState` dans Config context      |
+| Scope R0+R1+R2+R3+R4                          | H   | 1.3.0 ne ship pas            | DoD min = R0 + R1 + R2.1 + R4.1 ; le reste known limits          |
 
 ---
 

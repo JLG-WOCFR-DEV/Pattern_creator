@@ -15,12 +15,7 @@ const svgOutput = useMemo(
       seamless: state.config.seamless.enabled,
       seamlessMode: state.config.seamless.mode ?? 'gutter',
     }),
-  [
-    animation.animState,
-    state.config.seamless.enabled,
-    state.config.seamless.mode,
-    state.scene,
-  ],
+  [animation.animState, state.config.seamless.enabled, state.config.seamless.mode, state.scene],
 );
 ```
 

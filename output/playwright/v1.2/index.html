@@ -1,45 +1,155 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>Pattern Creator v1.2 visual matrix</title>
-  <style>
-    body { margin: 24px; font: 13px/1.4 -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f4f5; color: #18181b; }
-    h1 { font-size: 18px; letter-spacing: -0.02em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
-    figure { margin: 0; background: #fff; border: 1px solid #e4e4e7; border-radius: 10px; overflow: hidden; }
-    img { display: block; width: 100%; height: auto; }
-    figcaption { padding: 8px 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: #52525b; }
-  </style>
-</head>
-<body>
-  <h1>Pattern Creator v1.2 — visual matrix</h1>
-  <p>26 PNGs. Open this file for a side-by-side human pass. Pixel-diff is not gated.</p>
-  <div class="grid"><figure><img src="./1280-dark-brand-kit.png" alt="1280-dark-brand-kit.png" /><figcaption>1280-dark-brand-kit.png</figcaption></figure>
-<figure><img src="./1280-dark-create-default-canvas.png" alt="1280-dark-create-default-canvas.png" /><figcaption>1280-dark-create-default-canvas.png</figcaption></figure>
-<figure><img src="./1280-dark-create-default.png" alt="1280-dark-create-default.png" /><figcaption>1280-dark-create-default.png</figcaption></figure>
-<figure><img src="./1280-dark-seamless-wrap-canvas.png" alt="1280-dark-seamless-wrap-canvas.png" /><figcaption>1280-dark-seamless-wrap-canvas.png</figcaption></figure>
-<figure><img src="./1280-dark-seamless-wrap.png" alt="1280-dark-seamless-wrap.png" /><figcaption>1280-dark-seamless-wrap.png</figcaption></figure>
-<figure><img src="./1280-dark-sunset-canvas.png" alt="1280-dark-sunset-canvas.png" /><figcaption>1280-dark-sunset-canvas.png</figcaption></figure>
-<figure><img src="./1280-dark-sunset.png" alt="1280-dark-sunset.png" /><figcaption>1280-dark-sunset.png</figcaption></figure>
-<figure><img src="./1280-dark-variation-lab-canvas.png" alt="1280-dark-variation-lab-canvas.png" /><figcaption>1280-dark-variation-lab-canvas.png</figcaption></figure>
-<figure><img src="./1280-dark-variation-lab.png" alt="1280-dark-variation-lab.png" /><figcaption>1280-dark-variation-lab.png</figcaption></figure>
-<figure><img src="./1280-light-brand-kit.png" alt="1280-light-brand-kit.png" /><figcaption>1280-light-brand-kit.png</figcaption></figure>
-<figure><img src="./1280-light-create-default-canvas.png" alt="1280-light-create-default-canvas.png" /><figcaption>1280-light-create-default-canvas.png</figcaption></figure>
-<figure><img src="./1280-light-create-default.png" alt="1280-light-create-default.png" /><figcaption>1280-light-create-default.png</figcaption></figure>
-<figure><img src="./1280-light-seamless-wrap-canvas.png" alt="1280-light-seamless-wrap-canvas.png" /><figcaption>1280-light-seamless-wrap-canvas.png</figcaption></figure>
-<figure><img src="./1280-light-seamless-wrap.png" alt="1280-light-seamless-wrap.png" /><figcaption>1280-light-seamless-wrap.png</figcaption></figure>
-<figure><img src="./1280-light-sunset-canvas.png" alt="1280-light-sunset-canvas.png" /><figcaption>1280-light-sunset-canvas.png</figcaption></figure>
-<figure><img src="./1280-light-sunset.png" alt="1280-light-sunset.png" /><figcaption>1280-light-sunset.png</figcaption></figure>
-<figure><img src="./1280-light-variation-lab-canvas.png" alt="1280-light-variation-lab-canvas.png" /><figcaption>1280-light-variation-lab-canvas.png</figcaption></figure>
-<figure><img src="./1280-light-variation-lab.png" alt="1280-light-variation-lab.png" /><figcaption>1280-light-variation-lab.png</figcaption></figure>
-<figure><img src="./390-controls-create-default.png" alt="390-controls-create-default.png" /><figcaption>390-controls-create-default.png</figcaption></figure>
-<figure><img src="./390-controls-sunset.png" alt="390-controls-sunset.png" /><figcaption>390-controls-sunset.png</figcaption></figure>
-<figure><img src="./768-preview-create-default-canvas.png" alt="768-preview-create-default-canvas.png" /><figcaption>768-preview-create-default-canvas.png</figcaption></figure>
-<figure><img src="./768-preview-create-default.png" alt="768-preview-create-default.png" /><figcaption>768-preview-create-default.png</figcaption></figure>
-<figure><img src="./768-preview-seamless-wrap-canvas.png" alt="768-preview-seamless-wrap-canvas.png" /><figcaption>768-preview-seamless-wrap-canvas.png</figcaption></figure>
-<figure><img src="./768-preview-seamless-wrap.png" alt="768-preview-seamless-wrap.png" /><figcaption>768-preview-seamless-wrap.png</figcaption></figure>
-<figure><img src="./768-preview-sunset-canvas.png" alt="768-preview-sunset-canvas.png" /><figcaption>768-preview-sunset-canvas.png</figcaption></figure>
-<figure><img src="./768-preview-sunset.png" alt="768-preview-sunset.png" /><figcaption>768-preview-sunset.png</figcaption></figure></div>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Pattern Creator v1.2 visual matrix</title>
+    <style>
+      body {
+        margin: 24px;
+        font:
+          13px/1.4 -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: #f4f4f5;
+        color: #18181b;
+      }
+      h1 {
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 16px;
+      }
+      figure {
+        margin: 0;
+        background: #fff;
+        border: 1px solid #e4e4e7;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        padding: 8px 10px;
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 11px;
+        color: #52525b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pattern Creator v1.2 — visual matrix</h1>
+    <p>26 PNGs. Open this file for a side-by-side human pass. Pixel-diff is not gated.</p>
+    <div class="grid">
+      <figure>
+        <img src="./1280-dark-brand-kit.png" alt="1280-dark-brand-kit.png" />
+        <figcaption>1280-dark-brand-kit.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-create-default-canvas.png" alt="1280-dark-create-default-canvas.png" />
+        <figcaption>1280-dark-create-default-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-create-default.png" alt="1280-dark-create-default.png" />
+        <figcaption>1280-dark-create-default.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-seamless-wrap-canvas.png" alt="1280-dark-seamless-wrap-canvas.png" />
+        <figcaption>1280-dark-seamless-wrap-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-seamless-wrap.png" alt="1280-dark-seamless-wrap.png" />
+        <figcaption>1280-dark-seamless-wrap.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-sunset-canvas.png" alt="1280-dark-sunset-canvas.png" />
+        <figcaption>1280-dark-sunset-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-sunset.png" alt="1280-dark-sunset.png" />
+        <figcaption>1280-dark-sunset.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-variation-lab-canvas.png" alt="1280-dark-variation-lab-canvas.png" />
+        <figcaption>1280-dark-variation-lab-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-dark-variation-lab.png" alt="1280-dark-variation-lab.png" />
+        <figcaption>1280-dark-variation-lab.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-brand-kit.png" alt="1280-light-brand-kit.png" />
+        <figcaption>1280-light-brand-kit.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-create-default-canvas.png" alt="1280-light-create-default-canvas.png" />
+        <figcaption>1280-light-create-default-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-create-default.png" alt="1280-light-create-default.png" />
+        <figcaption>1280-light-create-default.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-seamless-wrap-canvas.png" alt="1280-light-seamless-wrap-canvas.png" />
+        <figcaption>1280-light-seamless-wrap-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-seamless-wrap.png" alt="1280-light-seamless-wrap.png" />
+        <figcaption>1280-light-seamless-wrap.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-sunset-canvas.png" alt="1280-light-sunset-canvas.png" />
+        <figcaption>1280-light-sunset-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-sunset.png" alt="1280-light-sunset.png" />
+        <figcaption>1280-light-sunset.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-variation-lab-canvas.png" alt="1280-light-variation-lab-canvas.png" />
+        <figcaption>1280-light-variation-lab-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./1280-light-variation-lab.png" alt="1280-light-variation-lab.png" />
+        <figcaption>1280-light-variation-lab.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./390-controls-create-default.png" alt="390-controls-create-default.png" />
+        <figcaption>390-controls-create-default.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./390-controls-sunset.png" alt="390-controls-sunset.png" />
+        <figcaption>390-controls-sunset.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-create-default-canvas.png" alt="768-preview-create-default-canvas.png" />
+        <figcaption>768-preview-create-default-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-create-default.png" alt="768-preview-create-default.png" />
+        <figcaption>768-preview-create-default.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-seamless-wrap-canvas.png" alt="768-preview-seamless-wrap-canvas.png" />
+        <figcaption>768-preview-seamless-wrap-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-seamless-wrap.png" alt="768-preview-seamless-wrap.png" />
+        <figcaption>768-preview-seamless-wrap.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-sunset-canvas.png" alt="768-preview-sunset-canvas.png" />
+        <figcaption>768-preview-sunset-canvas.png</figcaption>
+      </figure>
+      <figure>
+        <img src="./768-preview-sunset.png" alt="768-preview-sunset.png" />
+        <figcaption>768-preview-sunset.png</figcaption>
+      </figure>
+    </div>
+  </body>
 </html>

@@ -33,12 +33,12 @@ Les quatre bugs de l'audit du 28 octobre (`docs/bilan-claude-2026-10-28.md`) son
 
 ## Décisions à prendre avant exécution
 
-| #  | Question                                                  | Recommandation                                                                                                     | Bloque |
-| -- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
-| D1 | Un look applique-t-il une palette ?                       | Oui, une palette suggérée par look, sauf si le verrou Palette est actif. Annulable par undo.                       | Lot 1  |
-| D2 | Transition de couleur Pixel Motion : coupure ou fondu ?   | Les deux, au choix par séquence. Fondu par défaut pour les nouvelles ; les documents existants restent en coupure. | Lot 6  |
-| D3 | CI GitHub : réactiver ou assumer le local seul ?          | Réactiver (réglage du dépôt, action humaine), puis aligner la doc. Sinon supprimer `ci.yml`.                       | Lot 0  |
-| D4 | Preuves d'audit dans `output/` : continuer à les suivre ? | Garder l'historique, ne plus suivre les nouvelles ; archiver les roadmaps terminées dans `docs/archive/`.          | Lot 9  |
+| #   | Question                                                  | Recommandation                                                                                                     | Bloque |
+| --- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
+| D1  | Un look applique-t-il une palette ?                       | Oui, une palette suggérée par look, sauf si le verrou Palette est actif. Annulable par undo.                       | Lot 1  |
+| D2  | Transition de couleur Pixel Motion : coupure ou fondu ?   | Les deux, au choix par séquence. Fondu par défaut pour les nouvelles ; les documents existants restent en coupure. | Lot 6  |
+| D3  | CI GitHub : réactiver ou assumer le local seul ?          | Réactiver (réglage du dépôt, action humaine), puis aligner la doc. Sinon supprimer `ci.yml`.                       | Lot 0  |
+| D4  | Preuves d'audit dans `output/` : continuer à les suivre ? | Garder l'historique, ne plus suivre les nouvelles ; archiver les roadmaps terminées dans `docs/archive/`.          | Lot 9  |
 
 Sans réponse, l'exécutant applique la recommandation et le note dans le commit.
 

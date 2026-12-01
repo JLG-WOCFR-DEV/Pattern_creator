@@ -345,7 +345,7 @@ Call log:
   101 |     ).videoProbe.state(),
   102 |   );
   103 | }
-  104 | 
+  104 |
   105 | for (const format of ['mp4', 'webm'] as const) {
   106 |   test(`${format} stays lazy and downloads a playable video`, async ({ page }, testInfo) => {
   107 |     const requests: string[] = [];
@@ -406,7 +406,7 @@ Call log:
   161 |     await expect(page.getByText('Video exported · 100%', { exact: true })).toBeVisible();
   162 |   });
   163 | }
-  164 | 
+  164 |
   165 | test('cancelling a pending MP4 import cannot start an encoder or download later', async ({ page }) => {
   166 |   let release!: () => void;
   167 |   const gate = new Promise<void>((resolve) => {

@@ -291,9 +291,9 @@ maskOverlay: {
 | **B1-c Edge strip mirror**  | Miroir bande fine aux bords                                                         | Simple                     | Artifacts symétrie                  |
 | **Recommandation V1.2**     | **B1-a** pour `icon` / small patterns ; garder gutter option pour text/large panels |                            |                                     |
 
-|            |   |
-| ---------- | - |
-| **Config** |   |
+|            |     |
+| ---------- | --- |
+| **Config** |     |
 
 ```ts
 seamless: {
