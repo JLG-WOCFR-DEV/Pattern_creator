@@ -65,7 +65,7 @@ The development server is Vite. Agents working in this repository must manage pe
 | `npm run lint`           | Run Oxlint diagnostics                                                |
 | `npm run lint:all`       | Zero-warning release gate for correctness and suspicious-code rules   |
 | `npm run lint:advisory`  | Non-blocking pedantic, complexity, and performance suggestions        |
-| `npm run format:check`   | Verify dprint formatting                                              |
+| `npm run format:check`   | Verify Oxfmt formatting                                               |
 | `npm run check`          | Build, test, lint, and format-check                                   |
 | `npm run smoke`          | Whole unit suite (every `src/__tests__/*.test.ts`, never a hand list) |
 | `npm run smoke:e2e`      | Production-bundle Playwright smoke at desktop/1920/tablet/mobile      |
@@ -166,7 +166,7 @@ The reference quality gate is local. `.github/workflows/ci.yml` still describes 
 
 | Mechanism             | What it runs                                            | When                                   |
 | --------------------- | ------------------------------------------------------- | -------------------------------------- |
-| `npm run check`       | build + unit tests + oxlint + dprint                    | Pre-push (optional hook)               |
+| `npm run check`       | build + unit tests + oxlint + oxfmt                     | Pre-push (optional hook)               |
 | `npm run smoke:all`   | Unit suite + Playwright desktop/1920/768/390            | After check, or via local-ci           |
 | `scripts/local-ci.sh` | check then smoke:all; writes `output/local-ci/<stamp>/` | Nightly launchd, or `npm run local-ci` |
 

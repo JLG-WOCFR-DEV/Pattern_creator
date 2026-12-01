@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare-assets": "node scripts/copy-phosphor.mjs && node scripts/extract-phosphor-categories.mjs && node scripts/copy-lucide-icons.mjs && dprint fmt scripts/copy-lucide-icons.mjs src/assets/phosphor-system.json src/assets/phosphor-categories.json src/assets/phosphor-system-ids.ts src/assets/lucide-tags.json src/assets/lucide-icons.ts src/assets/lucide-loader-manifest.ts src/assets/lucide-groups/*.ts",
+    "prepare-assets": "node scripts/copy-phosphor.mjs && node scripts/extract-phosphor-categories.mjs && node scripts/copy-lucide-icons.mjs && oxfmt scripts/copy-lucide-icons.mjs src/assets/phosphor-system.json src/assets/phosphor-categories.json src/assets/phosphor-system-ids.ts src/assets/lucide-tags.json src/assets/lucide-icons.ts src/assets/lucide-loader-manifest.ts src/assets/lucide-groups/*.ts",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "check": "npm run build && npm test && npm run lint && npm run format:check",
@@ -18,8 +18,8 @@
     "lint": "oxlint --react-plugin --vitest-plugin --import-plugin src/",
     "lint:all": "oxlint --react-plugin --vitest-plugin --import-plugin -D correctness -D suspicious -A react/react-in-jsx-scope -A import/no-unassigned-import --deny-warnings src/",
     "lint:advisory": "oxlint --react-plugin --vitest-plugin --import-plugin -W pedantic -W perf src/",
-    "format": "dprint fmt",
-    "format:check": "dprint check",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vitest run",
     "test:watch": "vitest",
     "preview": "vite preview"
@@ -40,9 +40,9 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "dprint": "^0.64.3",
     "lucide-static": "^1.61.0",
-    "oxlint": "1.89.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "typescript": "7.1.0-beta",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
