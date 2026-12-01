@@ -28,7 +28,13 @@ type Props = {
   exportFormat?: ExportFormat | null;
   setExportOpen: (open: boolean) => void;
   theme: 'light' | 'dark';
+  /** Pilot: present only when the Effect UI export queue island is mounted. */
+  enqueueExport?: ((format: QueueableFormat, scale: number) => void) | undefined;
 };
+
+export type QueueableFormat = 'png' | 'webp' | 'webm' | 'mp4';
+const isQueueable = (format: ExportFormat): format is QueueableFormat =>
+  format === 'png' || format === 'webp' || format === 'webm' || format === 'mp4';
 
 /** Best animated format this browser can produce: MP4, then WebM, then animated SVG. */
 export function preferredAnimatedFormat(): ExportFormat {
@@ -87,6 +93,7 @@ export function StudioActions({
   exportFormat,
   setExportOpen,
   theme,
+  enqueueExport,
 }: Props) {
   const [saving, setSaving] = useState(false);
   return (
@@ -124,7 +131,12 @@ export function StudioActions({
                   <Popover.Title {...stylex.props(studioStyles.title)}>Export creation</Popover.Title>
                   <Popover.Close {...stylex.props(buttonStyles.base)}>Close</Popover.Close>
                 </div>
-                <ExportSettings config={config} actions={actions} requestedFormat={exportFormat ?? null} />
+                <ExportSettings
+                  config={config}
+                  actions={actions}
+                  requestedFormat={exportFormat ?? null}
+                  enqueueExport={enqueueExport}
+                />
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>
@@ -138,10 +150,12 @@ function ExportSettings({
   config,
   actions,
   requestedFormat,
+  enqueueExport,
 }: {
   config: GeneratorConfig;
   actions: ExportActions;
   requestedFormat: ExportFormat | null;
+  enqueueExport?: Props['enqueueExport'];
 }) {
   const preset = findMatchingUsagePresetId(config);
   const recommended = preset ? getUsagePreset(preset).export.recommendedFormat : 'svg';
@@ -294,6 +308,15 @@ function ExportSettings({
       >
         Download {format === 'project' ? 'project' : format === 'animated-svg' ? 'animated SVG' : format.toUpperCase()}
       </Button>
+      {enqueueExport && isQueueable(format) && (
+        <Button
+          {...stylex.props(buttonStyles.base, studioStyles.action)}
+          disabled={unavailable}
+          onClick={() => enqueueExport(format, raster ? scale : 1)}
+        >
+          Add to queue
+        </Button>
+      )}
       <div {...stylex.props(studioStyles.divider)}>
         <div {...stylex.props(studioStyles.group)}>
           <Button {...stylex.props(buttonStyles.base)} onClick={actions.handleCopySvg}>

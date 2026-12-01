@@ -26,6 +26,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@9a74c82",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@9a74c82",
     "@stylexjs/stylex": "^0.19.2",
     "@stylexjs/unplugin": "^0.19.2",
     "effect": "^4.1.7",

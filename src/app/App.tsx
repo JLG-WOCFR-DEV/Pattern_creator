@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentProps, type SetStateAction } from 'react';
+import type { ExportQueueHandle } from '../export-queue/mount.js';
+import { ExportQueueIsland, exportQueueEnabled } from './ExportQueueIsland.js';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
@@ -7,7 +9,7 @@ import { lightTheme } from '../styles/theme.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { clearShareViewQuery, clearUrlHash, isShareViewMode } from '../templates/url-share.js';
 import { DEFAULT_CONFIG } from './app-config.js';
-import { preferredAnimatedFormat, StudioActions, type ExportFormat } from './StudioActions.js';
+import { preferredAnimatedFormat, StudioActions, type ExportFormat, type QueueableFormat } from './StudioActions.js';
 import { studioStyles } from '../styles/studio.stylex';
 import { createGalleryThumbnail, saveSnapshot } from '../templates/gallery-manager.js';
 import { generateSceneWithPacks } from './icon-pack-runtime.js';
@@ -67,6 +69,17 @@ function WorkspaceApp() {
   const reducedMotion = useReducedMotion();
   const notify = workspace.setStatusMessage;
   const [flatPreview, setFlatPreview] = useState(false);
+  const [queueEnabled] = useState(exportQueueEnabled);
+  const [exportQueue, setExportQueue] = useState<ExportQueueHandle | null>(null);
+  const enqueueExport = useCallback(
+    (format: QueueableFormat, scale: number) => {
+      if (!exportQueue) return;
+      const config = state.configRef.current;
+      exportQueue.enqueue({ config, format, scale, label: `seed ${config.seed.slice(0, 8)}` });
+      notify(`${format.toUpperCase()} added to the export queue.`);
+    },
+    [exportQueue, notify, state.configRef],
+  );
   const [exportOpen, setExportOpenState] = useState(false);
   const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
   const setExportOpen = useCallback((open: SetStateAction<boolean>) => {
@@ -253,6 +266,7 @@ function WorkspaceApp() {
 
   return (
     <div {...stylex.props(studioStyles.shell, workspace.theme === 'light' && lightTheme)}>
+      {queueEnabled && !shareView && <ExportQueueIsland onReady={setExportQueue} onSettled={notify} />}
       {!shareView && (
         <StudioActions
           config={state.config}
@@ -266,6 +280,7 @@ function WorkspaceApp() {
           exportFormat={exportFormat}
           setExportOpen={setExportOpen}
           theme={workspace.theme}
+          enqueueExport={exportQueue ? enqueueExport : undefined}
           onSave={async () => {
             try {
               const config = state.configRef.current;
