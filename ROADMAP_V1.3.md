@@ -376,7 +376,7 @@ npm run lint:all
 npm run check
 ```
 
-**Garde-fous :** ne pas remplacer oxlint par ESLint « pour voir » ; ne pas toucher dprint ; schema inchangé.
+**Garde-fous :** ne pas remplacer oxlint par ESLint « pour voir » ; ne pas toucher la configuration Oxfmt (`.oxfmtrc.json`, qui a remplacé dprint) ; schema inchangé.
 
 **Gate R0 :** `scripts/local-ci.sh` vert une fois sur le Mac mini (ou équivalent laptop) ; Playwright autonome ; smoke 47 fichiers ; outillage propre.
 

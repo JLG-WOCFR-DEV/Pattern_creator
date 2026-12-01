@@ -162,7 +162,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 ## Local quality gate (Mac mini)
 
-The reference quality gate is local. `.github/workflows/ci.yml` still describes a unit/build/format job and a production-bundle browser job, but GitHub Actions is disabled on the repository (last run: 5 September 2026), so nothing runs on push or pull request. Re-enabling Actions is a repository setting for a maintainer, not for an agent. Until then, run `npm run check` (or `npm run local-ci`) before pushing; the Mac mini is also the reference machine for screenshot baselines.
+The reference quality gate is local. There is no GitHub Actions workflow (the former `.github/workflows/ci.yml` was removed in December 2026) and Actions is disabled on the repository, so nothing runs on push or pull request. Run `npm run check` (or `npm run local-ci`) before pushing; the Mac mini is also the reference machine for screenshot baselines.
 
 | Mechanism             | What it runs                                            | When                                   |
 | --------------------- | ------------------------------------------------------- | -------------------------------------- |

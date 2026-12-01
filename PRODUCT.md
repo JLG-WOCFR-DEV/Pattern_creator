@@ -92,7 +92,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 
 ## Known limits (1.3.0)
 
-- Qualité = contrôle local sur le Mac mini (`npm run check`, `npm run local-ci`). Le workflow `.github/workflows/ci.yml` existe, mais GitHub Actions est désactivé sur le dépôt (dernier run le 5 septembre 2026) : aucune vérification ne tourne au push. Le réactiver est un réglage du dépôt réservé à un humain.
+- Qualité = contrôle local sur le Mac mini (`npm run check`, `npm run local-ci`). Il n'y a plus de workflow GitHub Actions (`.github/workflows/ci.yml` a été supprimé en décembre 2026) et Actions est désactivé sur le dépôt : aucune vérification ne tourne au push.
 - Launchd nightly et `core.hooksPath` restent une activation humaine.
 - Baselines `e2e/__screenshots__/` à rejouer sur le même Chrome/GPU que le nightly (`npm run screenshots`).
 - Preview Play utilise un DOM SVG stable ; revue visuelle jank / coutures / ItsHover encore utile.

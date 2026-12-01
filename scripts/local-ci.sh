@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Local quality gate (R0) — the reference gate for this repository.
-# .github/workflows/ci.yml exists, but GitHub Actions is disabled on the
-# repository, so nothing runs remotely; re-enabling it is a maintainer setting.
+# There is no GitHub Actions workflow and Actions is disabled on the
+# repository, so nothing runs remotely.
 # Runs `npm run check` then `npm run smoke:all`.
 # Reports land in output/local-ci/<stamp>/ (gitignored).
 set -euo pipefail
