@@ -16,45 +16,55 @@ import icon13 from '../lucide/unlock.svg?raw';
 import icon14 from '../lucide/unplug.svg?raw';
 import icon15 from '../lucide/upload-cloud.svg?raw';
 import icon16 from '../lucide/upload.svg?raw';
-import icon17 from '../lucide/usb.svg?raw';
-import icon18 from '../lucide/user-2.svg?raw';
-import icon19 from '../lucide/user-check-2.svg?raw';
-import icon20 from '../lucide/user-check.svg?raw';
-import icon21 from '../lucide/user-circle-2.svg?raw';
-import icon22 from '../lucide/user-circle.svg?raw';
-import icon23 from '../lucide/user-cog-2.svg?raw';
-import icon24 from '../lucide/user-cog.svg?raw';
-import icon25 from '../lucide/user-key.svg?raw';
-import icon26 from '../lucide/user-lock.svg?raw';
-import icon27 from '../lucide/user-minus-2.svg?raw';
-import icon28 from '../lucide/user-minus.svg?raw';
-import icon29 from '../lucide/user-pen.svg?raw';
-import icon30 from '../lucide/user-plus-2.svg?raw';
-import icon31 from '../lucide/user-plus.svg?raw';
-import icon32 from '../lucide/user-round-arrow-left.svg?raw';
-import icon33 from '../lucide/user-round-check.svg?raw';
-import icon34 from '../lucide/user-round-cog.svg?raw';
-import icon35 from '../lucide/user-round-key.svg?raw';
-import icon36 from '../lucide/user-round-minus.svg?raw';
-import icon37 from '../lucide/user-round-pen.svg?raw';
-import icon38 from '../lucide/user-round-plus.svg?raw';
-import icon39 from '../lucide/user-round-search.svg?raw';
-import icon40 from '../lucide/user-round-x.svg?raw';
-import icon41 from '../lucide/user-round.svg?raw';
-import icon42 from '../lucide/user-search.svg?raw';
-import icon43 from '../lucide/user-shield.svg?raw';
-import icon44 from '../lucide/user-square-2.svg?raw';
-import icon45 from '../lucide/user-square.svg?raw';
-import icon46 from '../lucide/user-star.svg?raw';
-import icon47 from '../lucide/user-x-2.svg?raw';
-import icon48 from '../lucide/user-x.svg?raw';
-import icon49 from '../lucide/user.svg?raw';
-import icon50 from '../lucide/users-2.svg?raw';
-import icon51 from '../lucide/users-round.svg?raw';
-import icon52 from '../lucide/users.svg?raw';
-import icon53 from '../lucide/utensils-crossed.svg?raw';
-import icon54 from '../lucide/utensils.svg?raw';
-import icon55 from '../lucide/utility-pole.svg?raw';
+import icon17 from '../lucide/usb-c-port.svg?raw';
+import icon18 from '../lucide/usb.svg?raw';
+import icon19 from '../lucide/user-2.svg?raw';
+import icon20 from '../lucide/user-check-2.svg?raw';
+import icon21 from '../lucide/user-check.svg?raw';
+import icon22 from '../lucide/user-circle-2.svg?raw';
+import icon23 from '../lucide/user-circle.svg?raw';
+import icon24 from '../lucide/user-cog-2.svg?raw';
+import icon25 from '../lucide/user-cog.svg?raw';
+import icon26 from '../lucide/user-exclamation-point.svg?raw';
+import icon27 from '../lucide/user-group.svg?raw';
+import icon28 from '../lucide/user-key.svg?raw';
+import icon29 from '../lucide/user-lock.svg?raw';
+import icon30 from '../lucide/user-minus-2.svg?raw';
+import icon31 from '../lucide/user-minus.svg?raw';
+import icon32 from '../lucide/user-pen.svg?raw';
+import icon33 from '../lucide/user-plus-2.svg?raw';
+import icon34 from '../lucide/user-plus.svg?raw';
+import icon35 from '../lucide/user-round-arrow-left.svg?raw';
+import icon36 from '../lucide/user-round-check.svg?raw';
+import icon37 from '../lucide/user-round-clock.svg?raw';
+import icon38 from '../lucide/user-round-cog.svg?raw';
+import icon39 from '../lucide/user-round-exclamation-point.svg?raw';
+import icon40 from '../lucide/user-round-group.svg?raw';
+import icon41 from '../lucide/user-round-key.svg?raw';
+import icon42 from '../lucide/user-round-minus.svg?raw';
+import icon43 from '../lucide/user-round-pen.svg?raw';
+import icon44 from '../lucide/user-round-plus.svg?raw';
+import icon45 from '../lucide/user-round-search.svg?raw';
+import icon46 from '../lucide/user-round-shield.svg?raw';
+import icon47 from '../lucide/user-round-star.svg?raw';
+import icon48 from '../lucide/user-round-x.svg?raw';
+import icon49 from '../lucide/user-round.svg?raw';
+import icon50 from '../lucide/user-search.svg?raw';
+import icon51 from '../lucide/user-shield.svg?raw';
+import icon52 from '../lucide/user-square-2.svg?raw';
+import icon53 from '../lucide/user-square.svg?raw';
+import icon54 from '../lucide/user-star.svg?raw';
+import icon55 from '../lucide/user-x-2.svg?raw';
+import icon56 from '../lucide/user-x.svg?raw';
+import icon57 from '../lucide/user.svg?raw';
+import icon58 from '../lucide/users-2.svg?raw';
+import icon59 from '../lucide/users-collaboration.svg?raw';
+import icon60 from '../lucide/users-round-collaboration.svg?raw';
+import icon61 from '../lucide/users-round.svg?raw';
+import icon62 from '../lucide/users.svg?raw';
+import icon63 from '../lucide/utensils-crossed.svg?raw';
+import icon64 from '../lucide/utensils.svg?raw';
+import icon65 from '../lucide/utility-pole.svg?raw';
 
 export default {
   'umbrella-off': icon0,
@@ -74,43 +84,53 @@ export default {
   unplug: icon14,
   'upload-cloud': icon15,
   upload: icon16,
-  usb: icon17,
-  'user-2': icon18,
-  'user-check-2': icon19,
-  'user-check': icon20,
-  'user-circle-2': icon21,
-  'user-circle': icon22,
-  'user-cog-2': icon23,
-  'user-cog': icon24,
-  'user-key': icon25,
-  'user-lock': icon26,
-  'user-minus-2': icon27,
-  'user-minus': icon28,
-  'user-pen': icon29,
-  'user-plus-2': icon30,
-  'user-plus': icon31,
-  'user-round-arrow-left': icon32,
-  'user-round-check': icon33,
-  'user-round-cog': icon34,
-  'user-round-key': icon35,
-  'user-round-minus': icon36,
-  'user-round-pen': icon37,
-  'user-round-plus': icon38,
-  'user-round-search': icon39,
-  'user-round-x': icon40,
-  'user-round': icon41,
-  'user-search': icon42,
-  'user-shield': icon43,
-  'user-square-2': icon44,
-  'user-square': icon45,
-  'user-star': icon46,
-  'user-x-2': icon47,
-  'user-x': icon48,
-  user: icon49,
-  'users-2': icon50,
-  'users-round': icon51,
-  users: icon52,
-  'utensils-crossed': icon53,
-  utensils: icon54,
-  'utility-pole': icon55,
+  'usb-c-port': icon17,
+  usb: icon18,
+  'user-2': icon19,
+  'user-check-2': icon20,
+  'user-check': icon21,
+  'user-circle-2': icon22,
+  'user-circle': icon23,
+  'user-cog-2': icon24,
+  'user-cog': icon25,
+  'user-exclamation-point': icon26,
+  'user-group': icon27,
+  'user-key': icon28,
+  'user-lock': icon29,
+  'user-minus-2': icon30,
+  'user-minus': icon31,
+  'user-pen': icon32,
+  'user-plus-2': icon33,
+  'user-plus': icon34,
+  'user-round-arrow-left': icon35,
+  'user-round-check': icon36,
+  'user-round-clock': icon37,
+  'user-round-cog': icon38,
+  'user-round-exclamation-point': icon39,
+  'user-round-group': icon40,
+  'user-round-key': icon41,
+  'user-round-minus': icon42,
+  'user-round-pen': icon43,
+  'user-round-plus': icon44,
+  'user-round-search': icon45,
+  'user-round-shield': icon46,
+  'user-round-star': icon47,
+  'user-round-x': icon48,
+  'user-round': icon49,
+  'user-search': icon50,
+  'user-shield': icon51,
+  'user-square-2': icon52,
+  'user-square': icon53,
+  'user-star': icon54,
+  'user-x-2': icon55,
+  'user-x': icon56,
+  user: icon57,
+  'users-2': icon58,
+  'users-collaboration': icon59,
+  'users-round-collaboration': icon60,
+  'users-round': icon61,
+  users: icon62,
+  'utensils-crossed': icon63,
+  utensils: icon64,
+  'utility-pole': icon65,
 } as Record<string, string>;

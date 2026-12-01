@@ -7,107 +7,125 @@ import icon4 from '../lucide/table-config.svg?raw';
 import icon5 from '../lucide/table-of-contents.svg?raw';
 import icon6 from '../lucide/table-properties.svg?raw';
 import icon7 from '../lucide/table-rows-split.svg?raw';
-import icon8 from '../lucide/table.svg?raw';
-import icon9 from '../lucide/tablet-smartphone.svg?raw';
-import icon10 from '../lucide/tablet.svg?raw';
-import icon11 from '../lucide/tablets.svg?raw';
-import icon12 from '../lucide/tag-plus.svg?raw';
-import icon13 from '../lucide/tag-x.svg?raw';
-import icon14 from '../lucide/tag.svg?raw';
-import icon15 from '../lucide/tags.svg?raw';
-import icon16 from '../lucide/tally-1.svg?raw';
-import icon17 from '../lucide/tally-2.svg?raw';
-import icon18 from '../lucide/tally-3.svg?raw';
-import icon19 from '../lucide/tally-4.svg?raw';
-import icon20 from '../lucide/tally-5.svg?raw';
-import icon21 from '../lucide/tangent.svg?raw';
-import icon22 from '../lucide/target.svg?raw';
-import icon23 from '../lucide/telescope.svg?raw';
-import icon24 from '../lucide/tent-tree.svg?raw';
-import icon25 from '../lucide/tent.svg?raw';
-import icon26 from '../lucide/terminal-square.svg?raw';
-import icon27 from '../lucide/terminal.svg?raw';
-import icon28 from '../lucide/test-tube-2.svg?raw';
-import icon29 from '../lucide/test-tube-diagonal.svg?raw';
-import icon30 from '../lucide/test-tube.svg?raw';
-import icon31 from '../lucide/test-tubes.svg?raw';
-import icon32 from '../lucide/text-align-center.svg?raw';
-import icon33 from '../lucide/text-align-end.svg?raw';
-import icon34 from '../lucide/text-align-justify.svg?raw';
-import icon35 from '../lucide/text-align-start.svg?raw';
-import icon36 from '../lucide/text-cursor-input.svg?raw';
-import icon37 from '../lucide/text-cursor.svg?raw';
-import icon38 from '../lucide/text-initial.svg?raw';
-import icon39 from '../lucide/text-quote.svg?raw';
-import icon40 from '../lucide/text-search.svg?raw';
-import icon41 from '../lucide/text-select.svg?raw';
-import icon42 from '../lucide/text-selection.svg?raw';
-import icon43 from '../lucide/text-wrap.svg?raw';
-import icon44 from '../lucide/text.svg?raw';
-import icon45 from '../lucide/theater.svg?raw';
-import icon46 from '../lucide/thermometer-snowflake.svg?raw';
-import icon47 from '../lucide/thermometer-sun.svg?raw';
-import icon48 from '../lucide/thermometer.svg?raw';
-import icon49 from '../lucide/thumbs-down.svg?raw';
-import icon50 from '../lucide/thumbs-up.svg?raw';
-import icon51 from '../lucide/ticket-check.svg?raw';
-import icon52 from '../lucide/ticket-minus.svg?raw';
-import icon53 from '../lucide/ticket-percent.svg?raw';
-import icon54 from '../lucide/ticket-plus.svg?raw';
-import icon55 from '../lucide/ticket-slash.svg?raw';
-import icon56 from '../lucide/ticket-x.svg?raw';
-import icon57 from '../lucide/ticket.svg?raw';
-import icon58 from '../lucide/tickets-plane.svg?raw';
-import icon59 from '../lucide/tickets.svg?raw';
-import icon60 from '../lucide/timeline.svg?raw';
-import icon61 from '../lucide/timer-off.svg?raw';
-import icon62 from '../lucide/timer-reset.svg?raw';
-import icon63 from '../lucide/timer.svg?raw';
-import icon64 from '../lucide/toggle-left.svg?raw';
-import icon65 from '../lucide/toggle-right.svg?raw';
-import icon66 from '../lucide/toilet.svg?raw';
-import icon67 from '../lucide/tool-case.svg?raw';
-import icon68 from '../lucide/toolbox.svg?raw';
-import icon69 from '../lucide/tornado.svg?raw';
-import icon70 from '../lucide/torus.svg?raw';
-import icon71 from '../lucide/touchpad-off.svg?raw';
-import icon72 from '../lucide/touchpad.svg?raw';
-import icon73 from '../lucide/towel-rack.svg?raw';
-import icon74 from '../lucide/tower-control.svg?raw';
-import icon75 from '../lucide/toy-brick.svg?raw';
-import icon76 from '../lucide/tractor.svg?raw';
-import icon77 from '../lucide/traffic-cone.svg?raw';
-import icon78 from '../lucide/train-front-tunnel.svg?raw';
-import icon79 from '../lucide/train-front.svg?raw';
-import icon80 from '../lucide/train-track.svg?raw';
-import icon81 from '../lucide/train.svg?raw';
-import icon82 from '../lucide/tram-front.svg?raw';
-import icon83 from '../lucide/transgender.svg?raw';
-import icon84 from '../lucide/trash-2.svg?raw';
-import icon85 from '../lucide/trash.svg?raw';
-import icon86 from '../lucide/tree-deciduous.svg?raw';
-import icon87 from '../lucide/tree-palm.svg?raw';
-import icon88 from '../lucide/tree-pine.svg?raw';
-import icon89 from '../lucide/trees.svg?raw';
-import icon90 from '../lucide/trending-down.svg?raw';
-import icon91 from '../lucide/trending-up-down.svg?raw';
-import icon92 from '../lucide/trending-up.svg?raw';
-import icon93 from '../lucide/triangle-alert.svg?raw';
-import icon94 from '../lucide/triangle-dashed.svg?raw';
-import icon95 from '../lucide/triangle-right.svg?raw';
-import icon96 from '../lucide/triangle.svg?raw';
-import icon97 from '../lucide/trophy.svg?raw';
-import icon98 from '../lucide/truck-electric.svg?raw';
-import icon99 from '../lucide/truck.svg?raw';
-import icon100 from '../lucide/turkish-lira.svg?raw';
-import icon101 from '../lucide/turntable.svg?raw';
-import icon102 from '../lucide/turtle.svg?raw';
-import icon103 from '../lucide/tv-2.svg?raw';
-import icon104 from '../lucide/tv-minimal-play.svg?raw';
-import icon105 from '../lucide/tv-minimal.svg?raw';
-import icon106 from '../lucide/tv.svg?raw';
-import icon107 from '../lucide/type-outline.svg?raw';
-import icon108 from '../lucide/type.svg?raw';
+import icon8 from '../lucide/table-tennis.svg?raw';
+import icon9 from '../lucide/table.svg?raw';
+import icon10 from '../lucide/tablet-smartphone.svg?raw';
+import icon11 from '../lucide/tablet.svg?raw';
+import icon12 from '../lucide/tablets.svg?raw';
+import icon13 from '../lucide/tag-plus.svg?raw';
+import icon14 from '../lucide/tag-x.svg?raw';
+import icon15 from '../lucide/tag.svg?raw';
+import icon16 from '../lucide/tags.svg?raw';
+import icon17 from '../lucide/tally-1.svg?raw';
+import icon18 from '../lucide/tally-2.svg?raw';
+import icon19 from '../lucide/tally-3.svg?raw';
+import icon20 from '../lucide/tally-4.svg?raw';
+import icon21 from '../lucide/tally-5.svg?raw';
+import icon22 from '../lucide/tangent.svg?raw';
+import icon23 from '../lucide/target.svg?raw';
+import icon24 from '../lucide/telescope.svg?raw';
+import icon25 from '../lucide/tennis-ball.svg?raw';
+import icon26 from '../lucide/tent-tree.svg?raw';
+import icon27 from '../lucide/tent.svg?raw';
+import icon28 from '../lucide/terminal-square.svg?raw';
+import icon29 from '../lucide/terminal.svg?raw';
+import icon30 from '../lucide/test-tube-2.svg?raw';
+import icon31 from '../lucide/test-tube-diagonal.svg?raw';
+import icon32 from '../lucide/test-tube.svg?raw';
+import icon33 from '../lucide/test-tubes.svg?raw';
+import icon34 from '../lucide/text-align-center.svg?raw';
+import icon35 from '../lucide/text-align-end.svg?raw';
+import icon36 from '../lucide/text-align-justify-center.svg?raw';
+import icon37 from '../lucide/text-align-justify-end.svg?raw';
+import icon38 from '../lucide/text-align-justify-start.svg?raw';
+import icon39 from '../lucide/text-align-justify.svg?raw';
+import icon40 from '../lucide/text-align-start.svg?raw';
+import icon41 from '../lucide/text-cursor-input.svg?raw';
+import icon42 from '../lucide/text-cursor.svg?raw';
+import icon43 from '../lucide/text-initial.svg?raw';
+import icon44 from '../lucide/text-pen.svg?raw';
+import icon45 from '../lucide/text-quote.svg?raw';
+import icon46 from '../lucide/text-search.svg?raw';
+import icon47 from '../lucide/text-select.svg?raw';
+import icon48 from '../lucide/text-selection.svg?raw';
+import icon49 from '../lucide/text-wrap.svg?raw';
+import icon50 from '../lucide/text.svg?raw';
+import icon51 from '../lucide/theater.svg?raw';
+import icon52 from '../lucide/thermometer-snowflake.svg?raw';
+import icon53 from '../lucide/thermometer-sun.svg?raw';
+import icon54 from '../lucide/thermometer.svg?raw';
+import icon55 from '../lucide/thumbs-down.svg?raw';
+import icon56 from '../lucide/thumbs-up.svg?raw';
+import icon57 from '../lucide/tic-tac-toe.svg?raw';
+import icon58 from '../lucide/ticket-check.svg?raw';
+import icon59 from '../lucide/ticket-minus.svg?raw';
+import icon60 from '../lucide/ticket-percent.svg?raw';
+import icon61 from '../lucide/ticket-plus.svg?raw';
+import icon62 from '../lucide/ticket-slash.svg?raw';
+import icon63 from '../lucide/ticket-x.svg?raw';
+import icon64 from '../lucide/ticket.svg?raw';
+import icon65 from '../lucide/tickets-plane.svg?raw';
+import icon66 from '../lucide/tickets.svg?raw';
+import icon67 from '../lucide/timeline.svg?raw';
+import icon68 from '../lucide/timer-off.svg?raw';
+import icon69 from '../lucide/timer-reset.svg?raw';
+import icon70 from '../lucide/timer.svg?raw';
+import icon71 from '../lucide/toggle-left.svg?raw';
+import icon72 from '../lucide/toggle-right.svg?raw';
+import icon73 from '../lucide/toilet.svg?raw';
+import icon74 from '../lucide/tombstone.svg?raw';
+import icon75 from '../lucide/tool-case.svg?raw';
+import icon76 from '../lucide/toolbox.svg?raw';
+import icon77 from '../lucide/toothbrush-sparkles.svg?raw';
+import icon78 from '../lucide/toothbrush.svg?raw';
+import icon79 from '../lucide/tornado.svg?raw';
+import icon80 from '../lucide/torus.svg?raw';
+import icon81 from '../lucide/touchpad-off.svg?raw';
+import icon82 from '../lucide/touchpad.svg?raw';
+import icon83 from '../lucide/towel-rack.svg?raw';
+import icon84 from '../lucide/tower-control.svg?raw';
+import icon85 from '../lucide/toy-brick.svg?raw';
+import icon86 from '../lucide/tractor.svg?raw';
+import icon87 from '../lucide/traffic-cone.svg?raw';
+import icon88 from '../lucide/trailer.svg?raw';
+import icon89 from '../lucide/train-front-tunnel.svg?raw';
+import icon90 from '../lucide/train-front.svg?raw';
+import icon91 from '../lucide/train-high-speed.svg?raw';
+import icon92 from '../lucide/train-track.svg?raw';
+import icon93 from '../lucide/train.svg?raw';
+import icon94 from '../lucide/tram-front.svg?raw';
+import icon95 from '../lucide/transgender.svg?raw';
+import icon96 from '../lucide/trash-2.svg?raw';
+import icon97 from '../lucide/trash-leaf.svg?raw';
+import icon98 from '../lucide/trash-off.svg?raw';
+import icon99 from '../lucide/trash.svg?raw';
+import icon100 from '../lucide/tree-deciduous.svg?raw';
+import icon101 from '../lucide/tree-palm.svg?raw';
+import icon102 from '../lucide/tree-pine.svg?raw';
+import icon103 from '../lucide/trees.svg?raw';
+import icon104 from '../lucide/trending-down.svg?raw';
+import icon105 from '../lucide/trending-up-down.svg?raw';
+import icon106 from '../lucide/trending-up.svg?raw';
+import icon107 from '../lucide/triangle-alert.svg?raw';
+import icon108 from '../lucide/triangle-dashed.svg?raw';
+import icon109 from '../lucide/triangle-exclamation-point.svg?raw';
+import icon110 from '../lucide/triangle-right.svg?raw';
+import icon111 from '../lucide/triangle.svg?raw';
+import icon112 from '../lucide/triangles-centerline-dashed-horizontal.svg?raw';
+import icon113 from '../lucide/triangles-centerline-dashed-vertical.svg?raw';
+import icon114 from '../lucide/trophy.svg?raw';
+import icon115 from '../lucide/truck-electric.svg?raw';
+import icon116 from '../lucide/truck.svg?raw';
+import icon117 from '../lucide/tube-lotion.svg?raw';
+import icon118 from '../lucide/turkish-lira.svg?raw';
+import icon119 from '../lucide/turntable.svg?raw';
+import icon120 from '../lucide/turtle.svg?raw';
+import icon121 from '../lucide/tv-2.svg?raw';
+import icon122 from '../lucide/tv-minimal-play.svg?raw';
+import icon123 from '../lucide/tv-minimal.svg?raw';
+import icon124 from '../lucide/tv.svg?raw';
+import icon125 from '../lucide/type-outline.svg?raw';
+import icon126 from '../lucide/type.svg?raw';
 
 export default {
   'table-2': icon0,
@@ -118,105 +136,123 @@ export default {
   'table-of-contents': icon5,
   'table-properties': icon6,
   'table-rows-split': icon7,
-  table: icon8,
-  'tablet-smartphone': icon9,
-  tablet: icon10,
-  tablets: icon11,
-  'tag-plus': icon12,
-  'tag-x': icon13,
-  tag: icon14,
-  tags: icon15,
-  'tally-1': icon16,
-  'tally-2': icon17,
-  'tally-3': icon18,
-  'tally-4': icon19,
-  'tally-5': icon20,
-  tangent: icon21,
-  target: icon22,
-  telescope: icon23,
-  'tent-tree': icon24,
-  tent: icon25,
-  'terminal-square': icon26,
-  terminal: icon27,
-  'test-tube-2': icon28,
-  'test-tube-diagonal': icon29,
-  'test-tube': icon30,
-  'test-tubes': icon31,
-  'text-align-center': icon32,
-  'text-align-end': icon33,
-  'text-align-justify': icon34,
-  'text-align-start': icon35,
-  'text-cursor-input': icon36,
-  'text-cursor': icon37,
-  'text-initial': icon38,
-  'text-quote': icon39,
-  'text-search': icon40,
-  'text-select': icon41,
-  'text-selection': icon42,
-  'text-wrap': icon43,
-  text: icon44,
-  theater: icon45,
-  'thermometer-snowflake': icon46,
-  'thermometer-sun': icon47,
-  thermometer: icon48,
-  'thumbs-down': icon49,
-  'thumbs-up': icon50,
-  'ticket-check': icon51,
-  'ticket-minus': icon52,
-  'ticket-percent': icon53,
-  'ticket-plus': icon54,
-  'ticket-slash': icon55,
-  'ticket-x': icon56,
-  ticket: icon57,
-  'tickets-plane': icon58,
-  tickets: icon59,
-  timeline: icon60,
-  'timer-off': icon61,
-  'timer-reset': icon62,
-  timer: icon63,
-  'toggle-left': icon64,
-  'toggle-right': icon65,
-  toilet: icon66,
-  'tool-case': icon67,
-  toolbox: icon68,
-  tornado: icon69,
-  torus: icon70,
-  'touchpad-off': icon71,
-  touchpad: icon72,
-  'towel-rack': icon73,
-  'tower-control': icon74,
-  'toy-brick': icon75,
-  tractor: icon76,
-  'traffic-cone': icon77,
-  'train-front-tunnel': icon78,
-  'train-front': icon79,
-  'train-track': icon80,
-  train: icon81,
-  'tram-front': icon82,
-  transgender: icon83,
-  'trash-2': icon84,
-  trash: icon85,
-  'tree-deciduous': icon86,
-  'tree-palm': icon87,
-  'tree-pine': icon88,
-  trees: icon89,
-  'trending-down': icon90,
-  'trending-up-down': icon91,
-  'trending-up': icon92,
-  'triangle-alert': icon93,
-  'triangle-dashed': icon94,
-  'triangle-right': icon95,
-  triangle: icon96,
-  trophy: icon97,
-  'truck-electric': icon98,
-  truck: icon99,
-  'turkish-lira': icon100,
-  turntable: icon101,
-  turtle: icon102,
-  'tv-2': icon103,
-  'tv-minimal-play': icon104,
-  'tv-minimal': icon105,
-  tv: icon106,
-  'type-outline': icon107,
-  type: icon108,
+  'table-tennis': icon8,
+  table: icon9,
+  'tablet-smartphone': icon10,
+  tablet: icon11,
+  tablets: icon12,
+  'tag-plus': icon13,
+  'tag-x': icon14,
+  tag: icon15,
+  tags: icon16,
+  'tally-1': icon17,
+  'tally-2': icon18,
+  'tally-3': icon19,
+  'tally-4': icon20,
+  'tally-5': icon21,
+  tangent: icon22,
+  target: icon23,
+  telescope: icon24,
+  'tennis-ball': icon25,
+  'tent-tree': icon26,
+  tent: icon27,
+  'terminal-square': icon28,
+  terminal: icon29,
+  'test-tube-2': icon30,
+  'test-tube-diagonal': icon31,
+  'test-tube': icon32,
+  'test-tubes': icon33,
+  'text-align-center': icon34,
+  'text-align-end': icon35,
+  'text-align-justify-center': icon36,
+  'text-align-justify-end': icon37,
+  'text-align-justify-start': icon38,
+  'text-align-justify': icon39,
+  'text-align-start': icon40,
+  'text-cursor-input': icon41,
+  'text-cursor': icon42,
+  'text-initial': icon43,
+  'text-pen': icon44,
+  'text-quote': icon45,
+  'text-search': icon46,
+  'text-select': icon47,
+  'text-selection': icon48,
+  'text-wrap': icon49,
+  text: icon50,
+  theater: icon51,
+  'thermometer-snowflake': icon52,
+  'thermometer-sun': icon53,
+  thermometer: icon54,
+  'thumbs-down': icon55,
+  'thumbs-up': icon56,
+  'tic-tac-toe': icon57,
+  'ticket-check': icon58,
+  'ticket-minus': icon59,
+  'ticket-percent': icon60,
+  'ticket-plus': icon61,
+  'ticket-slash': icon62,
+  'ticket-x': icon63,
+  ticket: icon64,
+  'tickets-plane': icon65,
+  tickets: icon66,
+  timeline: icon67,
+  'timer-off': icon68,
+  'timer-reset': icon69,
+  timer: icon70,
+  'toggle-left': icon71,
+  'toggle-right': icon72,
+  toilet: icon73,
+  tombstone: icon74,
+  'tool-case': icon75,
+  toolbox: icon76,
+  'toothbrush-sparkles': icon77,
+  toothbrush: icon78,
+  tornado: icon79,
+  torus: icon80,
+  'touchpad-off': icon81,
+  touchpad: icon82,
+  'towel-rack': icon83,
+  'tower-control': icon84,
+  'toy-brick': icon85,
+  tractor: icon86,
+  'traffic-cone': icon87,
+  trailer: icon88,
+  'train-front-tunnel': icon89,
+  'train-front': icon90,
+  'train-high-speed': icon91,
+  'train-track': icon92,
+  train: icon93,
+  'tram-front': icon94,
+  transgender: icon95,
+  'trash-2': icon96,
+  'trash-leaf': icon97,
+  'trash-off': icon98,
+  trash: icon99,
+  'tree-deciduous': icon100,
+  'tree-palm': icon101,
+  'tree-pine': icon102,
+  trees: icon103,
+  'trending-down': icon104,
+  'trending-up-down': icon105,
+  'trending-up': icon106,
+  'triangle-alert': icon107,
+  'triangle-dashed': icon108,
+  'triangle-exclamation-point': icon109,
+  'triangle-right': icon110,
+  triangle: icon111,
+  'triangles-centerline-dashed-horizontal': icon112,
+  'triangles-centerline-dashed-vertical': icon113,
+  trophy: icon114,
+  'truck-electric': icon115,
+  truck: icon116,
+  'tube-lotion': icon117,
+  'turkish-lira': icon118,
+  turntable: icon119,
+  turtle: icon120,
+  'tv-2': icon121,
+  'tv-minimal-play': icon122,
+  'tv-minimal': icon123,
+  tv: icon124,
+  'type-outline': icon125,
+  type: icon126,
 } as Record<string, string>;

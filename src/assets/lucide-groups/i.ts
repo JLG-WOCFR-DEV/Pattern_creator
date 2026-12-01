@@ -3,58 +3,66 @@ import icon0 from '../lucide/ice-cream-2.svg?raw';
 import icon1 from '../lucide/ice-cream-bowl.svg?raw';
 import icon2 from '../lucide/ice-cream-cone.svg?raw';
 import icon3 from '../lucide/ice-cream.svg?raw';
-import icon4 from '../lucide/id-card-lanyard.svg?raw';
-import icon5 from '../lucide/id-card.svg?raw';
-import icon6 from '../lucide/image-down.svg?raw';
-import icon7 from '../lucide/image-minus.svg?raw';
-import icon8 from '../lucide/image-off.svg?raw';
-import icon9 from '../lucide/image-play.svg?raw';
-import icon10 from '../lucide/image-plus.svg?raw';
-import icon11 from '../lucide/image-up.svg?raw';
-import icon12 from '../lucide/image-upscale.svg?raw';
-import icon13 from '../lucide/image.svg?raw';
-import icon14 from '../lucide/images.svg?raw';
-import icon15 from '../lucide/import.svg?raw';
-import icon16 from '../lucide/inbox.svg?raw';
-import icon17 from '../lucide/indent-decrease.svg?raw';
-import icon18 from '../lucide/indent-increase.svg?raw';
-import icon19 from '../lucide/indent.svg?raw';
-import icon20 from '../lucide/indian-rupee.svg?raw';
-import icon21 from '../lucide/infinity.svg?raw';
-import icon22 from '../lucide/info.svg?raw';
-import icon23 from '../lucide/inspect.svg?raw';
-import icon24 from '../lucide/inspection-panel.svg?raw';
-import icon25 from '../lucide/italic.svg?raw';
-import icon26 from '../lucide/iteration-ccw.svg?raw';
-import icon27 from '../lucide/iteration-cw.svg?raw';
+import icon4 from '../lucide/ice-hockey.svg?raw';
+import icon5 from '../lucide/ice-skate.svg?raw';
+import icon6 from '../lucide/id-card-lanyard.svg?raw';
+import icon7 from '../lucide/id-card.svg?raw';
+import icon8 from '../lucide/image-down.svg?raw';
+import icon9 from '../lucide/image-minus.svg?raw';
+import icon10 from '../lucide/image-off.svg?raw';
+import icon11 from '../lucide/image-play.svg?raw';
+import icon12 from '../lucide/image-plus.svg?raw';
+import icon13 from '../lucide/image-sparkles.svg?raw';
+import icon14 from '../lucide/image-up.svg?raw';
+import icon15 from '../lucide/image-upscale.svg?raw';
+import icon16 from '../lucide/image.svg?raw';
+import icon17 from '../lucide/images.svg?raw';
+import icon18 from '../lucide/import.svg?raw';
+import icon19 from '../lucide/inbox.svg?raw';
+import icon20 from '../lucide/indent-decrease.svg?raw';
+import icon21 from '../lucide/indent-increase.svg?raw';
+import icon22 from '../lucide/indent.svg?raw';
+import icon23 from '../lucide/indian-rupee.svg?raw';
+import icon24 from '../lucide/infinity.svg?raw';
+import icon25 from '../lucide/info.svg?raw';
+import icon26 from '../lucide/inspect.svg?raw';
+import icon27 from '../lucide/inspection-panel.svg?raw';
+import icon28 from '../lucide/italic.svg?raw';
+import icon29 from '../lucide/iteration-ccw.svg?raw';
+import icon30 from '../lucide/iteration-cw.svg?raw';
+import icon31 from '../lucide/iv-bag.svg?raw';
 
 export default {
   'ice-cream-2': icon0,
   'ice-cream-bowl': icon1,
   'ice-cream-cone': icon2,
   'ice-cream': icon3,
-  'id-card-lanyard': icon4,
-  'id-card': icon5,
-  'image-down': icon6,
-  'image-minus': icon7,
-  'image-off': icon8,
-  'image-play': icon9,
-  'image-plus': icon10,
-  'image-up': icon11,
-  'image-upscale': icon12,
-  image: icon13,
-  images: icon14,
-  import: icon15,
-  inbox: icon16,
-  'indent-decrease': icon17,
-  'indent-increase': icon18,
-  indent: icon19,
-  'indian-rupee': icon20,
-  infinity: icon21,
-  info: icon22,
-  inspect: icon23,
-  'inspection-panel': icon24,
-  italic: icon25,
-  'iteration-ccw': icon26,
-  'iteration-cw': icon27,
+  'ice-hockey': icon4,
+  'ice-skate': icon5,
+  'id-card-lanyard': icon6,
+  'id-card': icon7,
+  'image-down': icon8,
+  'image-minus': icon9,
+  'image-off': icon10,
+  'image-play': icon11,
+  'image-plus': icon12,
+  'image-sparkles': icon13,
+  'image-up': icon14,
+  'image-upscale': icon15,
+  image: icon16,
+  images: icon17,
+  import: icon18,
+  inbox: icon19,
+  'indent-decrease': icon20,
+  'indent-increase': icon21,
+  indent: icon22,
+  'indian-rupee': icon23,
+  infinity: icon24,
+  info: icon25,
+  inspect: icon26,
+  'inspection-panel': icon27,
+  italic: icon28,
+  'iteration-ccw': icon29,
+  'iteration-cw': icon30,
+  'iv-bag': icon31,
 } as Record<string, string>;

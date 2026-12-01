@@ -24,54 +24,64 @@ import icon21 from '../lucide/receipt.svg?raw';
 import icon22 from '../lucide/rectangle-circle.svg?raw';
 import icon23 from '../lucide/rectangle-ellipsis.svg?raw';
 import icon24 from '../lucide/rectangle-goggles.svg?raw';
-import icon25 from '../lucide/rectangle-horizontal.svg?raw';
-import icon26 from '../lucide/rectangle-vertical.svg?raw';
-import icon27 from '../lucide/recycle.svg?raw';
-import icon28 from '../lucide/redo-2.svg?raw';
-import icon29 from '../lucide/redo-dot.svg?raw';
-import icon30 from '../lucide/redo.svg?raw';
-import icon31 from '../lucide/refresh-ccw-dot.svg?raw';
-import icon32 from '../lucide/refresh-ccw.svg?raw';
-import icon33 from '../lucide/refresh-cw-off.svg?raw';
-import icon34 from '../lucide/refresh-cw.svg?raw';
-import icon35 from '../lucide/refrigerator.svg?raw';
-import icon36 from '../lucide/regex.svg?raw';
-import icon37 from '../lucide/remove-formatting.svg?raw';
-import icon38 from '../lucide/repeat-1.svg?raw';
-import icon39 from '../lucide/repeat-2.svg?raw';
-import icon40 from '../lucide/repeat-off.svg?raw';
-import icon41 from '../lucide/repeat.svg?raw';
-import icon42 from '../lucide/replace-all.svg?raw';
-import icon43 from '../lucide/replace.svg?raw';
-import icon44 from '../lucide/reply-all.svg?raw';
-import icon45 from '../lucide/reply.svg?raw';
-import icon46 from '../lucide/rewind.svg?raw';
-import icon47 from '../lucide/ribbon.svg?raw';
-import icon48 from '../lucide/road.svg?raw';
-import icon49 from '../lucide/rocket.svg?raw';
-import icon50 from '../lucide/rocking-chair.svg?raw';
-import icon51 from '../lucide/roller-coaster.svg?raw';
-import icon52 from '../lucide/rose.svg?raw';
-import icon53 from '../lucide/rotate-3-d.svg?raw';
-import icon54 from '../lucide/rotate-3d.svg?raw';
-import icon55 from '../lucide/rotate-ccw-clock.svg?raw';
-import icon56 from '../lucide/rotate-ccw-key.svg?raw';
-import icon57 from '../lucide/rotate-ccw-square.svg?raw';
-import icon58 from '../lucide/rotate-ccw.svg?raw';
-import icon59 from '../lucide/rotate-cw-fading-clock.svg?raw';
-import icon60 from '../lucide/rotate-cw-square.svg?raw';
-import icon61 from '../lucide/rotate-cw.svg?raw';
-import icon62 from '../lucide/route-off.svg?raw';
-import icon63 from '../lucide/route.svg?raw';
-import icon64 from '../lucide/router.svg?raw';
-import icon65 from '../lucide/rows-2.svg?raw';
-import icon66 from '../lucide/rows-3.svg?raw';
-import icon67 from '../lucide/rows-4.svg?raw';
-import icon68 from '../lucide/rows.svg?raw';
-import icon69 from '../lucide/rss.svg?raw';
-import icon70 from '../lucide/ruler-dimension-line.svg?raw';
-import icon71 from '../lucide/ruler.svg?raw';
-import icon72 from '../lucide/russian-ruble.svg?raw';
+import icon25 from '../lucide/rectangle-horizontal-play.svg?raw';
+import icon26 from '../lucide/rectangle-horizontal-plus.svg?raw';
+import icon27 from '../lucide/rectangle-horizontal.svg?raw';
+import icon28 from '../lucide/rectangle-landscape-play.svg?raw';
+import icon29 from '../lucide/rectangle-vertical.svg?raw';
+import icon30 from '../lucide/recycle.svg?raw';
+import icon31 from '../lucide/redo-2.svg?raw';
+import icon32 from '../lucide/redo-dot.svg?raw';
+import icon33 from '../lucide/redo.svg?raw';
+import icon34 from '../lucide/refresh-ccw-dot.svg?raw';
+import icon35 from '../lucide/refresh-ccw.svg?raw';
+import icon36 from '../lucide/refresh-cw-off.svg?raw';
+import icon37 from '../lucide/refresh-cw.svg?raw';
+import icon38 from '../lucide/refrigerator.svg?raw';
+import icon39 from '../lucide/regex.svg?raw';
+import icon40 from '../lucide/remove-formatting.svg?raw';
+import icon41 from '../lucide/repeat-1.svg?raw';
+import icon42 from '../lucide/repeat-2.svg?raw';
+import icon43 from '../lucide/repeat-off.svg?raw';
+import icon44 from '../lucide/repeat.svg?raw';
+import icon45 from '../lucide/replace-all.svg?raw';
+import icon46 from '../lucide/replace.svg?raw';
+import icon47 from '../lucide/reply-all.svg?raw';
+import icon48 from '../lucide/reply.svg?raw';
+import icon49 from '../lucide/rewind.svg?raw';
+import icon50 from '../lucide/ribbon.svg?raw';
+import icon51 from '../lucide/road.svg?raw';
+import icon52 from '../lucide/robot-arm.svg?raw';
+import icon53 from '../lucide/robot-vacuum.svg?raw';
+import icon54 from '../lucide/rocket.svg?raw';
+import icon55 from '../lucide/rocking-chair.svg?raw';
+import icon56 from '../lucide/roller-coaster.svg?raw';
+import icon57 from '../lucide/rose.svg?raw';
+import icon58 from '../lucide/rotate-3-d.svg?raw';
+import icon59 from '../lucide/rotate-3d.svg?raw';
+import icon60 from '../lucide/rotate-ccw-clock.svg?raw';
+import icon61 from '../lucide/rotate-ccw-key.svg?raw';
+import icon62 from '../lucide/rotate-ccw-square.svg?raw';
+import icon63 from '../lucide/rotate-ccw.svg?raw';
+import icon64 from '../lucide/rotate-cw-clock.svg?raw';
+import icon65 from '../lucide/rotate-cw-fading-clock.svg?raw';
+import icon66 from '../lucide/rotate-cw-square.svg?raw';
+import icon67 from '../lucide/rotate-cw.svg?raw';
+import icon68 from '../lucide/route-arrow-right.svg?raw';
+import icon69 from '../lucide/route-off.svg?raw';
+import icon70 from '../lucide/route.svg?raw';
+import icon71 from '../lucide/router.svg?raw';
+import icon72 from '../lucide/rows-2-plus-bottom.svg?raw';
+import icon73 from '../lucide/rows-2-plus-top.svg?raw';
+import icon74 from '../lucide/rows-2.svg?raw';
+import icon75 from '../lucide/rows-3.svg?raw';
+import icon76 from '../lucide/rows-4.svg?raw';
+import icon77 from '../lucide/rows.svg?raw';
+import icon78 from '../lucide/rss.svg?raw';
+import icon79 from '../lucide/rugby-ball.svg?raw';
+import icon80 from '../lucide/ruler-dimension-line.svg?raw';
+import icon81 from '../lucide/ruler.svg?raw';
+import icon82 from '../lucide/russian-ruble.svg?raw';
 
 export default {
   rabbit: icon0,
@@ -99,52 +109,62 @@ export default {
   'rectangle-circle': icon22,
   'rectangle-ellipsis': icon23,
   'rectangle-goggles': icon24,
-  'rectangle-horizontal': icon25,
-  'rectangle-vertical': icon26,
-  recycle: icon27,
-  'redo-2': icon28,
-  'redo-dot': icon29,
-  redo: icon30,
-  'refresh-ccw-dot': icon31,
-  'refresh-ccw': icon32,
-  'refresh-cw-off': icon33,
-  'refresh-cw': icon34,
-  refrigerator: icon35,
-  regex: icon36,
-  'remove-formatting': icon37,
-  'repeat-1': icon38,
-  'repeat-2': icon39,
-  'repeat-off': icon40,
-  repeat: icon41,
-  'replace-all': icon42,
-  replace: icon43,
-  'reply-all': icon44,
-  reply: icon45,
-  rewind: icon46,
-  ribbon: icon47,
-  road: icon48,
-  rocket: icon49,
-  'rocking-chair': icon50,
-  'roller-coaster': icon51,
-  rose: icon52,
-  'rotate-3-d': icon53,
-  'rotate-3d': icon54,
-  'rotate-ccw-clock': icon55,
-  'rotate-ccw-key': icon56,
-  'rotate-ccw-square': icon57,
-  'rotate-ccw': icon58,
-  'rotate-cw-fading-clock': icon59,
-  'rotate-cw-square': icon60,
-  'rotate-cw': icon61,
-  'route-off': icon62,
-  route: icon63,
-  router: icon64,
-  'rows-2': icon65,
-  'rows-3': icon66,
-  'rows-4': icon67,
-  rows: icon68,
-  rss: icon69,
-  'ruler-dimension-line': icon70,
-  ruler: icon71,
-  'russian-ruble': icon72,
+  'rectangle-horizontal-play': icon25,
+  'rectangle-horizontal-plus': icon26,
+  'rectangle-horizontal': icon27,
+  'rectangle-landscape-play': icon28,
+  'rectangle-vertical': icon29,
+  recycle: icon30,
+  'redo-2': icon31,
+  'redo-dot': icon32,
+  redo: icon33,
+  'refresh-ccw-dot': icon34,
+  'refresh-ccw': icon35,
+  'refresh-cw-off': icon36,
+  'refresh-cw': icon37,
+  refrigerator: icon38,
+  regex: icon39,
+  'remove-formatting': icon40,
+  'repeat-1': icon41,
+  'repeat-2': icon42,
+  'repeat-off': icon43,
+  repeat: icon44,
+  'replace-all': icon45,
+  replace: icon46,
+  'reply-all': icon47,
+  reply: icon48,
+  rewind: icon49,
+  ribbon: icon50,
+  road: icon51,
+  'robot-arm': icon52,
+  'robot-vacuum': icon53,
+  rocket: icon54,
+  'rocking-chair': icon55,
+  'roller-coaster': icon56,
+  rose: icon57,
+  'rotate-3-d': icon58,
+  'rotate-3d': icon59,
+  'rotate-ccw-clock': icon60,
+  'rotate-ccw-key': icon61,
+  'rotate-ccw-square': icon62,
+  'rotate-ccw': icon63,
+  'rotate-cw-clock': icon64,
+  'rotate-cw-fading-clock': icon65,
+  'rotate-cw-square': icon66,
+  'rotate-cw': icon67,
+  'route-arrow-right': icon68,
+  'route-off': icon69,
+  route: icon70,
+  router: icon71,
+  'rows-2-plus-bottom': icon72,
+  'rows-2-plus-top': icon73,
+  'rows-2': icon74,
+  'rows-3': icon75,
+  'rows-4': icon76,
+  rows: icon77,
+  rss: icon78,
+  'rugby-ball': icon79,
+  'ruler-dimension-line': icon80,
+  ruler: icon81,
+  'russian-ruble': icon82,
 } as Record<string, string>;

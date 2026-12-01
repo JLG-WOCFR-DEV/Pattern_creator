@@ -52,102 +52,122 @@ import icon49 from '../lucide/ampersand.svg?raw';
 import icon50 from '../lucide/ampersands.svg?raw';
 import icon51 from '../lucide/amphora.svg?raw';
 import icon52 from '../lucide/anchor.svg?raw';
-import icon53 from '../lucide/angry.svg?raw';
-import icon54 from '../lucide/annoyed.svg?raw';
-import icon55 from '../lucide/antenna.svg?raw';
-import icon56 from '../lucide/anvil.svg?raw';
-import icon57 from '../lucide/aperture.svg?raw';
-import icon58 from '../lucide/app-window-mac.svg?raw';
-import icon59 from '../lucide/app-window.svg?raw';
-import icon60 from '../lucide/apple.svg?raw';
-import icon61 from '../lucide/archive-restore.svg?raw';
-import icon62 from '../lucide/archive-x.svg?raw';
-import icon63 from '../lucide/archive.svg?raw';
-import icon64 from '../lucide/area-chart.svg?raw';
-import icon65 from '../lucide/armchair.svg?raw';
-import icon66 from '../lucide/arrow-big-down-dash.svg?raw';
-import icon67 from '../lucide/arrow-big-down.svg?raw';
-import icon68 from '../lucide/arrow-big-left-dash.svg?raw';
-import icon69 from '../lucide/arrow-big-left.svg?raw';
-import icon70 from '../lucide/arrow-big-right-dash.svg?raw';
-import icon71 from '../lucide/arrow-big-right.svg?raw';
-import icon72 from '../lucide/arrow-big-up-dash.svg?raw';
-import icon73 from '../lucide/arrow-big-up.svg?raw';
-import icon74 from '../lucide/arrow-down-0-1.svg?raw';
-import icon75 from '../lucide/arrow-down-01.svg?raw';
-import icon76 from '../lucide/arrow-down-1-0.svg?raw';
-import icon77 from '../lucide/arrow-down-10.svg?raw';
-import icon78 from '../lucide/arrow-down-a-z.svg?raw';
-import icon79 from '../lucide/arrow-down-az.svg?raw';
-import icon80 from '../lucide/arrow-down-circle.svg?raw';
-import icon81 from '../lucide/arrow-down-from-line.svg?raw';
-import icon82 from '../lucide/arrow-down-left-from-circle.svg?raw';
-import icon83 from '../lucide/arrow-down-left-from-square.svg?raw';
-import icon84 from '../lucide/arrow-down-left-square.svg?raw';
-import icon85 from '../lucide/arrow-down-left.svg?raw';
-import icon86 from '../lucide/arrow-down-narrow-wide.svg?raw';
-import icon87 from '../lucide/arrow-down-right-from-circle.svg?raw';
-import icon88 from '../lucide/arrow-down-right-from-square.svg?raw';
-import icon89 from '../lucide/arrow-down-right-square.svg?raw';
-import icon90 from '../lucide/arrow-down-right.svg?raw';
-import icon91 from '../lucide/arrow-down-square.svg?raw';
-import icon92 from '../lucide/arrow-down-to-dot.svg?raw';
-import icon93 from '../lucide/arrow-down-to-line.svg?raw';
-import icon94 from '../lucide/arrow-down-up.svg?raw';
-import icon95 from '../lucide/arrow-down-wide-narrow.svg?raw';
-import icon96 from '../lucide/arrow-down-z-a.svg?raw';
-import icon97 from '../lucide/arrow-down-za.svg?raw';
-import icon98 from '../lucide/arrow-down.svg?raw';
-import icon99 from '../lucide/arrow-left-circle.svg?raw';
-import icon100 from '../lucide/arrow-left-from-line.svg?raw';
-import icon101 from '../lucide/arrow-left-right.svg?raw';
-import icon102 from '../lucide/arrow-left-square.svg?raw';
-import icon103 from '../lucide/arrow-left-to-line.svg?raw';
-import icon104 from '../lucide/arrow-left.svg?raw';
-import icon105 from '../lucide/arrow-right-circle.svg?raw';
-import icon106 from '../lucide/arrow-right-from-line.svg?raw';
-import icon107 from '../lucide/arrow-right-left.svg?raw';
-import icon108 from '../lucide/arrow-right-square.svg?raw';
-import icon109 from '../lucide/arrow-right-to-line.svg?raw';
-import icon110 from '../lucide/arrow-right.svg?raw';
-import icon111 from '../lucide/arrow-up-0-1.svg?raw';
-import icon112 from '../lucide/arrow-up-01.svg?raw';
-import icon113 from '../lucide/arrow-up-1-0.svg?raw';
-import icon114 from '../lucide/arrow-up-10.svg?raw';
-import icon115 from '../lucide/arrow-up-a-z.svg?raw';
-import icon116 from '../lucide/arrow-up-az.svg?raw';
-import icon117 from '../lucide/arrow-up-circle.svg?raw';
-import icon118 from '../lucide/arrow-up-down.svg?raw';
-import icon119 from '../lucide/arrow-up-from-dot.svg?raw';
-import icon120 from '../lucide/arrow-up-from-line.svg?raw';
-import icon121 from '../lucide/arrow-up-left-from-circle.svg?raw';
-import icon122 from '../lucide/arrow-up-left-from-square.svg?raw';
-import icon123 from '../lucide/arrow-up-left-square.svg?raw';
-import icon124 from '../lucide/arrow-up-left.svg?raw';
-import icon125 from '../lucide/arrow-up-narrow-wide.svg?raw';
-import icon126 from '../lucide/arrow-up-right-from-circle.svg?raw';
-import icon127 from '../lucide/arrow-up-right-from-square.svg?raw';
-import icon128 from '../lucide/arrow-up-right-square.svg?raw';
-import icon129 from '../lucide/arrow-up-right.svg?raw';
-import icon130 from '../lucide/arrow-up-square.svg?raw';
-import icon131 from '../lucide/arrow-up-to-line.svg?raw';
-import icon132 from '../lucide/arrow-up-wide-narrow.svg?raw';
-import icon133 from '../lucide/arrow-up-z-a.svg?raw';
-import icon134 from '../lucide/arrow-up-za.svg?raw';
-import icon135 from '../lucide/arrow-up.svg?raw';
-import icon136 from '../lucide/arrows-up-from-line.svg?raw';
-import icon137 from '../lucide/asterisk-square.svg?raw';
-import icon138 from '../lucide/asterisk.svg?raw';
-import icon139 from '../lucide/astroid.svg?raw';
-import icon140 from '../lucide/at-sign.svg?raw';
-import icon141 from '../lucide/atom.svg?raw';
-import icon142 from '../lucide/audio-lines-x.svg?raw';
-import icon143 from '../lucide/audio-lines.svg?raw';
-import icon144 from '../lucide/audio-waveform.svg?raw';
-import icon145 from '../lucide/award.svg?raw';
-import icon146 from '../lucide/axe.svg?raw';
-import icon147 from '../lucide/axis-3-d.svg?raw';
-import icon148 from '../lucide/axis-3d.svg?raw';
+import icon53 from '../lucide/angle.svg?raw';
+import icon54 from '../lucide/angry.svg?raw';
+import icon55 from '../lucide/annoyed.svg?raw';
+import icon56 from '../lucide/antenna.svg?raw';
+import icon57 from '../lucide/anvil.svg?raw';
+import icon58 from '../lucide/aperture.svg?raw';
+import icon59 from '../lucide/app-window-mac-minus.svg?raw';
+import icon60 from '../lucide/app-window-mac-plus.svg?raw';
+import icon61 from '../lucide/app-window-mac.svg?raw';
+import icon62 from '../lucide/app-window-minus.svg?raw';
+import icon63 from '../lucide/app-window-plus.svg?raw';
+import icon64 from '../lucide/app-window.svg?raw';
+import icon65 from '../lucide/apple.svg?raw';
+import icon66 from '../lucide/archive-arrow-down.svg?raw';
+import icon67 from '../lucide/archive-arrow-up.svg?raw';
+import icon68 from '../lucide/archive-restore.svg?raw';
+import icon69 from '../lucide/archive-x.svg?raw';
+import icon70 from '../lucide/archive.svg?raw';
+import icon71 from '../lucide/area-chart.svg?raw';
+import icon72 from '../lucide/armchair.svg?raw';
+import icon73 from '../lucide/armenian-dram.svg?raw';
+import icon74 from '../lucide/arrow-big-down-dash.svg?raw';
+import icon75 from '../lucide/arrow-big-down.svg?raw';
+import icon76 from '../lucide/arrow-big-left-dash.svg?raw';
+import icon77 from '../lucide/arrow-big-left.svg?raw';
+import icon78 from '../lucide/arrow-big-right-dash.svg?raw';
+import icon79 from '../lucide/arrow-big-right.svg?raw';
+import icon80 from '../lucide/arrow-big-up-dash.svg?raw';
+import icon81 from '../lucide/arrow-big-up.svg?raw';
+import icon82 from '../lucide/arrow-down-0-1.svg?raw';
+import icon83 from '../lucide/arrow-down-01.svg?raw';
+import icon84 from '../lucide/arrow-down-1-0.svg?raw';
+import icon85 from '../lucide/arrow-down-10.svg?raw';
+import icon86 from '../lucide/arrow-down-a-z.svg?raw';
+import icon87 from '../lucide/arrow-down-az.svg?raw';
+import icon88 from '../lucide/arrow-down-circle.svg?raw';
+import icon89 from '../lucide/arrow-down-from-line.svg?raw';
+import icon90 from '../lucide/arrow-down-left-from-circle.svg?raw';
+import icon91 from '../lucide/arrow-down-left-from-square.svg?raw';
+import icon92 from '../lucide/arrow-down-left-square.svg?raw';
+import icon93 from '../lucide/arrow-down-left.svg?raw';
+import icon94 from '../lucide/arrow-down-narrow-wide.svg?raw';
+import icon95 from '../lucide/arrow-down-right-from-circle.svg?raw';
+import icon96 from '../lucide/arrow-down-right-from-square.svg?raw';
+import icon97 from '../lucide/arrow-down-right-square.svg?raw';
+import icon98 from '../lucide/arrow-down-right.svg?raw';
+import icon99 from '../lucide/arrow-down-square.svg?raw';
+import icon100 from '../lucide/arrow-down-to-dot.svg?raw';
+import icon101 from '../lucide/arrow-down-to-line.svg?raw';
+import icon102 from '../lucide/arrow-down-up.svg?raw';
+import icon103 from '../lucide/arrow-down-wide-narrow.svg?raw';
+import icon104 from '../lucide/arrow-down-z-a.svg?raw';
+import icon105 from '../lucide/arrow-down-za.svg?raw';
+import icon106 from '../lucide/arrow-down.svg?raw';
+import icon107 from '../lucide/arrow-left-circle.svg?raw';
+import icon108 from '../lucide/arrow-left-from-line.svg?raw';
+import icon109 from '../lucide/arrow-left-right.svg?raw';
+import icon110 from '../lucide/arrow-left-square.svg?raw';
+import icon111 from '../lucide/arrow-left-to-line.svg?raw';
+import icon112 from '../lucide/arrow-left.svg?raw';
+import icon113 from '../lucide/arrow-right-circle.svg?raw';
+import icon114 from '../lucide/arrow-right-from-line.svg?raw';
+import icon115 from '../lucide/arrow-right-left.svg?raw';
+import icon116 from '../lucide/arrow-right-square.svg?raw';
+import icon117 from '../lucide/arrow-right-to-line.svg?raw';
+import icon118 from '../lucide/arrow-right.svg?raw';
+import icon119 from '../lucide/arrow-up-0-1.svg?raw';
+import icon120 from '../lucide/arrow-up-01.svg?raw';
+import icon121 from '../lucide/arrow-up-1-0.svg?raw';
+import icon122 from '../lucide/arrow-up-10.svg?raw';
+import icon123 from '../lucide/arrow-up-a-z.svg?raw';
+import icon124 from '../lucide/arrow-up-az.svg?raw';
+import icon125 from '../lucide/arrow-up-circle.svg?raw';
+import icon126 from '../lucide/arrow-up-down.svg?raw';
+import icon127 from '../lucide/arrow-up-from-dot.svg?raw';
+import icon128 from '../lucide/arrow-up-from-line.svg?raw';
+import icon129 from '../lucide/arrow-up-left-from-circle.svg?raw';
+import icon130 from '../lucide/arrow-up-left-from-square.svg?raw';
+import icon131 from '../lucide/arrow-up-left-square.svg?raw';
+import icon132 from '../lucide/arrow-up-left.svg?raw';
+import icon133 from '../lucide/arrow-up-narrow-wide.svg?raw';
+import icon134 from '../lucide/arrow-up-right-from-circle.svg?raw';
+import icon135 from '../lucide/arrow-up-right-from-square.svg?raw';
+import icon136 from '../lucide/arrow-up-right-square.svg?raw';
+import icon137 from '../lucide/arrow-up-right.svg?raw';
+import icon138 from '../lucide/arrow-up-square.svg?raw';
+import icon139 from '../lucide/arrow-up-to-line.svg?raw';
+import icon140 from '../lucide/arrow-up-wide-narrow.svg?raw';
+import icon141 from '../lucide/arrow-up-z-a.svg?raw';
+import icon142 from '../lucide/arrow-up-za.svg?raw';
+import icon143 from '../lucide/arrow-up.svg?raw';
+import icon144 from '../lucide/arrows-from-axis-dashed-horizontal.svg?raw';
+import icon145 from '../lucide/arrows-from-axis-dashed-vertical.svg?raw';
+import icon146 from '../lucide/arrows-from-axis-horizontal.svg?raw';
+import icon147 from '../lucide/arrows-from-axis-vertical.svg?raw';
+import icon148 from '../lucide/arrows-to-axis-dashed-horizontal.svg?raw';
+import icon149 from '../lucide/arrows-to-axis-dashed-vertical.svg?raw';
+import icon150 from '../lucide/arrows-to-axis-horizontal.svg?raw';
+import icon151 from '../lucide/arrows-to-axis-vertical.svg?raw';
+import icon152 from '../lucide/arrows-up-from-line.svg?raw';
+import icon153 from '../lucide/asterisk-square.svg?raw';
+import icon154 from '../lucide/asterisk.svg?raw';
+import icon155 from '../lucide/asterism.svg?raw';
+import icon156 from '../lucide/astroid.svg?raw';
+import icon157 from '../lucide/at-sign.svg?raw';
+import icon158 from '../lucide/atom.svg?raw';
+import icon159 from '../lucide/audio-lines-off.svg?raw';
+import icon160 from '../lucide/audio-lines-x.svg?raw';
+import icon161 from '../lucide/audio-lines.svg?raw';
+import icon162 from '../lucide/audio-waveform.svg?raw';
+import icon163 from '../lucide/avocado.svg?raw';
+import icon164 from '../lucide/award.svg?raw';
+import icon165 from '../lucide/axe.svg?raw';
+import icon166 from '../lucide/axis-3-d.svg?raw';
+import icon167 from '../lucide/axis-3d.svg?raw';
+import icon168 from '../lucide/azerbaijani-manat.svg?raw';
 
 export default {
   'a-arrow-down': icon0,
@@ -203,100 +223,120 @@ export default {
   ampersands: icon50,
   amphora: icon51,
   anchor: icon52,
-  angry: icon53,
-  annoyed: icon54,
-  antenna: icon55,
-  anvil: icon56,
-  aperture: icon57,
-  'app-window-mac': icon58,
-  'app-window': icon59,
-  apple: icon60,
-  'archive-restore': icon61,
-  'archive-x': icon62,
-  archive: icon63,
-  'area-chart': icon64,
-  armchair: icon65,
-  'arrow-big-down-dash': icon66,
-  'arrow-big-down': icon67,
-  'arrow-big-left-dash': icon68,
-  'arrow-big-left': icon69,
-  'arrow-big-right-dash': icon70,
-  'arrow-big-right': icon71,
-  'arrow-big-up-dash': icon72,
-  'arrow-big-up': icon73,
-  'arrow-down-0-1': icon74,
-  'arrow-down-01': icon75,
-  'arrow-down-1-0': icon76,
-  'arrow-down-10': icon77,
-  'arrow-down-a-z': icon78,
-  'arrow-down-az': icon79,
-  'arrow-down-circle': icon80,
-  'arrow-down-from-line': icon81,
-  'arrow-down-left-from-circle': icon82,
-  'arrow-down-left-from-square': icon83,
-  'arrow-down-left-square': icon84,
-  'arrow-down-left': icon85,
-  'arrow-down-narrow-wide': icon86,
-  'arrow-down-right-from-circle': icon87,
-  'arrow-down-right-from-square': icon88,
-  'arrow-down-right-square': icon89,
-  'arrow-down-right': icon90,
-  'arrow-down-square': icon91,
-  'arrow-down-to-dot': icon92,
-  'arrow-down-to-line': icon93,
-  'arrow-down-up': icon94,
-  'arrow-down-wide-narrow': icon95,
-  'arrow-down-z-a': icon96,
-  'arrow-down-za': icon97,
-  'arrow-down': icon98,
-  'arrow-left-circle': icon99,
-  'arrow-left-from-line': icon100,
-  'arrow-left-right': icon101,
-  'arrow-left-square': icon102,
-  'arrow-left-to-line': icon103,
-  'arrow-left': icon104,
-  'arrow-right-circle': icon105,
-  'arrow-right-from-line': icon106,
-  'arrow-right-left': icon107,
-  'arrow-right-square': icon108,
-  'arrow-right-to-line': icon109,
-  'arrow-right': icon110,
-  'arrow-up-0-1': icon111,
-  'arrow-up-01': icon112,
-  'arrow-up-1-0': icon113,
-  'arrow-up-10': icon114,
-  'arrow-up-a-z': icon115,
-  'arrow-up-az': icon116,
-  'arrow-up-circle': icon117,
-  'arrow-up-down': icon118,
-  'arrow-up-from-dot': icon119,
-  'arrow-up-from-line': icon120,
-  'arrow-up-left-from-circle': icon121,
-  'arrow-up-left-from-square': icon122,
-  'arrow-up-left-square': icon123,
-  'arrow-up-left': icon124,
-  'arrow-up-narrow-wide': icon125,
-  'arrow-up-right-from-circle': icon126,
-  'arrow-up-right-from-square': icon127,
-  'arrow-up-right-square': icon128,
-  'arrow-up-right': icon129,
-  'arrow-up-square': icon130,
-  'arrow-up-to-line': icon131,
-  'arrow-up-wide-narrow': icon132,
-  'arrow-up-z-a': icon133,
-  'arrow-up-za': icon134,
-  'arrow-up': icon135,
-  'arrows-up-from-line': icon136,
-  'asterisk-square': icon137,
-  asterisk: icon138,
-  astroid: icon139,
-  'at-sign': icon140,
-  atom: icon141,
-  'audio-lines-x': icon142,
-  'audio-lines': icon143,
-  'audio-waveform': icon144,
-  award: icon145,
-  axe: icon146,
-  'axis-3-d': icon147,
-  'axis-3d': icon148,
+  angle: icon53,
+  angry: icon54,
+  annoyed: icon55,
+  antenna: icon56,
+  anvil: icon57,
+  aperture: icon58,
+  'app-window-mac-minus': icon59,
+  'app-window-mac-plus': icon60,
+  'app-window-mac': icon61,
+  'app-window-minus': icon62,
+  'app-window-plus': icon63,
+  'app-window': icon64,
+  apple: icon65,
+  'archive-arrow-down': icon66,
+  'archive-arrow-up': icon67,
+  'archive-restore': icon68,
+  'archive-x': icon69,
+  archive: icon70,
+  'area-chart': icon71,
+  armchair: icon72,
+  'armenian-dram': icon73,
+  'arrow-big-down-dash': icon74,
+  'arrow-big-down': icon75,
+  'arrow-big-left-dash': icon76,
+  'arrow-big-left': icon77,
+  'arrow-big-right-dash': icon78,
+  'arrow-big-right': icon79,
+  'arrow-big-up-dash': icon80,
+  'arrow-big-up': icon81,
+  'arrow-down-0-1': icon82,
+  'arrow-down-01': icon83,
+  'arrow-down-1-0': icon84,
+  'arrow-down-10': icon85,
+  'arrow-down-a-z': icon86,
+  'arrow-down-az': icon87,
+  'arrow-down-circle': icon88,
+  'arrow-down-from-line': icon89,
+  'arrow-down-left-from-circle': icon90,
+  'arrow-down-left-from-square': icon91,
+  'arrow-down-left-square': icon92,
+  'arrow-down-left': icon93,
+  'arrow-down-narrow-wide': icon94,
+  'arrow-down-right-from-circle': icon95,
+  'arrow-down-right-from-square': icon96,
+  'arrow-down-right-square': icon97,
+  'arrow-down-right': icon98,
+  'arrow-down-square': icon99,
+  'arrow-down-to-dot': icon100,
+  'arrow-down-to-line': icon101,
+  'arrow-down-up': icon102,
+  'arrow-down-wide-narrow': icon103,
+  'arrow-down-z-a': icon104,
+  'arrow-down-za': icon105,
+  'arrow-down': icon106,
+  'arrow-left-circle': icon107,
+  'arrow-left-from-line': icon108,
+  'arrow-left-right': icon109,
+  'arrow-left-square': icon110,
+  'arrow-left-to-line': icon111,
+  'arrow-left': icon112,
+  'arrow-right-circle': icon113,
+  'arrow-right-from-line': icon114,
+  'arrow-right-left': icon115,
+  'arrow-right-square': icon116,
+  'arrow-right-to-line': icon117,
+  'arrow-right': icon118,
+  'arrow-up-0-1': icon119,
+  'arrow-up-01': icon120,
+  'arrow-up-1-0': icon121,
+  'arrow-up-10': icon122,
+  'arrow-up-a-z': icon123,
+  'arrow-up-az': icon124,
+  'arrow-up-circle': icon125,
+  'arrow-up-down': icon126,
+  'arrow-up-from-dot': icon127,
+  'arrow-up-from-line': icon128,
+  'arrow-up-left-from-circle': icon129,
+  'arrow-up-left-from-square': icon130,
+  'arrow-up-left-square': icon131,
+  'arrow-up-left': icon132,
+  'arrow-up-narrow-wide': icon133,
+  'arrow-up-right-from-circle': icon134,
+  'arrow-up-right-from-square': icon135,
+  'arrow-up-right-square': icon136,
+  'arrow-up-right': icon137,
+  'arrow-up-square': icon138,
+  'arrow-up-to-line': icon139,
+  'arrow-up-wide-narrow': icon140,
+  'arrow-up-z-a': icon141,
+  'arrow-up-za': icon142,
+  'arrow-up': icon143,
+  'arrows-from-axis-dashed-horizontal': icon144,
+  'arrows-from-axis-dashed-vertical': icon145,
+  'arrows-from-axis-horizontal': icon146,
+  'arrows-from-axis-vertical': icon147,
+  'arrows-to-axis-dashed-horizontal': icon148,
+  'arrows-to-axis-dashed-vertical': icon149,
+  'arrows-to-axis-horizontal': icon150,
+  'arrows-to-axis-vertical': icon151,
+  'arrows-up-from-line': icon152,
+  'asterisk-square': icon153,
+  asterisk: icon154,
+  asterism: icon155,
+  astroid: icon156,
+  'at-sign': icon157,
+  atom: icon158,
+  'audio-lines-off': icon159,
+  'audio-lines-x': icon160,
+  'audio-lines': icon161,
+  'audio-waveform': icon162,
+  avocado: icon163,
+  award: icon164,
+  axe: icon165,
+  'axis-3-d': icon166,
+  'axis-3d': icon167,
+  'azerbaijani-manat': icon168,
 } as Record<string, string>;

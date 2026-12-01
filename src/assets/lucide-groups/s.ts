@@ -34,243 +34,344 @@ import icon31 from '../lucide/scissors-square-dashed-bottom.svg?raw';
 import icon32 from '../lucide/scissors-square.svg?raw';
 import icon33 from '../lucide/scissors.svg?raw';
 import icon34 from '../lucide/scooter.svg?raw';
-import icon35 from '../lucide/screen-share-off.svg?raw';
-import icon36 from '../lucide/screen-share.svg?raw';
-import icon37 from '../lucide/scroll-text.svg?raw';
-import icon38 from '../lucide/scroll.svg?raw';
-import icon39 from '../lucide/search-alert.svg?raw';
-import icon40 from '../lucide/search-check.svg?raw';
-import icon41 from '../lucide/search-code.svg?raw';
-import icon42 from '../lucide/search-slash.svg?raw';
-import icon43 from '../lucide/search-x.svg?raw';
-import icon44 from '../lucide/search.svg?raw';
-import icon45 from '../lucide/section.svg?raw';
-import icon46 from '../lucide/send-horizonal.svg?raw';
-import icon47 from '../lucide/send-horizontal.svg?raw';
-import icon48 from '../lucide/send-to-back.svg?raw';
-import icon49 from '../lucide/send.svg?raw';
-import icon50 from '../lucide/separator-horizontal.svg?raw';
-import icon51 from '../lucide/separator-vertical.svg?raw';
-import icon52 from '../lucide/server-cog.svg?raw';
-import icon53 from '../lucide/server-crash.svg?raw';
-import icon54 from '../lucide/server-off.svg?raw';
-import icon55 from '../lucide/server-plus.svg?raw';
-import icon56 from '../lucide/server.svg?raw';
-import icon57 from '../lucide/settings-2.svg?raw';
-import icon58 from '../lucide/settings.svg?raw';
-import icon59 from '../lucide/shapes.svg?raw';
-import icon60 from '../lucide/share-2.svg?raw';
-import icon61 from '../lucide/share.svg?raw';
-import icon62 from '../lucide/sheet.svg?raw';
-import icon63 from '../lucide/shell.svg?raw';
-import icon64 from '../lucide/shelving-unit.svg?raw';
-import icon65 from '../lucide/shield-alert.svg?raw';
-import icon66 from '../lucide/shield-ban.svg?raw';
-import icon67 from '../lucide/shield-check.svg?raw';
-import icon68 from '../lucide/shield-close.svg?raw';
-import icon69 from '../lucide/shield-cog-corner.svg?raw';
-import icon70 from '../lucide/shield-cog.svg?raw';
-import icon71 from '../lucide/shield-ellipsis.svg?raw';
-import icon72 from '../lucide/shield-half.svg?raw';
-import icon73 from '../lucide/shield-keyhole.svg?raw';
-import icon74 from '../lucide/shield-lock.svg?raw';
-import icon75 from '../lucide/shield-minus.svg?raw';
-import icon76 from '../lucide/shield-off.svg?raw';
-import icon77 from '../lucide/shield-plus.svg?raw';
-import icon78 from '../lucide/shield-question-mark.svg?raw';
-import icon79 from '../lucide/shield-question.svg?raw';
-import icon80 from '../lucide/shield-user.svg?raw';
-import icon81 from '../lucide/shield-x.svg?raw';
-import icon82 from '../lucide/shield.svg?raw';
-import icon83 from '../lucide/ship-wheel.svg?raw';
-import icon84 from '../lucide/ship.svg?raw';
-import icon85 from '../lucide/shirt.svg?raw';
-import icon86 from '../lucide/shopping-bag.svg?raw';
-import icon87 from '../lucide/shopping-basket.svg?raw';
-import icon88 from '../lucide/shopping-cart.svg?raw';
-import icon89 from '../lucide/shovel.svg?raw';
-import icon90 from '../lucide/shower-head.svg?raw';
-import icon91 from '../lucide/shredder.svg?raw';
-import icon92 from '../lucide/shrimp.svg?raw';
-import icon93 from '../lucide/shrink.svg?raw';
-import icon94 from '../lucide/shrub.svg?raw';
-import icon95 from '../lucide/shuffle.svg?raw';
-import icon96 from '../lucide/sidebar-close.svg?raw';
-import icon97 from '../lucide/sidebar-open.svg?raw';
-import icon98 from '../lucide/sidebar.svg?raw';
-import icon99 from '../lucide/sigma-square.svg?raw';
-import icon100 from '../lucide/sigma.svg?raw';
-import icon101 from '../lucide/signal-high.svg?raw';
-import icon102 from '../lucide/signal-low.svg?raw';
-import icon103 from '../lucide/signal-medium.svg?raw';
-import icon104 from '../lucide/signal-zero.svg?raw';
-import icon105 from '../lucide/signal.svg?raw';
-import icon106 from '../lucide/signature.svg?raw';
-import icon107 from '../lucide/signpost-big.svg?raw';
-import icon108 from '../lucide/signpost.svg?raw';
-import icon109 from '../lucide/siren.svg?raw';
-import icon110 from '../lucide/skip-back.svg?raw';
-import icon111 from '../lucide/skip-forward.svg?raw';
-import icon112 from '../lucide/skull.svg?raw';
-import icon113 from '../lucide/slash-square.svg?raw';
-import icon114 from '../lucide/slash.svg?raw';
-import icon115 from '../lucide/slice.svg?raw';
-import icon116 from '../lucide/sliders-horizontal.svg?raw';
-import icon117 from '../lucide/sliders-vertical.svg?raw';
-import icon118 from '../lucide/sliders.svg?raw';
-import icon119 from '../lucide/smartphone-charging.svg?raw';
-import icon120 from '../lucide/smartphone-nfc.svg?raw';
-import icon121 from '../lucide/smartphone.svg?raw';
-import icon122 from '../lucide/smile-plus.svg?raw';
-import icon123 from '../lucide/smile.svg?raw';
-import icon124 from '../lucide/snail.svg?raw';
-import icon125 from '../lucide/snowflake.svg?raw';
-import icon126 from '../lucide/soap-dispenser-droplet.svg?raw';
-import icon127 from '../lucide/sofa.svg?raw';
-import icon128 from '../lucide/solar-panel.svg?raw';
-import icon129 from '../lucide/sort-asc.svg?raw';
-import icon130 from '../lucide/sort-desc.svg?raw';
-import icon131 from '../lucide/soup.svg?raw';
-import icon132 from '../lucide/space.svg?raw';
-import icon133 from '../lucide/spade.svg?raw';
-import icon134 from '../lucide/sparkle.svg?raw';
-import icon135 from '../lucide/sparkles.svg?raw';
-import icon136 from '../lucide/speaker.svg?raw';
-import icon137 from '../lucide/speech.svg?raw';
-import icon138 from '../lucide/spell-check-2.svg?raw';
-import icon139 from '../lucide/spell-check.svg?raw';
-import icon140 from '../lucide/spline-pointer.svg?raw';
-import icon141 from '../lucide/spline.svg?raw';
-import icon142 from '../lucide/split-square-horizontal.svg?raw';
-import icon143 from '../lucide/split-square-vertical.svg?raw';
-import icon144 from '../lucide/split.svg?raw';
-import icon145 from '../lucide/spool.svg?raw';
-import icon146 from '../lucide/sport-shoe.svg?raw';
-import icon147 from '../lucide/spotlight.svg?raw';
-import icon148 from '../lucide/spray-can.svg?raw';
-import icon149 from '../lucide/sprout.svg?raw';
-import icon150 from '../lucide/square-activity.svg?raw';
-import icon151 from '../lucide/square-arrow-down-left.svg?raw';
-import icon152 from '../lucide/square-arrow-down-right.svg?raw';
-import icon153 from '../lucide/square-arrow-down.svg?raw';
-import icon154 from '../lucide/square-arrow-left.svg?raw';
-import icon155 from '../lucide/square-arrow-out-down-left.svg?raw';
-import icon156 from '../lucide/square-arrow-out-down-right.svg?raw';
-import icon157 from '../lucide/square-arrow-out-up-left.svg?raw';
-import icon158 from '../lucide/square-arrow-out-up-right.svg?raw';
-import icon159 from '../lucide/square-arrow-right-enter.svg?raw';
-import icon160 from '../lucide/square-arrow-right-exit.svg?raw';
-import icon161 from '../lucide/square-arrow-right.svg?raw';
-import icon162 from '../lucide/square-arrow-up-left.svg?raw';
-import icon163 from '../lucide/square-arrow-up-right.svg?raw';
-import icon164 from '../lucide/square-arrow-up.svg?raw';
-import icon165 from '../lucide/square-asterisk.svg?raw';
-import icon166 from '../lucide/square-bottom-dashed-scissors.svg?raw';
-import icon167 from '../lucide/square-centerline-dashed-horizontal.svg?raw';
-import icon168 from '../lucide/square-centerline-dashed-vertical.svg?raw';
-import icon169 from '../lucide/square-chart-gantt.svg?raw';
-import icon170 from '../lucide/square-check-big.svg?raw';
-import icon171 from '../lucide/square-check.svg?raw';
-import icon172 from '../lucide/square-chevron-down.svg?raw';
-import icon173 from '../lucide/square-chevron-left.svg?raw';
-import icon174 from '../lucide/square-chevron-right.svg?raw';
-import icon175 from '../lucide/square-chevron-up.svg?raw';
-import icon176 from '../lucide/square-code.svg?raw';
-import icon177 from '../lucide/square-dashed-bottom-code.svg?raw';
-import icon178 from '../lucide/square-dashed-bottom.svg?raw';
-import icon179 from '../lucide/square-dashed-kanban.svg?raw';
-import icon180 from '../lucide/square-dashed-mouse-pointer.svg?raw';
-import icon181 from '../lucide/square-dashed-text.svg?raw';
-import icon182 from '../lucide/square-dashed-top-solid.svg?raw';
-import icon183 from '../lucide/square-dashed.svg?raw';
-import icon184 from '../lucide/square-divide.svg?raw';
-import icon185 from '../lucide/square-dot.svg?raw';
-import icon186 from '../lucide/square-equal.svg?raw';
-import icon187 from '../lucide/square-function.svg?raw';
-import icon188 from '../lucide/square-gantt-chart.svg?raw';
-import icon189 from '../lucide/square-kanban.svg?raw';
-import icon190 from '../lucide/square-library.svg?raw';
-import icon191 from '../lucide/square-m.svg?raw';
-import icon192 from '../lucide/square-menu.svg?raw';
-import icon193 from '../lucide/square-minus.svg?raw';
-import icon194 from '../lucide/square-mouse-pointer.svg?raw';
-import icon195 from '../lucide/square-off.svg?raw';
-import icon196 from '../lucide/square-parking-off.svg?raw';
-import icon197 from '../lucide/square-parking.svg?raw';
-import icon198 from '../lucide/square-pause.svg?raw';
-import icon199 from '../lucide/square-pen.svg?raw';
-import icon200 from '../lucide/square-percent.svg?raw';
-import icon201 from '../lucide/square-pi.svg?raw';
-import icon202 from '../lucide/square-pilcrow.svg?raw';
-import icon203 from '../lucide/square-play.svg?raw';
-import icon204 from '../lucide/square-plus.svg?raw';
-import icon205 from '../lucide/square-power.svg?raw';
-import icon206 from '../lucide/square-radical.svg?raw';
-import icon207 from '../lucide/square-round-corner.svg?raw';
-import icon208 from '../lucide/square-scissors.svg?raw';
-import icon209 from '../lucide/square-sigma.svg?raw';
-import icon210 from '../lucide/square-slash.svg?raw';
-import icon211 from '../lucide/square-split-horizontal.svg?raw';
-import icon212 from '../lucide/square-split-vertical.svg?raw';
-import icon213 from '../lucide/square-square.svg?raw';
-import icon214 from '../lucide/square-stack.svg?raw';
-import icon215 from '../lucide/square-star.svg?raw';
-import icon216 from '../lucide/square-stop.svg?raw';
-import icon217 from '../lucide/square-terminal.svg?raw';
-import icon218 from '../lucide/square-user-round.svg?raw';
-import icon219 from '../lucide/square-user.svg?raw';
-import icon220 from '../lucide/square-x.svg?raw';
-import icon221 from '../lucide/square.svg?raw';
-import icon222 from '../lucide/squares-exclude.svg?raw';
-import icon223 from '../lucide/squares-intersect.svg?raw';
-import icon224 from '../lucide/squares-subtract.svg?raw';
-import icon225 from '../lucide/squares-unite.svg?raw';
-import icon226 from '../lucide/squircle-dashed.svg?raw';
-import icon227 from '../lucide/squircle.svg?raw';
-import icon228 from '../lucide/squirrel.svg?raw';
-import icon229 from '../lucide/stamp.svg?raw';
-import icon230 from '../lucide/star-check.svg?raw';
-import icon231 from '../lucide/star-half.svg?raw';
-import icon232 from '../lucide/star-minus.svg?raw';
-import icon233 from '../lucide/star-off.svg?raw';
-import icon234 from '../lucide/star-plus.svg?raw';
-import icon235 from '../lucide/star-x.svg?raw';
-import icon236 from '../lucide/star.svg?raw';
-import icon237 from '../lucide/stars.svg?raw';
-import icon238 from '../lucide/step-back.svg?raw';
-import icon239 from '../lucide/step-forward.svg?raw';
-import icon240 from '../lucide/stethoscope.svg?raw';
-import icon241 from '../lucide/sticker.svg?raw';
-import icon242 from '../lucide/sticky-note-check.svg?raw';
-import icon243 from '../lucide/sticky-note-minus.svg?raw';
-import icon244 from '../lucide/sticky-note-off.svg?raw';
-import icon245 from '../lucide/sticky-note-plus.svg?raw';
-import icon246 from '../lucide/sticky-note-x.svg?raw';
-import icon247 from '../lucide/sticky-note.svg?raw';
-import icon248 from '../lucide/sticky-notes.svg?raw';
-import icon249 from '../lucide/stone.svg?raw';
-import icon250 from '../lucide/stop-circle.svg?raw';
-import icon251 from '../lucide/store.svg?raw';
-import icon252 from '../lucide/stretch-horizontal.svg?raw';
-import icon253 from '../lucide/stretch-vertical.svg?raw';
-import icon254 from '../lucide/strikethrough.svg?raw';
-import icon255 from '../lucide/subscript.svg?raw';
-import icon256 from '../lucide/subtitles.svg?raw';
-import icon257 from '../lucide/summary.svg?raw';
-import icon258 from '../lucide/sun-dim.svg?raw';
-import icon259 from '../lucide/sun-medium.svg?raw';
-import icon260 from '../lucide/sun-moon.svg?raw';
-import icon261 from '../lucide/sun-snow.svg?raw';
-import icon262 from '../lucide/sun.svg?raw';
-import icon263 from '../lucide/sunrise.svg?raw';
-import icon264 from '../lucide/sunset.svg?raw';
-import icon265 from '../lucide/superscript.svg?raw';
-import icon266 from '../lucide/swatch-book.svg?raw';
-import icon267 from '../lucide/swiss-franc.svg?raw';
-import icon268 from '../lucide/switch-camera.svg?raw';
-import icon269 from '../lucide/sword.svg?raw';
-import icon270 from '../lucide/swords.svg?raw';
-import icon271 from '../lucide/syringe.svg?raw';
+import icon35 from '../lucide/scratch-blocks.svg?raw';
+import icon36 from '../lucide/screen-share-off.svg?raw';
+import icon37 from '../lucide/screen-share.svg?raw';
+import icon38 from '../lucide/screw.svg?raw';
+import icon39 from '../lucide/screwdriver.svg?raw';
+import icon40 from '../lucide/scroll-text.svg?raw';
+import icon41 from '../lucide/scroll.svg?raw';
+import icon42 from '../lucide/search-alert.svg?raw';
+import icon43 from '../lucide/search-check.svg?raw';
+import icon44 from '../lucide/search-code.svg?raw';
+import icon45 from '../lucide/search-exclamation-point.svg?raw';
+import icon46 from '../lucide/search-slash.svg?raw';
+import icon47 from '../lucide/search-x.svg?raw';
+import icon48 from '../lucide/search.svg?raw';
+import icon49 from '../lucide/section.svg?raw';
+import icon50 from '../lucide/send-horizonal.svg?raw';
+import icon51 from '../lucide/send-horizontal.svg?raw';
+import icon52 from '../lucide/send-to-back.svg?raw';
+import icon53 from '../lucide/send.svg?raw';
+import icon54 from '../lucide/separator-horizontal.svg?raw';
+import icon55 from '../lucide/separator-vertical.svg?raw';
+import icon56 from '../lucide/server-cog.svg?raw';
+import icon57 from '../lucide/server-crash.svg?raw';
+import icon58 from '../lucide/server-nas.svg?raw';
+import icon59 from '../lucide/server-off.svg?raw';
+import icon60 from '../lucide/server-plus.svg?raw';
+import icon61 from '../lucide/server.svg?raw';
+import icon62 from '../lucide/settings-2.svg?raw';
+import icon63 from '../lucide/settings.svg?raw';
+import icon64 from '../lucide/shapes.svg?raw';
+import icon65 from '../lucide/share-2.svg?raw';
+import icon66 from '../lucide/share.svg?raw';
+import icon67 from '../lucide/sheet.svg?raw';
+import icon68 from '../lucide/shell.svg?raw';
+import icon69 from '../lucide/shelving-unit.svg?raw';
+import icon70 from '../lucide/shield-alert.svg?raw';
+import icon71 from '../lucide/shield-ban.svg?raw';
+import icon72 from '../lucide/shield-check.svg?raw';
+import icon73 from '../lucide/shield-close.svg?raw';
+import icon74 from '../lucide/shield-cog-corner.svg?raw';
+import icon75 from '../lucide/shield-cog.svg?raw';
+import icon76 from '../lucide/shield-ellipsis.svg?raw';
+import icon77 from '../lucide/shield-exclamation-point.svg?raw';
+import icon78 from '../lucide/shield-half.svg?raw';
+import icon79 from '../lucide/shield-house.svg?raw';
+import icon80 from '../lucide/shield-keyhole.svg?raw';
+import icon81 from '../lucide/shield-lock.svg?raw';
+import icon82 from '../lucide/shield-minus.svg?raw';
+import icon83 from '../lucide/shield-off.svg?raw';
+import icon84 from '../lucide/shield-plus.svg?raw';
+import icon85 from '../lucide/shield-question-mark.svg?raw';
+import icon86 from '../lucide/shield-question.svg?raw';
+import icon87 from '../lucide/shield-user.svg?raw';
+import icon88 from '../lucide/shield-x.svg?raw';
+import icon89 from '../lucide/shield.svg?raw';
+import icon90 from '../lucide/ship-cargo.svg?raw';
+import icon91 from '../lucide/ship-wheel.svg?raw';
+import icon92 from '../lucide/ship.svg?raw';
+import icon93 from '../lucide/shirt.svg?raw';
+import icon94 from '../lucide/shopping-bag.svg?raw';
+import icon95 from '../lucide/shopping-basket.svg?raw';
+import icon96 from '../lucide/shopping-cart-minus.svg?raw';
+import icon97 from '../lucide/shopping-cart-plus.svg?raw';
+import icon98 from '../lucide/shopping-cart.svg?raw';
+import icon99 from '../lucide/shovel.svg?raw';
+import icon100 from '../lucide/shower-head.svg?raw';
+import icon101 from '../lucide/shredder.svg?raw';
+import icon102 from '../lucide/shrimp-off.svg?raw';
+import icon103 from '../lucide/shrimp.svg?raw';
+import icon104 from '../lucide/shrink.svg?raw';
+import icon105 from '../lucide/shrub.svg?raw';
+import icon106 from '../lucide/shuffle.svg?raw';
+import icon107 from '../lucide/shuttlecock.svg?raw';
+import icon108 from '../lucide/sidebar-close.svg?raw';
+import icon109 from '../lucide/sidebar-open.svg?raw';
+import icon110 from '../lucide/sidebar.svg?raw';
+import icon111 from '../lucide/sigma-square.svg?raw';
+import icon112 from '../lucide/sigma.svg?raw';
+import icon113 from '../lucide/signal-high.svg?raw';
+import icon114 from '../lucide/signal-low.svg?raw';
+import icon115 from '../lucide/signal-medium.svg?raw';
+import icon116 from '../lucide/signal-zero.svg?raw';
+import icon117 from '../lucide/signal.svg?raw';
+import icon118 from '../lucide/signature.svg?raw';
+import icon119 from '../lucide/signpost-big.svg?raw';
+import icon120 from '../lucide/signpost.svg?raw';
+import icon121 from '../lucide/siren-off.svg?raw';
+import icon122 from '../lucide/siren.svg?raw';
+import icon123 from '../lucide/sixteenth-notes.svg?raw';
+import icon124 from '../lucide/skip-back.svg?raw';
+import icon125 from '../lucide/skip-forward.svg?raw';
+import icon126 from '../lucide/skull.svg?raw';
+import icon127 from '../lucide/slash-square.svg?raw';
+import icon128 from '../lucide/slash.svg?raw';
+import icon129 from '../lucide/slice.svg?raw';
+import icon130 from '../lucide/sliders-horizontal.svg?raw';
+import icon131 from '../lucide/sliders-vertical.svg?raw';
+import icon132 from '../lucide/sliders.svg?raw';
+import icon133 from '../lucide/smartphone-charging.svg?raw';
+import icon134 from '../lucide/smartphone-nfc.svg?raw';
+import icon135 from '../lucide/smartphone-user-round.svg?raw';
+import icon136 from '../lucide/smartphone.svg?raw';
+import icon137 from '../lucide/smile-plus.svg?raw';
+import icon138 from '../lucide/smile.svg?raw';
+import icon139 from '../lucide/snail.svg?raw';
+import icon140 from '../lucide/snowflake.svg?raw';
+import icon141 from '../lucide/soap-dispenser-droplet.svg?raw';
+import icon142 from '../lucide/sofa.svg?raw';
+import icon143 from '../lucide/solar-panel.svg?raw';
+import icon144 from '../lucide/sort-asc.svg?raw';
+import icon145 from '../lucide/sort-desc.svg?raw';
+import icon146 from '../lucide/soup.svg?raw';
+import icon147 from '../lucide/space.svg?raw';
+import icon148 from '../lucide/spade.svg?raw';
+import icon149 from '../lucide/sparkle.svg?raw';
+import icon150 from '../lucide/sparkles.svg?raw';
+import icon151 from '../lucide/speaker.svg?raw';
+import icon152 from '../lucide/speech.svg?raw';
+import icon153 from '../lucide/spell-check-2.svg?raw';
+import icon154 from '../lucide/spell-check.svg?raw';
+import icon155 from '../lucide/spline-pointer.svg?raw';
+import icon156 from '../lucide/spline.svg?raw';
+import icon157 from '../lucide/split-square-horizontal.svg?raw';
+import icon158 from '../lucide/split-square-vertical.svg?raw';
+import icon159 from '../lucide/split.svg?raw';
+import icon160 from '../lucide/spool.svg?raw';
+import icon161 from '../lucide/sport-shoe.svg?raw';
+import icon162 from '../lucide/spotlight.svg?raw';
+import icon163 from '../lucide/spray-can.svg?raw';
+import icon164 from '../lucide/sprout.svg?raw';
+import icon165 from '../lucide/square-activity.svg?raw';
+import icon166 from '../lucide/square-arrow-down-enter.svg?raw';
+import icon167 from '../lucide/square-arrow-down-exit.svg?raw';
+import icon168 from '../lucide/square-arrow-down-left-enter.svg?raw';
+import icon169 from '../lucide/square-arrow-down-left-exit.svg?raw';
+import icon170 from '../lucide/square-arrow-down-left.svg?raw';
+import icon171 from '../lucide/square-arrow-down-right-enter.svg?raw';
+import icon172 from '../lucide/square-arrow-down-right-exit.svg?raw';
+import icon173 from '../lucide/square-arrow-down-right.svg?raw';
+import icon174 from '../lucide/square-arrow-down.svg?raw';
+import icon175 from '../lucide/square-arrow-left-enter.svg?raw';
+import icon176 from '../lucide/square-arrow-left-exit.svg?raw';
+import icon177 from '../lucide/square-arrow-left.svg?raw';
+import icon178 from '../lucide/square-arrow-out-down-left.svg?raw';
+import icon179 from '../lucide/square-arrow-out-down-right.svg?raw';
+import icon180 from '../lucide/square-arrow-out-up-left.svg?raw';
+import icon181 from '../lucide/square-arrow-out-up-right.svg?raw';
+import icon182 from '../lucide/square-arrow-right-enter.svg?raw';
+import icon183 from '../lucide/square-arrow-right-exit.svg?raw';
+import icon184 from '../lucide/square-arrow-right.svg?raw';
+import icon185 from '../lucide/square-arrow-up-enter.svg?raw';
+import icon186 from '../lucide/square-arrow-up-exit.svg?raw';
+import icon187 from '../lucide/square-arrow-up-left-enter.svg?raw';
+import icon188 from '../lucide/square-arrow-up-left-exit.svg?raw';
+import icon189 from '../lucide/square-arrow-up-left.svg?raw';
+import icon190 from '../lucide/square-arrow-up-right-enter.svg?raw';
+import icon191 from '../lucide/square-arrow-up-right-exit.svg?raw';
+import icon192 from '../lucide/square-arrow-up-right.svg?raw';
+import icon193 from '../lucide/square-arrow-up.svg?raw';
+import icon194 from '../lucide/square-asterisk.svg?raw';
+import icon195 from '../lucide/square-axis-dashed-horizontal.svg?raw';
+import icon196 from '../lucide/square-axis-dashed-vertical.svg?raw';
+import icon197 from '../lucide/square-axis-horizontal.svg?raw';
+import icon198 from '../lucide/square-axis-vertical.svg?raw';
+import icon199 from '../lucide/square-bookmark.svg?raw';
+import icon200 from '../lucide/square-bottom-dashed-scissors.svg?raw';
+import icon201 from '../lucide/square-centerline-dashed-horizontal.svg?raw';
+import icon202 from '../lucide/square-centerline-dashed-vertical.svg?raw';
+import icon203 from '../lucide/square-chart-gantt.svg?raw';
+import icon204 from '../lucide/square-check-big.svg?raw';
+import icon205 from '../lucide/square-check.svg?raw';
+import icon206 from '../lucide/square-chevron-down.svg?raw';
+import icon207 from '../lucide/square-chevron-left.svg?raw';
+import icon208 from '../lucide/square-chevron-right.svg?raw';
+import icon209 from '../lucide/square-chevron-up.svg?raw';
+import icon210 from '../lucide/square-chevrons-down.svg?raw';
+import icon211 from '../lucide/square-chevrons-left.svg?raw';
+import icon212 from '../lucide/square-chevrons-right.svg?raw';
+import icon213 from '../lucide/square-chevrons-up.svg?raw';
+import icon214 from '../lucide/square-code.svg?raw';
+import icon215 from '../lucide/square-dashed-bottom-code.svg?raw';
+import icon216 from '../lucide/square-dashed-bottom.svg?raw';
+import icon217 from '../lucide/square-dashed-kanban.svg?raw';
+import icon218 from '../lucide/square-dashed-mouse-pointer.svg?raw';
+import icon219 from '../lucide/square-dashed-plus.svg?raw';
+import icon220 from '../lucide/square-dashed-search.svg?raw';
+import icon221 from '../lucide/square-dashed-text.svg?raw';
+import icon222 from '../lucide/square-dashed-top-solid.svg?raw';
+import icon223 from '../lucide/square-dashed-x-corner.svg?raw';
+import icon224 from '../lucide/square-dashed-x.svg?raw';
+import icon225 from '../lucide/square-dashed.svg?raw';
+import icon226 from '../lucide/square-dimensions.svg?raw';
+import icon227 from '../lucide/square-divide.svg?raw';
+import icon228 from '../lucide/square-dot.svg?raw';
+import icon229 from '../lucide/square-equal.svg?raw';
+import icon230 from '../lucide/square-exclamation-point.svg?raw';
+import icon231 from '../lucide/square-function.svg?raw';
+import icon232 from '../lucide/square-gantt-chart.svg?raw';
+import icon233 from '../lucide/square-kanban-plus.svg?raw';
+import icon234 from '../lucide/square-kanban.svg?raw';
+import icon235 from '../lucide/square-letter-a.svg?raw';
+import icon236 from '../lucide/square-letter-b.svg?raw';
+import icon237 from '../lucide/square-letter-c.svg?raw';
+import icon238 from '../lucide/square-letter-d.svg?raw';
+import icon239 from '../lucide/square-letter-e.svg?raw';
+import icon240 from '../lucide/square-letter-f.svg?raw';
+import icon241 from '../lucide/square-letter-g.svg?raw';
+import icon242 from '../lucide/square-letter-h.svg?raw';
+import icon243 from '../lucide/square-letter-i.svg?raw';
+import icon244 from '../lucide/square-letter-j.svg?raw';
+import icon245 from '../lucide/square-letter-k.svg?raw';
+import icon246 from '../lucide/square-letter-l.svg?raw';
+import icon247 from '../lucide/square-letter-m.svg?raw';
+import icon248 from '../lucide/square-letter-n.svg?raw';
+import icon249 from '../lucide/square-letter-o.svg?raw';
+import icon250 from '../lucide/square-letter-p-off.svg?raw';
+import icon251 from '../lucide/square-letter-p.svg?raw';
+import icon252 from '../lucide/square-letter-q.svg?raw';
+import icon253 from '../lucide/square-letter-r.svg?raw';
+import icon254 from '../lucide/square-letter-s.svg?raw';
+import icon255 from '../lucide/square-letter-t.svg?raw';
+import icon256 from '../lucide/square-letter-u.svg?raw';
+import icon257 from '../lucide/square-letter-v.svg?raw';
+import icon258 from '../lucide/square-letter-w.svg?raw';
+import icon259 from '../lucide/square-letter-x.svg?raw';
+import icon260 from '../lucide/square-letter-y.svg?raw';
+import icon261 from '../lucide/square-letter-z.svg?raw';
+import icon262 from '../lucide/square-library.svg?raw';
+import icon263 from '../lucide/square-m.svg?raw';
+import icon264 from '../lucide/square-menu.svg?raw';
+import icon265 from '../lucide/square-minus.svg?raw';
+import icon266 from '../lucide/square-mouse-pointer.svg?raw';
+import icon267 from '../lucide/square-off.svg?raw';
+import icon268 from '../lucide/square-padding-bottom.svg?raw';
+import icon269 from '../lucide/square-padding-horizontal.svg?raw';
+import icon270 from '../lucide/square-padding-left.svg?raw';
+import icon271 from '../lucide/square-padding-right.svg?raw';
+import icon272 from '../lucide/square-padding-top.svg?raw';
+import icon273 from '../lucide/square-padding-vertical.svg?raw';
+import icon274 from '../lucide/square-padding.svg?raw';
+import icon275 from '../lucide/square-parking-off.svg?raw';
+import icon276 from '../lucide/square-parking.svg?raw';
+import icon277 from '../lucide/square-pause.svg?raw';
+import icon278 from '../lucide/square-pen.svg?raw';
+import icon279 from '../lucide/square-percent.svg?raw';
+import icon280 from '../lucide/square-pi.svg?raw';
+import icon281 from '../lucide/square-pilcrow.svg?raw';
+import icon282 from '../lucide/square-play.svg?raw';
+import icon283 from '../lucide/square-plus-corner.svg?raw';
+import icon284 from '../lucide/square-plus.svg?raw';
+import icon285 from '../lucide/square-power.svg?raw';
+import icon286 from '../lucide/square-radical.svg?raw';
+import icon287 from '../lucide/square-round-corner.svg?raw';
+import icon288 from '../lucide/square-scissors.svg?raw';
+import icon289 from '../lucide/square-sigma.svg?raw';
+import icon290 from '../lucide/square-slash.svg?raw';
+import icon291 from '../lucide/square-sparkles.svg?raw';
+import icon292 from '../lucide/square-split-horizontal.svg?raw';
+import icon293 from '../lucide/square-split-vertical.svg?raw';
+import icon294 from '../lucide/square-square.svg?raw';
+import icon295 from '../lucide/square-stack.svg?raw';
+import icon296 from '../lucide/square-star.svg?raw';
+import icon297 from '../lucide/square-stop.svg?raw';
+import icon298 from '../lucide/square-terminal.svg?raw';
+import icon299 from '../lucide/square-text-align-bottom-center.svg?raw';
+import icon300 from '../lucide/square-text-align-bottom-left.svg?raw';
+import icon301 from '../lucide/square-text-align-bottom-right.svg?raw';
+import icon302 from '../lucide/square-text-align-middle-center.svg?raw';
+import icon303 from '../lucide/square-text-align-middle-left.svg?raw';
+import icon304 from '../lucide/square-text-align-middle-right.svg?raw';
+import icon305 from '../lucide/square-text-align-top-center.svg?raw';
+import icon306 from '../lucide/square-text-align-top-left.svg?raw';
+import icon307 from '../lucide/square-text-align-top-right.svg?raw';
+import icon308 from '../lucide/square-text.svg?raw';
+import icon309 from '../lucide/square-user-round.svg?raw';
+import icon310 from '../lucide/square-user.svg?raw';
+import icon311 from '../lucide/square-x.svg?raw';
+import icon312 from '../lucide/square.svg?raw';
+import icon313 from '../lucide/squares-exclude.svg?raw';
+import icon314 from '../lucide/squares-intersect.svg?raw';
+import icon315 from '../lucide/squares-subtract.svg?raw';
+import icon316 from '../lucide/squares-unite.svg?raw';
+import icon317 from '../lucide/squircle-dashed.svg?raw';
+import icon318 from '../lucide/squircle.svg?raw';
+import icon319 from '../lucide/squirrel.svg?raw';
+import icon320 from '../lucide/stairs-arrow-down-left.svg?raw';
+import icon321 from '../lucide/stairs-arrow-up-right.svg?raw';
+import icon322 from '../lucide/stamp.svg?raw';
+import icon323 from '../lucide/star-check.svg?raw';
+import icon324 from '../lucide/star-half.svg?raw';
+import icon325 from '../lucide/star-minus.svg?raw';
+import icon326 from '../lucide/star-off.svg?raw';
+import icon327 from '../lucide/star-plus.svg?raw';
+import icon328 from '../lucide/star-x.svg?raw';
+import icon329 from '../lucide/star.svg?raw';
+import icon330 from '../lucide/stars.svg?raw';
+import icon331 from '../lucide/steering-wheel.svg?raw';
+import icon332 from '../lucide/step-back.svg?raw';
+import icon333 from '../lucide/step-forward.svg?raw';
+import icon334 from '../lucide/stethoscope.svg?raw';
+import icon335 from '../lucide/sticker.svg?raw';
+import icon336 from '../lucide/sticky-note-check.svg?raw';
+import icon337 from '../lucide/sticky-note-minus.svg?raw';
+import icon338 from '../lucide/sticky-note-off.svg?raw';
+import icon339 from '../lucide/sticky-note-plus.svg?raw';
+import icon340 from '../lucide/sticky-note-x.svg?raw';
+import icon341 from '../lucide/sticky-note.svg?raw';
+import icon342 from '../lucide/sticky-notes.svg?raw';
+import icon343 from '../lucide/stone.svg?raw';
+import icon344 from '../lucide/stop-circle.svg?raw';
+import icon345 from '../lucide/store.svg?raw';
+import icon346 from '../lucide/stretch-horizontal.svg?raw';
+import icon347 from '../lucide/stretch-vertical.svg?raw';
+import icon348 from '../lucide/strikethrough.svg?raw';
+import icon349 from '../lucide/stroke-line-cap-butt.svg?raw';
+import icon350 from '../lucide/stroke-line-cap-round.svg?raw';
+import icon351 from '../lucide/stroke-line-cap-square.svg?raw';
+import icon352 from '../lucide/stroke-line-join-bevel.svg?raw';
+import icon353 from '../lucide/stroke-line-join-miter.svg?raw';
+import icon354 from '../lucide/stroke-line-join-round.svg?raw';
+import icon355 from '../lucide/stroke-width.svg?raw';
+import icon356 from '../lucide/subscript.svg?raw';
+import icon357 from '../lucide/subtitles.svg?raw';
+import icon358 from '../lucide/summary.svg?raw';
+import icon359 from '../lucide/sun-dim.svg?raw';
+import icon360 from '../lucide/sun-medium.svg?raw';
+import icon361 from '../lucide/sun-moon.svg?raw';
+import icon362 from '../lucide/sun-snow.svg?raw';
+import icon363 from '../lucide/sun.svg?raw';
+import icon364 from '../lucide/sunrise.svg?raw';
+import icon365 from '../lucide/sunset.svg?raw';
+import icon366 from '../lucide/superscript.svg?raw';
+import icon367 from '../lucide/swatch-book.svg?raw';
+import icon368 from '../lucide/swiss-franc.svg?raw';
+import icon369 from '../lucide/switch-camera.svg?raw';
+import icon370 from '../lucide/sword.svg?raw';
+import icon371 from '../lucide/swords.svg?raw';
+import icon372 from '../lucide/syringe.svg?raw';
 
 export default {
   sailboat: icon0,
@@ -308,241 +409,342 @@ export default {
   'scissors-square': icon32,
   scissors: icon33,
   scooter: icon34,
-  'screen-share-off': icon35,
-  'screen-share': icon36,
-  'scroll-text': icon37,
-  scroll: icon38,
-  'search-alert': icon39,
-  'search-check': icon40,
-  'search-code': icon41,
-  'search-slash': icon42,
-  'search-x': icon43,
-  search: icon44,
-  section: icon45,
-  'send-horizonal': icon46,
-  'send-horizontal': icon47,
-  'send-to-back': icon48,
-  send: icon49,
-  'separator-horizontal': icon50,
-  'separator-vertical': icon51,
-  'server-cog': icon52,
-  'server-crash': icon53,
-  'server-off': icon54,
-  'server-plus': icon55,
-  server: icon56,
-  'settings-2': icon57,
-  settings: icon58,
-  shapes: icon59,
-  'share-2': icon60,
-  share: icon61,
-  sheet: icon62,
-  shell: icon63,
-  'shelving-unit': icon64,
-  'shield-alert': icon65,
-  'shield-ban': icon66,
-  'shield-check': icon67,
-  'shield-close': icon68,
-  'shield-cog-corner': icon69,
-  'shield-cog': icon70,
-  'shield-ellipsis': icon71,
-  'shield-half': icon72,
-  'shield-keyhole': icon73,
-  'shield-lock': icon74,
-  'shield-minus': icon75,
-  'shield-off': icon76,
-  'shield-plus': icon77,
-  'shield-question-mark': icon78,
-  'shield-question': icon79,
-  'shield-user': icon80,
-  'shield-x': icon81,
-  shield: icon82,
-  'ship-wheel': icon83,
-  ship: icon84,
-  shirt: icon85,
-  'shopping-bag': icon86,
-  'shopping-basket': icon87,
-  'shopping-cart': icon88,
-  shovel: icon89,
-  'shower-head': icon90,
-  shredder: icon91,
-  shrimp: icon92,
-  shrink: icon93,
-  shrub: icon94,
-  shuffle: icon95,
-  'sidebar-close': icon96,
-  'sidebar-open': icon97,
-  sidebar: icon98,
-  'sigma-square': icon99,
-  sigma: icon100,
-  'signal-high': icon101,
-  'signal-low': icon102,
-  'signal-medium': icon103,
-  'signal-zero': icon104,
-  signal: icon105,
-  signature: icon106,
-  'signpost-big': icon107,
-  signpost: icon108,
-  siren: icon109,
-  'skip-back': icon110,
-  'skip-forward': icon111,
-  skull: icon112,
-  'slash-square': icon113,
-  slash: icon114,
-  slice: icon115,
-  'sliders-horizontal': icon116,
-  'sliders-vertical': icon117,
-  sliders: icon118,
-  'smartphone-charging': icon119,
-  'smartphone-nfc': icon120,
-  smartphone: icon121,
-  'smile-plus': icon122,
-  smile: icon123,
-  snail: icon124,
-  snowflake: icon125,
-  'soap-dispenser-droplet': icon126,
-  sofa: icon127,
-  'solar-panel': icon128,
-  'sort-asc': icon129,
-  'sort-desc': icon130,
-  soup: icon131,
-  space: icon132,
-  spade: icon133,
-  sparkle: icon134,
-  sparkles: icon135,
-  speaker: icon136,
-  speech: icon137,
-  'spell-check-2': icon138,
-  'spell-check': icon139,
-  'spline-pointer': icon140,
-  spline: icon141,
-  'split-square-horizontal': icon142,
-  'split-square-vertical': icon143,
-  split: icon144,
-  spool: icon145,
-  'sport-shoe': icon146,
-  spotlight: icon147,
-  'spray-can': icon148,
-  sprout: icon149,
-  'square-activity': icon150,
-  'square-arrow-down-left': icon151,
-  'square-arrow-down-right': icon152,
-  'square-arrow-down': icon153,
-  'square-arrow-left': icon154,
-  'square-arrow-out-down-left': icon155,
-  'square-arrow-out-down-right': icon156,
-  'square-arrow-out-up-left': icon157,
-  'square-arrow-out-up-right': icon158,
-  'square-arrow-right-enter': icon159,
-  'square-arrow-right-exit': icon160,
-  'square-arrow-right': icon161,
-  'square-arrow-up-left': icon162,
-  'square-arrow-up-right': icon163,
-  'square-arrow-up': icon164,
-  'square-asterisk': icon165,
-  'square-bottom-dashed-scissors': icon166,
-  'square-centerline-dashed-horizontal': icon167,
-  'square-centerline-dashed-vertical': icon168,
-  'square-chart-gantt': icon169,
-  'square-check-big': icon170,
-  'square-check': icon171,
-  'square-chevron-down': icon172,
-  'square-chevron-left': icon173,
-  'square-chevron-right': icon174,
-  'square-chevron-up': icon175,
-  'square-code': icon176,
-  'square-dashed-bottom-code': icon177,
-  'square-dashed-bottom': icon178,
-  'square-dashed-kanban': icon179,
-  'square-dashed-mouse-pointer': icon180,
-  'square-dashed-text': icon181,
-  'square-dashed-top-solid': icon182,
-  'square-dashed': icon183,
-  'square-divide': icon184,
-  'square-dot': icon185,
-  'square-equal': icon186,
-  'square-function': icon187,
-  'square-gantt-chart': icon188,
-  'square-kanban': icon189,
-  'square-library': icon190,
-  'square-m': icon191,
-  'square-menu': icon192,
-  'square-minus': icon193,
-  'square-mouse-pointer': icon194,
-  'square-off': icon195,
-  'square-parking-off': icon196,
-  'square-parking': icon197,
-  'square-pause': icon198,
-  'square-pen': icon199,
-  'square-percent': icon200,
-  'square-pi': icon201,
-  'square-pilcrow': icon202,
-  'square-play': icon203,
-  'square-plus': icon204,
-  'square-power': icon205,
-  'square-radical': icon206,
-  'square-round-corner': icon207,
-  'square-scissors': icon208,
-  'square-sigma': icon209,
-  'square-slash': icon210,
-  'square-split-horizontal': icon211,
-  'square-split-vertical': icon212,
-  'square-square': icon213,
-  'square-stack': icon214,
-  'square-star': icon215,
-  'square-stop': icon216,
-  'square-terminal': icon217,
-  'square-user-round': icon218,
-  'square-user': icon219,
-  'square-x': icon220,
-  square: icon221,
-  'squares-exclude': icon222,
-  'squares-intersect': icon223,
-  'squares-subtract': icon224,
-  'squares-unite': icon225,
-  'squircle-dashed': icon226,
-  squircle: icon227,
-  squirrel: icon228,
-  stamp: icon229,
-  'star-check': icon230,
-  'star-half': icon231,
-  'star-minus': icon232,
-  'star-off': icon233,
-  'star-plus': icon234,
-  'star-x': icon235,
-  star: icon236,
-  stars: icon237,
-  'step-back': icon238,
-  'step-forward': icon239,
-  stethoscope: icon240,
-  sticker: icon241,
-  'sticky-note-check': icon242,
-  'sticky-note-minus': icon243,
-  'sticky-note-off': icon244,
-  'sticky-note-plus': icon245,
-  'sticky-note-x': icon246,
-  'sticky-note': icon247,
-  'sticky-notes': icon248,
-  stone: icon249,
-  'stop-circle': icon250,
-  store: icon251,
-  'stretch-horizontal': icon252,
-  'stretch-vertical': icon253,
-  strikethrough: icon254,
-  subscript: icon255,
-  subtitles: icon256,
-  summary: icon257,
-  'sun-dim': icon258,
-  'sun-medium': icon259,
-  'sun-moon': icon260,
-  'sun-snow': icon261,
-  sun: icon262,
-  sunrise: icon263,
-  sunset: icon264,
-  superscript: icon265,
-  'swatch-book': icon266,
-  'swiss-franc': icon267,
-  'switch-camera': icon268,
-  sword: icon269,
-  swords: icon270,
-  syringe: icon271,
+  'scratch-blocks': icon35,
+  'screen-share-off': icon36,
+  'screen-share': icon37,
+  screw: icon38,
+  screwdriver: icon39,
+  'scroll-text': icon40,
+  scroll: icon41,
+  'search-alert': icon42,
+  'search-check': icon43,
+  'search-code': icon44,
+  'search-exclamation-point': icon45,
+  'search-slash': icon46,
+  'search-x': icon47,
+  search: icon48,
+  section: icon49,
+  'send-horizonal': icon50,
+  'send-horizontal': icon51,
+  'send-to-back': icon52,
+  send: icon53,
+  'separator-horizontal': icon54,
+  'separator-vertical': icon55,
+  'server-cog': icon56,
+  'server-crash': icon57,
+  'server-nas': icon58,
+  'server-off': icon59,
+  'server-plus': icon60,
+  server: icon61,
+  'settings-2': icon62,
+  settings: icon63,
+  shapes: icon64,
+  'share-2': icon65,
+  share: icon66,
+  sheet: icon67,
+  shell: icon68,
+  'shelving-unit': icon69,
+  'shield-alert': icon70,
+  'shield-ban': icon71,
+  'shield-check': icon72,
+  'shield-close': icon73,
+  'shield-cog-corner': icon74,
+  'shield-cog': icon75,
+  'shield-ellipsis': icon76,
+  'shield-exclamation-point': icon77,
+  'shield-half': icon78,
+  'shield-house': icon79,
+  'shield-keyhole': icon80,
+  'shield-lock': icon81,
+  'shield-minus': icon82,
+  'shield-off': icon83,
+  'shield-plus': icon84,
+  'shield-question-mark': icon85,
+  'shield-question': icon86,
+  'shield-user': icon87,
+  'shield-x': icon88,
+  shield: icon89,
+  'ship-cargo': icon90,
+  'ship-wheel': icon91,
+  ship: icon92,
+  shirt: icon93,
+  'shopping-bag': icon94,
+  'shopping-basket': icon95,
+  'shopping-cart-minus': icon96,
+  'shopping-cart-plus': icon97,
+  'shopping-cart': icon98,
+  shovel: icon99,
+  'shower-head': icon100,
+  shredder: icon101,
+  'shrimp-off': icon102,
+  shrimp: icon103,
+  shrink: icon104,
+  shrub: icon105,
+  shuffle: icon106,
+  shuttlecock: icon107,
+  'sidebar-close': icon108,
+  'sidebar-open': icon109,
+  sidebar: icon110,
+  'sigma-square': icon111,
+  sigma: icon112,
+  'signal-high': icon113,
+  'signal-low': icon114,
+  'signal-medium': icon115,
+  'signal-zero': icon116,
+  signal: icon117,
+  signature: icon118,
+  'signpost-big': icon119,
+  signpost: icon120,
+  'siren-off': icon121,
+  siren: icon122,
+  'sixteenth-notes': icon123,
+  'skip-back': icon124,
+  'skip-forward': icon125,
+  skull: icon126,
+  'slash-square': icon127,
+  slash: icon128,
+  slice: icon129,
+  'sliders-horizontal': icon130,
+  'sliders-vertical': icon131,
+  sliders: icon132,
+  'smartphone-charging': icon133,
+  'smartphone-nfc': icon134,
+  'smartphone-user-round': icon135,
+  smartphone: icon136,
+  'smile-plus': icon137,
+  smile: icon138,
+  snail: icon139,
+  snowflake: icon140,
+  'soap-dispenser-droplet': icon141,
+  sofa: icon142,
+  'solar-panel': icon143,
+  'sort-asc': icon144,
+  'sort-desc': icon145,
+  soup: icon146,
+  space: icon147,
+  spade: icon148,
+  sparkle: icon149,
+  sparkles: icon150,
+  speaker: icon151,
+  speech: icon152,
+  'spell-check-2': icon153,
+  'spell-check': icon154,
+  'spline-pointer': icon155,
+  spline: icon156,
+  'split-square-horizontal': icon157,
+  'split-square-vertical': icon158,
+  split: icon159,
+  spool: icon160,
+  'sport-shoe': icon161,
+  spotlight: icon162,
+  'spray-can': icon163,
+  sprout: icon164,
+  'square-activity': icon165,
+  'square-arrow-down-enter': icon166,
+  'square-arrow-down-exit': icon167,
+  'square-arrow-down-left-enter': icon168,
+  'square-arrow-down-left-exit': icon169,
+  'square-arrow-down-left': icon170,
+  'square-arrow-down-right-enter': icon171,
+  'square-arrow-down-right-exit': icon172,
+  'square-arrow-down-right': icon173,
+  'square-arrow-down': icon174,
+  'square-arrow-left-enter': icon175,
+  'square-arrow-left-exit': icon176,
+  'square-arrow-left': icon177,
+  'square-arrow-out-down-left': icon178,
+  'square-arrow-out-down-right': icon179,
+  'square-arrow-out-up-left': icon180,
+  'square-arrow-out-up-right': icon181,
+  'square-arrow-right-enter': icon182,
+  'square-arrow-right-exit': icon183,
+  'square-arrow-right': icon184,
+  'square-arrow-up-enter': icon185,
+  'square-arrow-up-exit': icon186,
+  'square-arrow-up-left-enter': icon187,
+  'square-arrow-up-left-exit': icon188,
+  'square-arrow-up-left': icon189,
+  'square-arrow-up-right-enter': icon190,
+  'square-arrow-up-right-exit': icon191,
+  'square-arrow-up-right': icon192,
+  'square-arrow-up': icon193,
+  'square-asterisk': icon194,
+  'square-axis-dashed-horizontal': icon195,
+  'square-axis-dashed-vertical': icon196,
+  'square-axis-horizontal': icon197,
+  'square-axis-vertical': icon198,
+  'square-bookmark': icon199,
+  'square-bottom-dashed-scissors': icon200,
+  'square-centerline-dashed-horizontal': icon201,
+  'square-centerline-dashed-vertical': icon202,
+  'square-chart-gantt': icon203,
+  'square-check-big': icon204,
+  'square-check': icon205,
+  'square-chevron-down': icon206,
+  'square-chevron-left': icon207,
+  'square-chevron-right': icon208,
+  'square-chevron-up': icon209,
+  'square-chevrons-down': icon210,
+  'square-chevrons-left': icon211,
+  'square-chevrons-right': icon212,
+  'square-chevrons-up': icon213,
+  'square-code': icon214,
+  'square-dashed-bottom-code': icon215,
+  'square-dashed-bottom': icon216,
+  'square-dashed-kanban': icon217,
+  'square-dashed-mouse-pointer': icon218,
+  'square-dashed-plus': icon219,
+  'square-dashed-search': icon220,
+  'square-dashed-text': icon221,
+  'square-dashed-top-solid': icon222,
+  'square-dashed-x-corner': icon223,
+  'square-dashed-x': icon224,
+  'square-dashed': icon225,
+  'square-dimensions': icon226,
+  'square-divide': icon227,
+  'square-dot': icon228,
+  'square-equal': icon229,
+  'square-exclamation-point': icon230,
+  'square-function': icon231,
+  'square-gantt-chart': icon232,
+  'square-kanban-plus': icon233,
+  'square-kanban': icon234,
+  'square-letter-a': icon235,
+  'square-letter-b': icon236,
+  'square-letter-c': icon237,
+  'square-letter-d': icon238,
+  'square-letter-e': icon239,
+  'square-letter-f': icon240,
+  'square-letter-g': icon241,
+  'square-letter-h': icon242,
+  'square-letter-i': icon243,
+  'square-letter-j': icon244,
+  'square-letter-k': icon245,
+  'square-letter-l': icon246,
+  'square-letter-m': icon247,
+  'square-letter-n': icon248,
+  'square-letter-o': icon249,
+  'square-letter-p-off': icon250,
+  'square-letter-p': icon251,
+  'square-letter-q': icon252,
+  'square-letter-r': icon253,
+  'square-letter-s': icon254,
+  'square-letter-t': icon255,
+  'square-letter-u': icon256,
+  'square-letter-v': icon257,
+  'square-letter-w': icon258,
+  'square-letter-x': icon259,
+  'square-letter-y': icon260,
+  'square-letter-z': icon261,
+  'square-library': icon262,
+  'square-m': icon263,
+  'square-menu': icon264,
+  'square-minus': icon265,
+  'square-mouse-pointer': icon266,
+  'square-off': icon267,
+  'square-padding-bottom': icon268,
+  'square-padding-horizontal': icon269,
+  'square-padding-left': icon270,
+  'square-padding-right': icon271,
+  'square-padding-top': icon272,
+  'square-padding-vertical': icon273,
+  'square-padding': icon274,
+  'square-parking-off': icon275,
+  'square-parking': icon276,
+  'square-pause': icon277,
+  'square-pen': icon278,
+  'square-percent': icon279,
+  'square-pi': icon280,
+  'square-pilcrow': icon281,
+  'square-play': icon282,
+  'square-plus-corner': icon283,
+  'square-plus': icon284,
+  'square-power': icon285,
+  'square-radical': icon286,
+  'square-round-corner': icon287,
+  'square-scissors': icon288,
+  'square-sigma': icon289,
+  'square-slash': icon290,
+  'square-sparkles': icon291,
+  'square-split-horizontal': icon292,
+  'square-split-vertical': icon293,
+  'square-square': icon294,
+  'square-stack': icon295,
+  'square-star': icon296,
+  'square-stop': icon297,
+  'square-terminal': icon298,
+  'square-text-align-bottom-center': icon299,
+  'square-text-align-bottom-left': icon300,
+  'square-text-align-bottom-right': icon301,
+  'square-text-align-middle-center': icon302,
+  'square-text-align-middle-left': icon303,
+  'square-text-align-middle-right': icon304,
+  'square-text-align-top-center': icon305,
+  'square-text-align-top-left': icon306,
+  'square-text-align-top-right': icon307,
+  'square-text': icon308,
+  'square-user-round': icon309,
+  'square-user': icon310,
+  'square-x': icon311,
+  square: icon312,
+  'squares-exclude': icon313,
+  'squares-intersect': icon314,
+  'squares-subtract': icon315,
+  'squares-unite': icon316,
+  'squircle-dashed': icon317,
+  squircle: icon318,
+  squirrel: icon319,
+  'stairs-arrow-down-left': icon320,
+  'stairs-arrow-up-right': icon321,
+  stamp: icon322,
+  'star-check': icon323,
+  'star-half': icon324,
+  'star-minus': icon325,
+  'star-off': icon326,
+  'star-plus': icon327,
+  'star-x': icon328,
+  star: icon329,
+  stars: icon330,
+  'steering-wheel': icon331,
+  'step-back': icon332,
+  'step-forward': icon333,
+  stethoscope: icon334,
+  sticker: icon335,
+  'sticky-note-check': icon336,
+  'sticky-note-minus': icon337,
+  'sticky-note-off': icon338,
+  'sticky-note-plus': icon339,
+  'sticky-note-x': icon340,
+  'sticky-note': icon341,
+  'sticky-notes': icon342,
+  stone: icon343,
+  'stop-circle': icon344,
+  store: icon345,
+  'stretch-horizontal': icon346,
+  'stretch-vertical': icon347,
+  strikethrough: icon348,
+  'stroke-line-cap-butt': icon349,
+  'stroke-line-cap-round': icon350,
+  'stroke-line-cap-square': icon351,
+  'stroke-line-join-bevel': icon352,
+  'stroke-line-join-miter': icon353,
+  'stroke-line-join-round': icon354,
+  'stroke-width': icon355,
+  subscript: icon356,
+  subtitles: icon357,
+  summary: icon358,
+  'sun-dim': icon359,
+  'sun-medium': icon360,
+  'sun-moon': icon361,
+  'sun-snow': icon362,
+  sun: icon363,
+  sunrise: icon364,
+  sunset: icon365,
+  superscript: icon366,
+  'swatch-book': icon367,
+  'swiss-franc': icon368,
+  'switch-camera': icon369,
+  sword: icon370,
+  swords: icon371,
+  syringe: icon372,
 } as Record<string, string>;

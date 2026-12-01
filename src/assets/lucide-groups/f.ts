@@ -9,172 +9,181 @@ import icon6 from '../lucide/face-slightly-smiling.svg?raw';
 import icon7 from '../lucide/factory.svg?raw';
 import icon8 from '../lucide/fan.svg?raw';
 import icon9 from '../lucide/fast-forward.svg?raw';
-import icon10 from '../lucide/feather.svg?raw';
-import icon11 from '../lucide/fence.svg?raw';
-import icon12 from '../lucide/ferris-wheel.svg?raw';
-import icon13 from '../lucide/file-archive.svg?raw';
-import icon14 from '../lucide/file-audio-2.svg?raw';
-import icon15 from '../lucide/file-audio.svg?raw';
-import icon16 from '../lucide/file-axis-3-d.svg?raw';
-import icon17 from '../lucide/file-axis-3d.svg?raw';
-import icon18 from '../lucide/file-badge-2.svg?raw';
-import icon19 from '../lucide/file-badge.svg?raw';
-import icon20 from '../lucide/file-bar-chart-2.svg?raw';
-import icon21 from '../lucide/file-bar-chart.svg?raw';
-import icon22 from '../lucide/file-box.svg?raw';
-import icon23 from '../lucide/file-braces-corner.svg?raw';
-import icon24 from '../lucide/file-braces.svg?raw';
-import icon25 from '../lucide/file-chart-column-increasing.svg?raw';
-import icon26 from '../lucide/file-chart-column.svg?raw';
-import icon27 from '../lucide/file-chart-line.svg?raw';
-import icon28 from '../lucide/file-chart-pie.svg?raw';
-import icon29 from '../lucide/file-check-2.svg?raw';
-import icon30 from '../lucide/file-check-corner.svg?raw';
-import icon31 from '../lucide/file-check.svg?raw';
-import icon32 from '../lucide/file-clock.svg?raw';
-import icon33 from '../lucide/file-code-2.svg?raw';
-import icon34 from '../lucide/file-code-corner.svg?raw';
-import icon35 from '../lucide/file-code.svg?raw';
-import icon36 from '../lucide/file-cog-2.svg?raw';
-import icon37 from '../lucide/file-cog.svg?raw';
-import icon38 from '../lucide/file-diff.svg?raw';
-import icon39 from '../lucide/file-digit.svg?raw';
-import icon40 from '../lucide/file-down.svg?raw';
-import icon41 from '../lucide/file-edit.svg?raw';
-import icon42 from '../lucide/file-exclamation-point.svg?raw';
-import icon43 from '../lucide/file-headphone.svg?raw';
-import icon44 from '../lucide/file-heart.svg?raw';
-import icon45 from '../lucide/file-image.svg?raw';
-import icon46 from '../lucide/file-input.svg?raw';
-import icon47 from '../lucide/file-json-2.svg?raw';
-import icon48 from '../lucide/file-json.svg?raw';
-import icon49 from '../lucide/file-key-2.svg?raw';
-import icon50 from '../lucide/file-key.svg?raw';
-import icon51 from '../lucide/file-line-chart.svg?raw';
-import icon52 from '../lucide/file-lock-2.svg?raw';
-import icon53 from '../lucide/file-lock.svg?raw';
-import icon54 from '../lucide/file-minus-2.svg?raw';
-import icon55 from '../lucide/file-minus-corner.svg?raw';
-import icon56 from '../lucide/file-minus.svg?raw';
-import icon57 from '../lucide/file-music.svg?raw';
-import icon58 from '../lucide/file-output.svg?raw';
-import icon59 from '../lucide/file-pen-line.svg?raw';
-import icon60 from '../lucide/file-pen.svg?raw';
-import icon61 from '../lucide/file-pie-chart.svg?raw';
-import icon62 from '../lucide/file-play.svg?raw';
-import icon63 from '../lucide/file-plus-2.svg?raw';
-import icon64 from '../lucide/file-plus-corner.svg?raw';
-import icon65 from '../lucide/file-plus.svg?raw';
-import icon66 from '../lucide/file-question-mark.svg?raw';
-import icon67 from '../lucide/file-question.svg?raw';
-import icon68 from '../lucide/file-scan.svg?raw';
-import icon69 from '../lucide/file-search-2.svg?raw';
-import icon70 from '../lucide/file-search-corner.svg?raw';
-import icon71 from '../lucide/file-search.svg?raw';
-import icon72 from '../lucide/file-signal.svg?raw';
-import icon73 from '../lucide/file-signature.svg?raw';
-import icon74 from '../lucide/file-sliders.svg?raw';
-import icon75 from '../lucide/file-spreadsheet.svg?raw';
-import icon76 from '../lucide/file-stack.svg?raw';
-import icon77 from '../lucide/file-symlink.svg?raw';
-import icon78 from '../lucide/file-terminal.svg?raw';
-import icon79 from '../lucide/file-text.svg?raw';
-import icon80 from '../lucide/file-type-2.svg?raw';
-import icon81 from '../lucide/file-type-corner.svg?raw';
-import icon82 from '../lucide/file-type.svg?raw';
-import icon83 from '../lucide/file-up.svg?raw';
-import icon84 from '../lucide/file-user.svg?raw';
-import icon85 from '../lucide/file-video-2.svg?raw';
-import icon86 from '../lucide/file-video-camera.svg?raw';
-import icon87 from '../lucide/file-video.svg?raw';
-import icon88 from '../lucide/file-volume-2.svg?raw';
-import icon89 from '../lucide/file-volume.svg?raw';
-import icon90 from '../lucide/file-warning.svg?raw';
-import icon91 from '../lucide/file-x-2.svg?raw';
-import icon92 from '../lucide/file-x-corner.svg?raw';
-import icon93 from '../lucide/file-x.svg?raw';
-import icon94 from '../lucide/file.svg?raw';
-import icon95 from '../lucide/files.svg?raw';
-import icon96 from '../lucide/film.svg?raw';
-import icon97 from '../lucide/filter-x.svg?raw';
-import icon98 from '../lucide/filter.svg?raw';
-import icon99 from '../lucide/fingerprint-pattern.svg?raw';
-import icon100 from '../lucide/fingerprint.svg?raw';
-import icon101 from '../lucide/fire-extinguisher.svg?raw';
-import icon102 from '../lucide/fish-off.svg?raw';
-import icon103 from '../lucide/fish-symbol.svg?raw';
-import icon104 from '../lucide/fish.svg?raw';
-import icon105 from '../lucide/fishing-hook.svg?raw';
-import icon106 from '../lucide/fishing-rod.svg?raw';
-import icon107 from '../lucide/flag-off.svg?raw';
-import icon108 from '../lucide/flag-triangle-left.svg?raw';
-import icon109 from '../lucide/flag-triangle-right.svg?raw';
-import icon110 from '../lucide/flag.svg?raw';
-import icon111 from '../lucide/flame-kindling.svg?raw';
-import icon112 from '../lucide/flame.svg?raw';
-import icon113 from '../lucide/flashlight-off.svg?raw';
-import icon114 from '../lucide/flashlight.svg?raw';
-import icon115 from '../lucide/flask-conical-off.svg?raw';
-import icon116 from '../lucide/flask-conical.svg?raw';
-import icon117 from '../lucide/flask-round.svg?raw';
-import icon118 from '../lucide/flip-horizontal-2.svg?raw';
-import icon119 from '../lucide/flip-horizontal.svg?raw';
-import icon120 from '../lucide/flip-vertical-2.svg?raw';
-import icon121 from '../lucide/flip-vertical.svg?raw';
-import icon122 from '../lucide/flower-2.svg?raw';
-import icon123 from '../lucide/flower.svg?raw';
-import icon124 from '../lucide/focus.svg?raw';
-import icon125 from '../lucide/fold-horizontal.svg?raw';
-import icon126 from '../lucide/fold-vertical.svg?raw';
-import icon127 from '../lucide/folder-archive.svg?raw';
-import icon128 from '../lucide/folder-bookmark.svg?raw';
-import icon129 from '../lucide/folder-check.svg?raw';
-import icon130 from '../lucide/folder-clock.svg?raw';
-import icon131 from '../lucide/folder-closed.svg?raw';
-import icon132 from '../lucide/folder-code.svg?raw';
-import icon133 from '../lucide/folder-cog-2.svg?raw';
-import icon134 from '../lucide/folder-cog.svg?raw';
-import icon135 from '../lucide/folder-dot.svg?raw';
-import icon136 from '../lucide/folder-down.svg?raw';
-import icon137 from '../lucide/folder-edit.svg?raw';
-import icon138 from '../lucide/folder-git-2.svg?raw';
-import icon139 from '../lucide/folder-git.svg?raw';
-import icon140 from '../lucide/folder-heart.svg?raw';
-import icon141 from '../lucide/folder-input.svg?raw';
-import icon142 from '../lucide/folder-kanban.svg?raw';
-import icon143 from '../lucide/folder-key.svg?raw';
-import icon144 from '../lucide/folder-lock.svg?raw';
-import icon145 from '../lucide/folder-minus.svg?raw';
-import icon146 from '../lucide/folder-open-dot.svg?raw';
-import icon147 from '../lucide/folder-open.svg?raw';
-import icon148 from '../lucide/folder-output.svg?raw';
-import icon149 from '../lucide/folder-pen.svg?raw';
-import icon150 from '../lucide/folder-plus.svg?raw';
-import icon151 from '../lucide/folder-root.svg?raw';
-import icon152 from '../lucide/folder-search-2.svg?raw';
-import icon153 from '../lucide/folder-search.svg?raw';
-import icon154 from '../lucide/folder-symlink.svg?raw';
-import icon155 from '../lucide/folder-sync.svg?raw';
-import icon156 from '../lucide/folder-tree.svg?raw';
-import icon157 from '../lucide/folder-up.svg?raw';
-import icon158 from '../lucide/folder-x.svg?raw';
-import icon159 from '../lucide/folder.svg?raw';
-import icon160 from '../lucide/folders.svg?raw';
-import icon161 from '../lucide/footprints.svg?raw';
-import icon162 from '../lucide/fork-knife-crossed.svg?raw';
-import icon163 from '../lucide/fork-knife.svg?raw';
-import icon164 from '../lucide/forklift.svg?raw';
-import icon165 from '../lucide/form-input.svg?raw';
-import icon166 from '../lucide/form.svg?raw';
-import icon167 from '../lucide/forward.svg?raw';
-import icon168 from '../lucide/frame.svg?raw';
-import icon169 from '../lucide/frown.svg?raw';
-import icon170 from '../lucide/fuel.svg?raw';
-import icon171 from '../lucide/fullscreen.svg?raw';
-import icon172 from '../lucide/function-square.svg?raw';
-import icon173 from '../lucide/funnel-plus.svg?raw';
-import icon174 from '../lucide/funnel-x.svg?raw';
-import icon175 from '../lucide/funnel.svg?raw';
+import icon10 from '../lucide/faucet.svg?raw';
+import icon11 from '../lucide/feather.svg?raw';
+import icon12 from '../lucide/fence.svg?raw';
+import icon13 from '../lucide/ferris-wheel.svg?raw';
+import icon14 from '../lucide/file-archive.svg?raw';
+import icon15 from '../lucide/file-audio-2.svg?raw';
+import icon16 from '../lucide/file-audio.svg?raw';
+import icon17 from '../lucide/file-axis-3-d.svg?raw';
+import icon18 from '../lucide/file-axis-3d.svg?raw';
+import icon19 from '../lucide/file-badge-2.svg?raw';
+import icon20 from '../lucide/file-badge.svg?raw';
+import icon21 from '../lucide/file-bar-chart-2.svg?raw';
+import icon22 from '../lucide/file-bar-chart.svg?raw';
+import icon23 from '../lucide/file-box.svg?raw';
+import icon24 from '../lucide/file-braces-corner.svg?raw';
+import icon25 from '../lucide/file-braces.svg?raw';
+import icon26 from '../lucide/file-chart-column-increasing.svg?raw';
+import icon27 from '../lucide/file-chart-column.svg?raw';
+import icon28 from '../lucide/file-chart-line.svg?raw';
+import icon29 from '../lucide/file-chart-pie.svg?raw';
+import icon30 from '../lucide/file-check-2.svg?raw';
+import icon31 from '../lucide/file-check-corner.svg?raw';
+import icon32 from '../lucide/file-check.svg?raw';
+import icon33 from '../lucide/file-clock.svg?raw';
+import icon34 from '../lucide/file-code-2.svg?raw';
+import icon35 from '../lucide/file-code-corner.svg?raw';
+import icon36 from '../lucide/file-code.svg?raw';
+import icon37 from '../lucide/file-cog-2.svg?raw';
+import icon38 from '../lucide/file-cog.svg?raw';
+import icon39 from '../lucide/file-database.svg?raw';
+import icon40 from '../lucide/file-diff.svg?raw';
+import icon41 from '../lucide/file-digit.svg?raw';
+import icon42 from '../lucide/file-down.svg?raw';
+import icon43 from '../lucide/file-edit.svg?raw';
+import icon44 from '../lucide/file-exclamation-point.svg?raw';
+import icon45 from '../lucide/file-headphone.svg?raw';
+import icon46 from '../lucide/file-heart.svg?raw';
+import icon47 from '../lucide/file-image.svg?raw';
+import icon48 from '../lucide/file-input.svg?raw';
+import icon49 from '../lucide/file-json-2.svg?raw';
+import icon50 from '../lucide/file-json.svg?raw';
+import icon51 from '../lucide/file-key-2.svg?raw';
+import icon52 from '../lucide/file-key.svg?raw';
+import icon53 from '../lucide/file-line-chart.svg?raw';
+import icon54 from '../lucide/file-lock-2.svg?raw';
+import icon55 from '../lucide/file-lock.svg?raw';
+import icon56 from '../lucide/file-minus-2.svg?raw';
+import icon57 from '../lucide/file-minus-corner.svg?raw';
+import icon58 from '../lucide/file-minus.svg?raw';
+import icon59 from '../lucide/file-music.svg?raw';
+import icon60 from '../lucide/file-output.svg?raw';
+import icon61 from '../lucide/file-pen-line.svg?raw';
+import icon62 from '../lucide/file-pen.svg?raw';
+import icon63 from '../lucide/file-pie-chart.svg?raw';
+import icon64 from '../lucide/file-play.svg?raw';
+import icon65 from '../lucide/file-plus-2.svg?raw';
+import icon66 from '../lucide/file-plus-corner.svg?raw';
+import icon67 from '../lucide/file-plus.svg?raw';
+import icon68 from '../lucide/file-question-mark.svg?raw';
+import icon69 from '../lucide/file-question.svg?raw';
+import icon70 from '../lucide/file-scan.svg?raw';
+import icon71 from '../lucide/file-search-2.svg?raw';
+import icon72 from '../lucide/file-search-corner.svg?raw';
+import icon73 from '../lucide/file-search.svg?raw';
+import icon74 from '../lucide/file-signal.svg?raw';
+import icon75 from '../lucide/file-signature.svg?raw';
+import icon76 from '../lucide/file-sliders.svg?raw';
+import icon77 from '../lucide/file-spreadsheet.svg?raw';
+import icon78 from '../lucide/file-stack.svg?raw';
+import icon79 from '../lucide/file-symlink.svg?raw';
+import icon80 from '../lucide/file-terminal.svg?raw';
+import icon81 from '../lucide/file-text-sparkles.svg?raw';
+import icon82 from '../lucide/file-text.svg?raw';
+import icon83 from '../lucide/file-type-2.svg?raw';
+import icon84 from '../lucide/file-type-corner.svg?raw';
+import icon85 from '../lucide/file-type.svg?raw';
+import icon86 from '../lucide/file-up.svg?raw';
+import icon87 from '../lucide/file-user.svg?raw';
+import icon88 from '../lucide/file-video-2.svg?raw';
+import icon89 from '../lucide/file-video-camera.svg?raw';
+import icon90 from '../lucide/file-video.svg?raw';
+import icon91 from '../lucide/file-volume-2.svg?raw';
+import icon92 from '../lucide/file-volume.svg?raw';
+import icon93 from '../lucide/file-warning.svg?raw';
+import icon94 from '../lucide/file-x-2.svg?raw';
+import icon95 from '../lucide/file-x-corner.svg?raw';
+import icon96 from '../lucide/file-x.svg?raw';
+import icon97 from '../lucide/file.svg?raw';
+import icon98 from '../lucide/files.svg?raw';
+import icon99 from '../lucide/film.svg?raw';
+import icon100 from '../lucide/filter-x.svg?raw';
+import icon101 from '../lucide/filter.svg?raw';
+import icon102 from '../lucide/fingerprint-pattern.svg?raw';
+import icon103 from '../lucide/fingerprint.svg?raw';
+import icon104 from '../lucide/fire-extinguisher.svg?raw';
+import icon105 from '../lucide/fish-off.svg?raw';
+import icon106 from '../lucide/fish-symbol.svg?raw';
+import icon107 from '../lucide/fish.svg?raw';
+import icon108 from '../lucide/fishing-hook.svg?raw';
+import icon109 from '../lucide/fishing-rod.svg?raw';
+import icon110 from '../lucide/flag-off.svg?raw';
+import icon111 from '../lucide/flag-triangle-left.svg?raw';
+import icon112 from '../lucide/flag-triangle-right.svg?raw';
+import icon113 from '../lucide/flag.svg?raw';
+import icon114 from '../lucide/flame-kindling.svg?raw';
+import icon115 from '../lucide/flame.svg?raw';
+import icon116 from '../lucide/flashlight-off.svg?raw';
+import icon117 from '../lucide/flashlight.svg?raw';
+import icon118 from '../lucide/flask-conical-off.svg?raw';
+import icon119 from '../lucide/flask-conical.svg?raw';
+import icon120 from '../lucide/flask-round.svg?raw';
+import icon121 from '../lucide/flip-horizontal-2.svg?raw';
+import icon122 from '../lucide/flip-horizontal.svg?raw';
+import icon123 from '../lucide/flip-vertical-2.svg?raw';
+import icon124 from '../lucide/flip-vertical.svg?raw';
+import icon125 from '../lucide/flower-2.svg?raw';
+import icon126 from '../lucide/flower.svg?raw';
+import icon127 from '../lucide/focus.svg?raw';
+import icon128 from '../lucide/fold-horizontal.svg?raw';
+import icon129 from '../lucide/fold-vertical.svg?raw';
+import icon130 from '../lucide/folder-archive.svg?raw';
+import icon131 from '../lucide/folder-bookmark.svg?raw';
+import icon132 from '../lucide/folder-check.svg?raw';
+import icon133 from '../lucide/folder-clock.svg?raw';
+import icon134 from '../lucide/folder-closed.svg?raw';
+import icon135 from '../lucide/folder-code.svg?raw';
+import icon136 from '../lucide/folder-cog-2.svg?raw';
+import icon137 from '../lucide/folder-cog.svg?raw';
+import icon138 from '../lucide/folder-dot.svg?raw';
+import icon139 from '../lucide/folder-down.svg?raw';
+import icon140 from '../lucide/folder-edit.svg?raw';
+import icon141 from '../lucide/folder-git-2.svg?raw';
+import icon142 from '../lucide/folder-git.svg?raw';
+import icon143 from '../lucide/folder-heart.svg?raw';
+import icon144 from '../lucide/folder-input.svg?raw';
+import icon145 from '../lucide/folder-kanban.svg?raw';
+import icon146 from '../lucide/folder-key.svg?raw';
+import icon147 from '../lucide/folder-lock.svg?raw';
+import icon148 from '../lucide/folder-minus.svg?raw';
+import icon149 from '../lucide/folder-network.svg?raw';
+import icon150 from '../lucide/folder-open-dot.svg?raw';
+import icon151 from '../lucide/folder-open.svg?raw';
+import icon152 from '../lucide/folder-output.svg?raw';
+import icon153 from '../lucide/folder-pen.svg?raw';
+import icon154 from '../lucide/folder-plus-corner.svg?raw';
+import icon155 from '../lucide/folder-plus.svg?raw';
+import icon156 from '../lucide/folder-root.svg?raw';
+import icon157 from '../lucide/folder-search-2.svg?raw';
+import icon158 from '../lucide/folder-search.svg?raw';
+import icon159 from '../lucide/folder-symlink.svg?raw';
+import icon160 from '../lucide/folder-sync.svg?raw';
+import icon161 from '../lucide/folder-tree.svg?raw';
+import icon162 from '../lucide/folder-up.svg?raw';
+import icon163 from '../lucide/folder-user.svg?raw';
+import icon164 from '../lucide/folder-users.svg?raw';
+import icon165 from '../lucide/folder-x.svg?raw';
+import icon166 from '../lucide/folder.svg?raw';
+import icon167 from '../lucide/folders.svg?raw';
+import icon168 from '../lucide/football-helmet.svg?raw';
+import icon169 from '../lucide/football.svg?raw';
+import icon170 from '../lucide/footprints.svg?raw';
+import icon171 from '../lucide/fork-knife-crossed.svg?raw';
+import icon172 from '../lucide/fork-knife.svg?raw';
+import icon173 from '../lucide/forklift.svg?raw';
+import icon174 from '../lucide/form-input.svg?raw';
+import icon175 from '../lucide/form.svg?raw';
+import icon176 from '../lucide/forward.svg?raw';
+import icon177 from '../lucide/frame.svg?raw';
+import icon178 from '../lucide/frown.svg?raw';
+import icon179 from '../lucide/fuel.svg?raw';
+import icon180 from '../lucide/fullscreen.svg?raw';
+import icon181 from '../lucide/function-square.svg?raw';
+import icon182 from '../lucide/funnel-plus.svg?raw';
+import icon183 from '../lucide/funnel-x.svg?raw';
+import icon184 from '../lucide/funnel.svg?raw';
 
 export default {
   'face-angry': icon0,
@@ -187,170 +196,179 @@ export default {
   factory: icon7,
   fan: icon8,
   'fast-forward': icon9,
-  feather: icon10,
-  fence: icon11,
-  'ferris-wheel': icon12,
-  'file-archive': icon13,
-  'file-audio-2': icon14,
-  'file-audio': icon15,
-  'file-axis-3-d': icon16,
-  'file-axis-3d': icon17,
-  'file-badge-2': icon18,
-  'file-badge': icon19,
-  'file-bar-chart-2': icon20,
-  'file-bar-chart': icon21,
-  'file-box': icon22,
-  'file-braces-corner': icon23,
-  'file-braces': icon24,
-  'file-chart-column-increasing': icon25,
-  'file-chart-column': icon26,
-  'file-chart-line': icon27,
-  'file-chart-pie': icon28,
-  'file-check-2': icon29,
-  'file-check-corner': icon30,
-  'file-check': icon31,
-  'file-clock': icon32,
-  'file-code-2': icon33,
-  'file-code-corner': icon34,
-  'file-code': icon35,
-  'file-cog-2': icon36,
-  'file-cog': icon37,
-  'file-diff': icon38,
-  'file-digit': icon39,
-  'file-down': icon40,
-  'file-edit': icon41,
-  'file-exclamation-point': icon42,
-  'file-headphone': icon43,
-  'file-heart': icon44,
-  'file-image': icon45,
-  'file-input': icon46,
-  'file-json-2': icon47,
-  'file-json': icon48,
-  'file-key-2': icon49,
-  'file-key': icon50,
-  'file-line-chart': icon51,
-  'file-lock-2': icon52,
-  'file-lock': icon53,
-  'file-minus-2': icon54,
-  'file-minus-corner': icon55,
-  'file-minus': icon56,
-  'file-music': icon57,
-  'file-output': icon58,
-  'file-pen-line': icon59,
-  'file-pen': icon60,
-  'file-pie-chart': icon61,
-  'file-play': icon62,
-  'file-plus-2': icon63,
-  'file-plus-corner': icon64,
-  'file-plus': icon65,
-  'file-question-mark': icon66,
-  'file-question': icon67,
-  'file-scan': icon68,
-  'file-search-2': icon69,
-  'file-search-corner': icon70,
-  'file-search': icon71,
-  'file-signal': icon72,
-  'file-signature': icon73,
-  'file-sliders': icon74,
-  'file-spreadsheet': icon75,
-  'file-stack': icon76,
-  'file-symlink': icon77,
-  'file-terminal': icon78,
-  'file-text': icon79,
-  'file-type-2': icon80,
-  'file-type-corner': icon81,
-  'file-type': icon82,
-  'file-up': icon83,
-  'file-user': icon84,
-  'file-video-2': icon85,
-  'file-video-camera': icon86,
-  'file-video': icon87,
-  'file-volume-2': icon88,
-  'file-volume': icon89,
-  'file-warning': icon90,
-  'file-x-2': icon91,
-  'file-x-corner': icon92,
-  'file-x': icon93,
-  file: icon94,
-  files: icon95,
-  film: icon96,
-  'filter-x': icon97,
-  filter: icon98,
-  'fingerprint-pattern': icon99,
-  fingerprint: icon100,
-  'fire-extinguisher': icon101,
-  'fish-off': icon102,
-  'fish-symbol': icon103,
-  fish: icon104,
-  'fishing-hook': icon105,
-  'fishing-rod': icon106,
-  'flag-off': icon107,
-  'flag-triangle-left': icon108,
-  'flag-triangle-right': icon109,
-  flag: icon110,
-  'flame-kindling': icon111,
-  flame: icon112,
-  'flashlight-off': icon113,
-  flashlight: icon114,
-  'flask-conical-off': icon115,
-  'flask-conical': icon116,
-  'flask-round': icon117,
-  'flip-horizontal-2': icon118,
-  'flip-horizontal': icon119,
-  'flip-vertical-2': icon120,
-  'flip-vertical': icon121,
-  'flower-2': icon122,
-  flower: icon123,
-  focus: icon124,
-  'fold-horizontal': icon125,
-  'fold-vertical': icon126,
-  'folder-archive': icon127,
-  'folder-bookmark': icon128,
-  'folder-check': icon129,
-  'folder-clock': icon130,
-  'folder-closed': icon131,
-  'folder-code': icon132,
-  'folder-cog-2': icon133,
-  'folder-cog': icon134,
-  'folder-dot': icon135,
-  'folder-down': icon136,
-  'folder-edit': icon137,
-  'folder-git-2': icon138,
-  'folder-git': icon139,
-  'folder-heart': icon140,
-  'folder-input': icon141,
-  'folder-kanban': icon142,
-  'folder-key': icon143,
-  'folder-lock': icon144,
-  'folder-minus': icon145,
-  'folder-open-dot': icon146,
-  'folder-open': icon147,
-  'folder-output': icon148,
-  'folder-pen': icon149,
-  'folder-plus': icon150,
-  'folder-root': icon151,
-  'folder-search-2': icon152,
-  'folder-search': icon153,
-  'folder-symlink': icon154,
-  'folder-sync': icon155,
-  'folder-tree': icon156,
-  'folder-up': icon157,
-  'folder-x': icon158,
-  folder: icon159,
-  folders: icon160,
-  footprints: icon161,
-  'fork-knife-crossed': icon162,
-  'fork-knife': icon163,
-  forklift: icon164,
-  'form-input': icon165,
-  form: icon166,
-  forward: icon167,
-  frame: icon168,
-  frown: icon169,
-  fuel: icon170,
-  fullscreen: icon171,
-  'function-square': icon172,
-  'funnel-plus': icon173,
-  'funnel-x': icon174,
-  funnel: icon175,
+  faucet: icon10,
+  feather: icon11,
+  fence: icon12,
+  'ferris-wheel': icon13,
+  'file-archive': icon14,
+  'file-audio-2': icon15,
+  'file-audio': icon16,
+  'file-axis-3-d': icon17,
+  'file-axis-3d': icon18,
+  'file-badge-2': icon19,
+  'file-badge': icon20,
+  'file-bar-chart-2': icon21,
+  'file-bar-chart': icon22,
+  'file-box': icon23,
+  'file-braces-corner': icon24,
+  'file-braces': icon25,
+  'file-chart-column-increasing': icon26,
+  'file-chart-column': icon27,
+  'file-chart-line': icon28,
+  'file-chart-pie': icon29,
+  'file-check-2': icon30,
+  'file-check-corner': icon31,
+  'file-check': icon32,
+  'file-clock': icon33,
+  'file-code-2': icon34,
+  'file-code-corner': icon35,
+  'file-code': icon36,
+  'file-cog-2': icon37,
+  'file-cog': icon38,
+  'file-database': icon39,
+  'file-diff': icon40,
+  'file-digit': icon41,
+  'file-down': icon42,
+  'file-edit': icon43,
+  'file-exclamation-point': icon44,
+  'file-headphone': icon45,
+  'file-heart': icon46,
+  'file-image': icon47,
+  'file-input': icon48,
+  'file-json-2': icon49,
+  'file-json': icon50,
+  'file-key-2': icon51,
+  'file-key': icon52,
+  'file-line-chart': icon53,
+  'file-lock-2': icon54,
+  'file-lock': icon55,
+  'file-minus-2': icon56,
+  'file-minus-corner': icon57,
+  'file-minus': icon58,
+  'file-music': icon59,
+  'file-output': icon60,
+  'file-pen-line': icon61,
+  'file-pen': icon62,
+  'file-pie-chart': icon63,
+  'file-play': icon64,
+  'file-plus-2': icon65,
+  'file-plus-corner': icon66,
+  'file-plus': icon67,
+  'file-question-mark': icon68,
+  'file-question': icon69,
+  'file-scan': icon70,
+  'file-search-2': icon71,
+  'file-search-corner': icon72,
+  'file-search': icon73,
+  'file-signal': icon74,
+  'file-signature': icon75,
+  'file-sliders': icon76,
+  'file-spreadsheet': icon77,
+  'file-stack': icon78,
+  'file-symlink': icon79,
+  'file-terminal': icon80,
+  'file-text-sparkles': icon81,
+  'file-text': icon82,
+  'file-type-2': icon83,
+  'file-type-corner': icon84,
+  'file-type': icon85,
+  'file-up': icon86,
+  'file-user': icon87,
+  'file-video-2': icon88,
+  'file-video-camera': icon89,
+  'file-video': icon90,
+  'file-volume-2': icon91,
+  'file-volume': icon92,
+  'file-warning': icon93,
+  'file-x-2': icon94,
+  'file-x-corner': icon95,
+  'file-x': icon96,
+  file: icon97,
+  files: icon98,
+  film: icon99,
+  'filter-x': icon100,
+  filter: icon101,
+  'fingerprint-pattern': icon102,
+  fingerprint: icon103,
+  'fire-extinguisher': icon104,
+  'fish-off': icon105,
+  'fish-symbol': icon106,
+  fish: icon107,
+  'fishing-hook': icon108,
+  'fishing-rod': icon109,
+  'flag-off': icon110,
+  'flag-triangle-left': icon111,
+  'flag-triangle-right': icon112,
+  flag: icon113,
+  'flame-kindling': icon114,
+  flame: icon115,
+  'flashlight-off': icon116,
+  flashlight: icon117,
+  'flask-conical-off': icon118,
+  'flask-conical': icon119,
+  'flask-round': icon120,
+  'flip-horizontal-2': icon121,
+  'flip-horizontal': icon122,
+  'flip-vertical-2': icon123,
+  'flip-vertical': icon124,
+  'flower-2': icon125,
+  flower: icon126,
+  focus: icon127,
+  'fold-horizontal': icon128,
+  'fold-vertical': icon129,
+  'folder-archive': icon130,
+  'folder-bookmark': icon131,
+  'folder-check': icon132,
+  'folder-clock': icon133,
+  'folder-closed': icon134,
+  'folder-code': icon135,
+  'folder-cog-2': icon136,
+  'folder-cog': icon137,
+  'folder-dot': icon138,
+  'folder-down': icon139,
+  'folder-edit': icon140,
+  'folder-git-2': icon141,
+  'folder-git': icon142,
+  'folder-heart': icon143,
+  'folder-input': icon144,
+  'folder-kanban': icon145,
+  'folder-key': icon146,
+  'folder-lock': icon147,
+  'folder-minus': icon148,
+  'folder-network': icon149,
+  'folder-open-dot': icon150,
+  'folder-open': icon151,
+  'folder-output': icon152,
+  'folder-pen': icon153,
+  'folder-plus-corner': icon154,
+  'folder-plus': icon155,
+  'folder-root': icon156,
+  'folder-search-2': icon157,
+  'folder-search': icon158,
+  'folder-symlink': icon159,
+  'folder-sync': icon160,
+  'folder-tree': icon161,
+  'folder-up': icon162,
+  'folder-user': icon163,
+  'folder-users': icon164,
+  'folder-x': icon165,
+  folder: icon166,
+  folders: icon167,
+  'football-helmet': icon168,
+  football: icon169,
+  footprints: icon170,
+  'fork-knife-crossed': icon171,
+  'fork-knife': icon172,
+  forklift: icon173,
+  'form-input': icon174,
+  form: icon175,
+  forward: icon176,
+  frame: icon177,
+  frown: icon178,
+  fuel: icon179,
+  fullscreen: icon180,
+  'function-square': icon181,
+  'funnel-plus': icon182,
+  'funnel-x': icon183,
+  funnel: icon184,
 } as Record<string, string>;

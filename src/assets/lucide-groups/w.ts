@@ -7,42 +7,46 @@ import icon4 from '../lucide/wallpaper.svg?raw';
 import icon5 from '../lucide/wand-2.svg?raw';
 import icon6 from '../lucide/wand-sparkles.svg?raw';
 import icon7 from '../lucide/wand.svg?raw';
-import icon8 from '../lucide/warehouse.svg?raw';
-import icon9 from '../lucide/washing-machine.svg?raw';
-import icon10 from '../lucide/watch.svg?raw';
-import icon11 from '../lucide/waves-arrow-down.svg?raw';
-import icon12 from '../lucide/waves-arrow-up.svg?raw';
-import icon13 from '../lucide/waves-horizontal.svg?raw';
-import icon14 from '../lucide/waves-ladder.svg?raw';
-import icon15 from '../lucide/waves-vertical.svg?raw';
-import icon16 from '../lucide/waves.svg?raw';
-import icon17 from '../lucide/waypoints.svg?raw';
-import icon18 from '../lucide/webcam-off.svg?raw';
-import icon19 from '../lucide/webcam.svg?raw';
-import icon20 from '../lucide/webhook-off.svg?raw';
-import icon21 from '../lucide/webhook.svg?raw';
-import icon22 from '../lucide/weight-tilde.svg?raw';
-import icon23 from '../lucide/weight.svg?raw';
-import icon24 from '../lucide/wheat-off.svg?raw';
-import icon25 from '../lucide/wheat.svg?raw';
-import icon26 from '../lucide/whole-word.svg?raw';
-import icon27 from '../lucide/wifi-cog.svg?raw';
-import icon28 from '../lucide/wifi-high.svg?raw';
-import icon29 from '../lucide/wifi-low.svg?raw';
-import icon30 from '../lucide/wifi-off.svg?raw';
-import icon31 from '../lucide/wifi-pen.svg?raw';
-import icon32 from '../lucide/wifi-sync.svg?raw';
-import icon33 from '../lucide/wifi-zero.svg?raw';
-import icon34 from '../lucide/wifi.svg?raw';
-import icon35 from '../lucide/wind-arrow-down.svg?raw';
-import icon36 from '../lucide/wind.svg?raw';
-import icon37 from '../lucide/wine-off.svg?raw';
-import icon38 from '../lucide/wine.svg?raw';
-import icon39 from '../lucide/workflow.svg?raw';
-import icon40 from '../lucide/worm.svg?raw';
-import icon41 from '../lucide/wrap-text.svg?raw';
-import icon42 from '../lucide/wrench-off.svg?raw';
-import icon43 from '../lucide/wrench.svg?raw';
+import icon8 from '../lucide/warehouse-waves.svg?raw';
+import icon9 from '../lucide/warehouse.svg?raw';
+import icon10 from '../lucide/washing-machine.svg?raw';
+import icon11 from '../lucide/watch.svg?raw';
+import icon12 from '../lucide/waves-arrow-down.svg?raw';
+import icon13 from '../lucide/waves-arrow-up.svg?raw';
+import icon14 from '../lucide/waves-horizontal.svg?raw';
+import icon15 from '../lucide/waves-ladder.svg?raw';
+import icon16 from '../lucide/waves-vertical.svg?raw';
+import icon17 from '../lucide/waves.svg?raw';
+import icon18 from '../lucide/waypoints.svg?raw';
+import icon19 from '../lucide/webcam-off.svg?raw';
+import icon20 from '../lucide/webcam.svg?raw';
+import icon21 from '../lucide/webhook-off.svg?raw';
+import icon22 from '../lucide/webhook.svg?raw';
+import icon23 from '../lucide/weight-tilde.svg?raw';
+import icon24 from '../lucide/weight.svg?raw';
+import icon25 from '../lucide/wheat-off.svg?raw';
+import icon26 from '../lucide/wheat.svg?raw';
+import icon27 from '../lucide/whistle.svg?raw';
+import icon28 from '../lucide/whole-word.svg?raw';
+import icon29 from '../lucide/wifi-cog.svg?raw';
+import icon30 from '../lucide/wifi-high.svg?raw';
+import icon31 from '../lucide/wifi-lock.svg?raw';
+import icon32 from '../lucide/wifi-low.svg?raw';
+import icon33 from '../lucide/wifi-off.svg?raw';
+import icon34 from '../lucide/wifi-pen.svg?raw';
+import icon35 from '../lucide/wifi-sync.svg?raw';
+import icon36 from '../lucide/wifi-zero.svg?raw';
+import icon37 from '../lucide/wifi.svg?raw';
+import icon38 from '../lucide/wind-arrow-down.svg?raw';
+import icon39 from '../lucide/wind-arrow-up.svg?raw';
+import icon40 from '../lucide/wind.svg?raw';
+import icon41 from '../lucide/wine-off.svg?raw';
+import icon42 from '../lucide/wine.svg?raw';
+import icon43 from '../lucide/workflow.svg?raw';
+import icon44 from '../lucide/worm.svg?raw';
+import icon45 from '../lucide/wrap-text.svg?raw';
+import icon46 from '../lucide/wrench-off.svg?raw';
+import icon47 from '../lucide/wrench.svg?raw';
 
 export default {
   'wallet-2': icon0,
@@ -53,40 +57,44 @@ export default {
   'wand-2': icon5,
   'wand-sparkles': icon6,
   wand: icon7,
-  warehouse: icon8,
-  'washing-machine': icon9,
-  watch: icon10,
-  'waves-arrow-down': icon11,
-  'waves-arrow-up': icon12,
-  'waves-horizontal': icon13,
-  'waves-ladder': icon14,
-  'waves-vertical': icon15,
-  waves: icon16,
-  waypoints: icon17,
-  'webcam-off': icon18,
-  webcam: icon19,
-  'webhook-off': icon20,
-  webhook: icon21,
-  'weight-tilde': icon22,
-  weight: icon23,
-  'wheat-off': icon24,
-  wheat: icon25,
-  'whole-word': icon26,
-  'wifi-cog': icon27,
-  'wifi-high': icon28,
-  'wifi-low': icon29,
-  'wifi-off': icon30,
-  'wifi-pen': icon31,
-  'wifi-sync': icon32,
-  'wifi-zero': icon33,
-  wifi: icon34,
-  'wind-arrow-down': icon35,
-  wind: icon36,
-  'wine-off': icon37,
-  wine: icon38,
-  workflow: icon39,
-  worm: icon40,
-  'wrap-text': icon41,
-  'wrench-off': icon42,
-  wrench: icon43,
+  'warehouse-waves': icon8,
+  warehouse: icon9,
+  'washing-machine': icon10,
+  watch: icon11,
+  'waves-arrow-down': icon12,
+  'waves-arrow-up': icon13,
+  'waves-horizontal': icon14,
+  'waves-ladder': icon15,
+  'waves-vertical': icon16,
+  waves: icon17,
+  waypoints: icon18,
+  'webcam-off': icon19,
+  webcam: icon20,
+  'webhook-off': icon21,
+  webhook: icon22,
+  'weight-tilde': icon23,
+  weight: icon24,
+  'wheat-off': icon25,
+  wheat: icon26,
+  whistle: icon27,
+  'whole-word': icon28,
+  'wifi-cog': icon29,
+  'wifi-high': icon30,
+  'wifi-lock': icon31,
+  'wifi-low': icon32,
+  'wifi-off': icon33,
+  'wifi-pen': icon34,
+  'wifi-sync': icon35,
+  'wifi-zero': icon36,
+  wifi: icon37,
+  'wind-arrow-down': icon38,
+  'wind-arrow-up': icon39,
+  wind: icon40,
+  'wine-off': icon41,
+  wine: icon42,
+  workflow: icon43,
+  worm: icon44,
+  'wrap-text': icon45,
+  'wrench-off': icon46,
+  wrench: icon47,
 } as Record<string, string>;

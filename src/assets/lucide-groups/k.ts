@@ -3,22 +3,24 @@ import icon0 from '../lucide/kanban-square-dashed.svg?raw';
 import icon1 from '../lucide/kanban-square.svg?raw';
 import icon2 from '../lucide/kanban.svg?raw';
 import icon3 from '../lucide/kayak.svg?raw';
-import icon4 from '../lucide/key-round.svg?raw';
-import icon5 from '../lucide/key-square.svg?raw';
-import icon6 from '../lucide/key.svg?raw';
-import icon7 from '../lucide/keyboard-music.svg?raw';
-import icon8 from '../lucide/keyboard-off.svg?raw';
-import icon9 from '../lucide/keyboard.svg?raw';
+import icon4 from '../lucide/kazakh-tenge.svg?raw';
+import icon5 from '../lucide/key-round.svg?raw';
+import icon6 from '../lucide/key-square.svg?raw';
+import icon7 from '../lucide/key.svg?raw';
+import icon8 from '../lucide/keyboard-music.svg?raw';
+import icon9 from '../lucide/keyboard-off.svg?raw';
+import icon10 from '../lucide/keyboard.svg?raw';
 
 export default {
   'kanban-square-dashed': icon0,
   'kanban-square': icon1,
   kanban: icon2,
   kayak: icon3,
-  'key-round': icon4,
-  'key-square': icon5,
-  key: icon6,
-  'keyboard-music': icon7,
-  'keyboard-off': icon8,
-  keyboard: icon9,
+  'kazakh-tenge': icon4,
+  'key-round': icon5,
+  'key-square': icon6,
+  key: icon7,
+  'keyboard-music': icon8,
+  'keyboard-off': icon9,
+  keyboard: icon10,
 } as Record<string, string>;

@@ -2,49 +2,55 @@
 import icon0 from '../lucide/van.svg?raw';
 import icon1 from '../lucide/variable.svg?raw';
 import icon2 from '../lucide/vault.svg?raw';
-import icon3 from '../lucide/vector-square.svg?raw';
-import icon4 from '../lucide/vegan.svg?raw';
-import icon5 from '../lucide/venetian-mask.svg?raw';
-import icon6 from '../lucide/venus-and-mars.svg?raw';
-import icon7 from '../lucide/venus.svg?raw';
-import icon8 from '../lucide/verified.svg?raw';
-import icon9 from '../lucide/vibrate-off.svg?raw';
-import icon10 from '../lucide/vibrate.svg?raw';
-import icon11 from '../lucide/video-off.svg?raw';
-import icon12 from '../lucide/video.svg?raw';
-import icon13 from '../lucide/videotape.svg?raw';
-import icon14 from '../lucide/view.svg?raw';
-import icon15 from '../lucide/voicemail.svg?raw';
-import icon16 from '../lucide/volleyball.svg?raw';
-import icon17 from '../lucide/volume-1.svg?raw';
-import icon18 from '../lucide/volume-2.svg?raw';
-import icon19 from '../lucide/volume-off.svg?raw';
-import icon20 from '../lucide/volume-x.svg?raw';
-import icon21 from '../lucide/volume.svg?raw';
-import icon22 from '../lucide/vote.svg?raw';
+import icon3 from '../lucide/vector-polygon.svg?raw';
+import icon4 from '../lucide/vector-square.svg?raw';
+import icon5 from '../lucide/vegan.svg?raw';
+import icon6 from '../lucide/venetian-mask.svg?raw';
+import icon7 from '../lucide/venus-and-mars.svg?raw';
+import icon8 from '../lucide/venus.svg?raw';
+import icon9 from '../lucide/verified.svg?raw';
+import icon10 from '../lucide/vibrate-off.svg?raw';
+import icon11 from '../lucide/vibrate.svg?raw';
+import icon12 from '../lucide/video-off.svg?raw';
+import icon13 from '../lucide/video.svg?raw';
+import icon14 from '../lucide/videotape.svg?raw';
+import icon15 from '../lucide/view.svg?raw';
+import icon16 from '../lucide/virus-off.svg?raw';
+import icon17 from '../lucide/virus.svg?raw';
+import icon18 from '../lucide/voicemail.svg?raw';
+import icon19 from '../lucide/volleyball.svg?raw';
+import icon20 from '../lucide/volume-1.svg?raw';
+import icon21 from '../lucide/volume-2.svg?raw';
+import icon22 from '../lucide/volume-off.svg?raw';
+import icon23 from '../lucide/volume-x.svg?raw';
+import icon24 from '../lucide/volume.svg?raw';
+import icon25 from '../lucide/vote.svg?raw';
 
 export default {
   van: icon0,
   variable: icon1,
   vault: icon2,
-  'vector-square': icon3,
-  vegan: icon4,
-  'venetian-mask': icon5,
-  'venus-and-mars': icon6,
-  venus: icon7,
-  verified: icon8,
-  'vibrate-off': icon9,
-  vibrate: icon10,
-  'video-off': icon11,
-  video: icon12,
-  videotape: icon13,
-  view: icon14,
-  voicemail: icon15,
-  volleyball: icon16,
-  'volume-1': icon17,
-  'volume-2': icon18,
-  'volume-off': icon19,
-  'volume-x': icon20,
-  volume: icon21,
-  vote: icon22,
+  'vector-polygon': icon3,
+  'vector-square': icon4,
+  vegan: icon5,
+  'venetian-mask': icon6,
+  'venus-and-mars': icon7,
+  venus: icon8,
+  verified: icon9,
+  'vibrate-off': icon10,
+  vibrate: icon11,
+  'video-off': icon12,
+  video: icon13,
+  videotape: icon14,
+  view: icon15,
+  'virus-off': icon16,
+  virus: icon17,
+  voicemail: icon18,
+  volleyball: icon19,
+  'volume-1': icon20,
+  'volume-2': icon21,
+  'volume-off': icon22,
+  'volume-x': icon23,
+  volume: icon24,
+  vote: icon25,
 } as Record<string, string>;

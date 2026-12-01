@@ -3,34 +3,42 @@ import icon0 from '../lucide/navigation-2-off.svg?raw';
 import icon1 from '../lucide/navigation-2.svg?raw';
 import icon2 from '../lucide/navigation-off.svg?raw';
 import icon3 from '../lucide/navigation.svg?raw';
-import icon4 from '../lucide/network.svg?raw';
-import icon5 from '../lucide/newspaper.svg?raw';
-import icon6 from '../lucide/nfc.svg?raw';
-import icon7 from '../lucide/non-binary.svg?raw';
-import icon8 from '../lucide/notebook-pen.svg?raw';
-import icon9 from '../lucide/notebook-tabs.svg?raw';
-import icon10 from '../lucide/notebook-text.svg?raw';
-import icon11 from '../lucide/notebook.svg?raw';
-import icon12 from '../lucide/notepad-text-dashed.svg?raw';
-import icon13 from '../lucide/notepad-text.svg?raw';
-import icon14 from '../lucide/nut-off.svg?raw';
-import icon15 from '../lucide/nut.svg?raw';
+import icon4 from '../lucide/nepali-rupee.svg?raw';
+import icon5 from '../lucide/network.svg?raw';
+import icon6 from '../lucide/newspaper.svg?raw';
+import icon7 from '../lucide/nfc.svg?raw';
+import icon8 from '../lucide/nigerian-naira.svg?raw';
+import icon9 from '../lucide/non-binary.svg?raw';
+import icon10 from '../lucide/notebook-dot.svg?raw';
+import icon11 from '../lucide/notebook-pen.svg?raw';
+import icon12 from '../lucide/notebook-tabs.svg?raw';
+import icon13 from '../lucide/notebook-text.svg?raw';
+import icon14 from '../lucide/notebook.svg?raw';
+import icon15 from '../lucide/notepad-text-dashed.svg?raw';
+import icon16 from '../lucide/notepad-text.svg?raw';
+import icon17 from '../lucide/numbers.svg?raw';
+import icon18 from '../lucide/nut-off.svg?raw';
+import icon19 from '../lucide/nut.svg?raw';
 
 export default {
   'navigation-2-off': icon0,
   'navigation-2': icon1,
   'navigation-off': icon2,
   navigation: icon3,
-  network: icon4,
-  newspaper: icon5,
-  nfc: icon6,
-  'non-binary': icon7,
-  'notebook-pen': icon8,
-  'notebook-tabs': icon9,
-  'notebook-text': icon10,
-  notebook: icon11,
-  'notepad-text-dashed': icon12,
-  'notepad-text': icon13,
-  'nut-off': icon14,
-  nut: icon15,
+  'nepali-rupee': icon4,
+  network: icon5,
+  newspaper: icon6,
+  nfc: icon7,
+  'nigerian-naira': icon8,
+  'non-binary': icon9,
+  'notebook-dot': icon10,
+  'notebook-pen': icon11,
+  'notebook-tabs': icon12,
+  'notebook-text': icon13,
+  notebook: icon14,
+  'notepad-text-dashed': icon15,
+  'notepad-text': icon16,
+  numbers: icon17,
+  'nut-off': icon18,
+  nut: icon19,
 } as Record<string, string>;
