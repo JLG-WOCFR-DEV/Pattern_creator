@@ -43,7 +43,7 @@
     "lucide-static": "^1.61.0",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.0.2",
     "vite": "^8.3.5",
     "vitest": "^5.0.5"
   },
