@@ -87,7 +87,9 @@ export type TransitionMode =
   | 'depth-parallax-shift';
 
 export type MotionFillMode = 'clip' | 'fade' | 'scale' | 'draw' | 'mixed';
-export type MotionLoopMode = 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax' | 'tile-cycle';
+export type MotionLoopMode = 'none' | 'drift' | 'breathe' | 'rotate' | 'parallax' | 'tile-cycle' | 'morph';
+export type TileCycleTransition = 'wipe' | 'morph';
+export type MorphSpringPreset = 'snappy' | 'smooth' | 'bouncy';
 
 /** How the grid appears. Independent of icon pack (static Phosphor vs ItsHover). */
 export type MotionPlacement = 'instant' | 'reveal';
@@ -105,6 +107,10 @@ export type MotionConfig = {
     mode: MotionLoopMode;
     intensity: number;
     durationMs: number;
+    /** How tile-cycle replaces faces: vertical wipe reel (default) or in-place shape morph. */
+    tileTransition?: TileCycleTransition;
+    /** Spring feel for morph loop and tile-cycle morph transitions. */
+    morphSpring?: MorphSpringPreset;
   };
   transition: {
     mode: TransitionMode;

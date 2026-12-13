@@ -366,11 +366,19 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
   candidate.motion.reveal.intensity = clamp(candidate.motion.reveal.intensity, 0, 1);
   candidate.motion.loop.mode = oneOf(
     candidate.motion.loop.mode,
-    ['none', 'drift', 'breathe', 'rotate', 'parallax', 'tile-cycle'],
+    ['none', 'drift', 'breathe', 'rotate', 'parallax', 'tile-cycle', 'morph'],
     defaults.motion.loop.mode,
   );
   candidate.motion.loop.intensity = clamp(candidate.motion.loop.intensity, 0, 1);
   candidate.motion.loop.durationMs = clamp(candidate.motion.loop.durationMs, 500, 60_000);
+  const rawMotion = isRecord(value.motion) ? value.motion : undefined;
+  const rawLoop = rawMotion && isRecord(rawMotion.loop) ? rawMotion.loop : undefined;
+  if (rawLoop && typeof rawLoop.tileTransition === 'string') {
+    candidate.motion.loop.tileTransition = oneOf(rawLoop.tileTransition, ['wipe', 'morph'] as const, 'wipe');
+  }
+  if (rawLoop && typeof rawLoop.morphSpring === 'string') {
+    candidate.motion.loop.morphSpring = oneOf(rawLoop.morphSpring, ['snappy', 'smooth', 'bouncy'] as const, 'snappy');
+  }
   candidate.motion.transition.mode = oneOf(
     candidate.motion.transition.mode,
     ['hard-reindex', 'wipeout-racing-cut', 'terminal-refresh', 'grid-reseed', 'colorway-swap', 'depth-parallax-shift'],

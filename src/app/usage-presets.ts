@@ -77,6 +77,8 @@ export type UsagePresetLock =
   | 'motion.loop.mode'
   | 'motion.loop.intensity'
   | 'motion.loop.durationMs'
+  | 'motion.loop.tileTransition'
+  | 'motion.loop.morphSpring'
   | 'motion.transition'
   | 'motion.transition.mode'
   | 'seamless'

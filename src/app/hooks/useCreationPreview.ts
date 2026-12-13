@@ -35,7 +35,7 @@ export function useCreationPreview(
     }),
     logo: previewLogo ? `${previewLogo.logo.name}:${previewLogo.corner}:${previewLogo.logo.svg.length}` : '',
     packsReady: iconPacksReadyForConfig(state.config) ? '1' : '0',
-    motionLoop: `${previewConfig.motion.loop.mode}:${previewConfig.motion.loop.intensity.toFixed(2)}:${previewConfig.motion.seed}`,
+    motionLoop: `${previewConfig.motion.loop.mode}:${previewConfig.motion.loop.tileTransition ?? 'wipe'}:${previewConfig.motion.loop.morphSpring ?? 'snappy'}:${previewConfig.motion.loop.intensity.toFixed(2)}:${previewConfig.motion.seed}`,
     pixelMotion: JSON.stringify(previewConfig.pixelMotion),
   });
   const previewTileSvg = useMemo(

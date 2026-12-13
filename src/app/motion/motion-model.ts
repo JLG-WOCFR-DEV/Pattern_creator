@@ -23,6 +23,7 @@ export const LOOP_MODES: ReadonlyArray<{ value: MotionLoopMode; label: string; h
   { value: 'rotate', label: 'Rotate', hint: 'Small rotation swing' },
   { value: 'parallax', label: 'Parallax', hint: 'Layers move at different depths' },
   { value: 'tile-cycle', label: 'Tile cycle', hint: 'Cells swap motifs, then return' },
+  { value: 'morph', label: 'Morph', hint: 'Icons morph into another motif and back' },
 ];
 
 export function hasPixelSequence(config: Pick<GeneratorConfig, 'pixelMotion'>): boolean {

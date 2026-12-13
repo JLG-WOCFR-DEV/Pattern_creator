@@ -4,7 +4,7 @@ import { Button } from '@base-ui/react/button';
 import { parseSvg, saveImportedIcon, getImportedIcons, deleteImportedIcon } from '../utils/svg-parser.js';
 import type { ImportedIcon, VectorPrimitive } from '../utils/svg-parser.js';
 import { primitiveToSvg } from '../renderers/svg/SvgRenderer.js';
-import { importStyles, buttonStyles, checkboxStyles } from '../styles/components.stylex';
+import { importStyles, buttonStyles, checkboxStyles, inputStyles } from '../styles/components.stylex';
 import { syncImportedPatterns } from './icon-pack-runtime.js';
 
 interface ImportIconsProps {
@@ -42,8 +42,39 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [previewIcon, setPreviewIcon] = useState<ImportedIcon | null>(null);
   const [autoMap, setAutoMap] = useState(true);
+  const [pasteMarkup, setPasteMarkup] = useState('');
+  const [pasteName, setPasteName] = useState('');
   const [importError, setImportError] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handlePasteImport = useCallback(() => {
+    const source = pasteMarkup.trim();
+    if (!source) return;
+    setImportError('');
+    try {
+      const result = parseSvg(source);
+      const primitives = autoMap ? result.primitives.map(autoMapPrimitiveColors) : result.primitives;
+      const icon: ImportedIcon = {
+        id: `imported-${Date.now()}-paste-${Math.random().toString(36).slice(2, 8)}`,
+        name: pasteName.trim() || `Pasted icon ${icons.length + 1}`,
+        primitives,
+        viewBox: result.viewBox,
+        createdAt: Date.now(),
+      };
+      if (!saveImportedIcon(icon)) {
+        setImportError(`${icon.name}: the icon could not be saved.`);
+        return;
+      }
+      syncImportedPatterns();
+      setIcons(getImportedIcons());
+      setPreviewIcon(icon);
+      setPasteMarkup('');
+      setPasteName('');
+      onImport();
+    } catch (error) {
+      setImportError(error instanceof Error ? error.message : 'The pasted SVG could not be imported.');
+    }
+  }, [autoMap, icons.length, onImport, pasteMarkup, pasteName]);
 
   const showPreview = useCallback((icon: ImportedIcon) => {
     setPreviewIcon(icon);
@@ -164,6 +195,29 @@ export function ImportIcons({ onImport }: ImportIconsProps) {
             Safe paths and basic vector shapes, up to 1 MB per file
           </div>
         </div>
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+        <input
+          type="text"
+          aria-label="Pasted icon name"
+          placeholder="Icon name (optional)"
+          value={pasteName}
+          onChange={(e) => setPasteName(e.target.value)}
+          {...stylex.props(inputStyles.textInput)}
+        />
+        <textarea
+          aria-label="Paste SVG or path markup"
+          placeholder="Or paste <svg>, Iconify body, or path d string…"
+          rows={2}
+          value={pasteMarkup}
+          onChange={(e) => setPasteMarkup(e.target.value)}
+          {...stylex.props(inputStyles.textInput)}
+          style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: 11 }}
+        />
+        <Button {...stylex.props(buttonStyles.base)} disabled={!pasteMarkup.trim()} onClick={handlePasteImport}>
+          Import pasted SVG
+        </Button>
       </div>
 
       {importError && (

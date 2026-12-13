@@ -1,4 +1,11 @@
-import type { CellRect, ColorRole, MotionConfig, PatternBlockSpec, SceneSpec } from '../../generator/types.js';
+import type {
+  CellRect,
+  ColorRole,
+  GridSpec,
+  MotionConfig,
+  PatternBlockSpec,
+  SceneSpec,
+} from '../../generator/types.js';
 
 export type TileCycleContext = {
   seed: string;
@@ -17,6 +24,8 @@ export type TileCycleContext = {
 const FILL_ROLES: ColorRole[] = ['accentA', 'accentB', 'accentC', 'warning', 'panelBgAlt', 'panelBg'];
 const INK_ROLES: ColorRole[] = ['foreground', 'canvasBg', 'panelBg'];
 const WIPE_FRACTION = 0.26;
+const MORPH_FRACTION = 0.44;
+const MORPH_LOOP_HOLD = 0.16;
 
 export type TileCyclePlan = {
   active: boolean;
@@ -152,9 +161,17 @@ export function tileCycleAlternateBlock(
   };
 }
 
+export function isTileCycleMorph(loop: MotionConfig['loop'] | undefined): boolean {
+  return loop?.mode === 'tile-cycle' && loop.tileTransition === 'morph';
+}
+
+export function isMorphLoopActive(loop: MotionConfig['loop'] | undefined): boolean {
+  return loop?.mode === 'morph' || isTileCycleMorph(loop);
+}
+
 /**
  * Stacked faces for the live preview reel (authored + alts + authored again).
- * Returns null when the cell does not cycle or the caller is a settled frame.
+ * Returns null when the cell does not cycle, uses morph transitions, or the caller is a settled frame.
  */
 export function tileCycleReelFaces(
   original: PatternBlockSpec,
@@ -163,11 +180,174 @@ export function tileCycleReelFaces(
   context: TileCycleContext,
   emitReel: boolean,
 ): PatternBlockSpec[] | null {
-  if (!emitReel) return null;
+  if (!emitReel || isTileCycleMorph(loop)) return null;
   const plan = resolveTileCyclePlan(loop, context);
   if (!plan.active) return null;
   const alts = Array.from({ length: plan.altCount }, (_, index) =>
     tileCycleAlternateBlock(original, scene, index + 1, context.seed),
   );
   return [original, ...alts, original];
+}
+
+export type BlockMorphStep = {
+  /** True when the block participates in morphing over the loop (even if currently resting at t=0/1). */
+  participates: boolean;
+  /** True when currently displaying a non-authored face or mid-transition. */
+  active: boolean;
+  fromBlock: PatternBlockSpec;
+  toBlock: PatternBlockSpec;
+  /** Linear transition progress in [0, 1] from fromBlock to toBlock. */
+  transitionT: number;
+};
+
+function iconMorphTargetBlock(
+  original: PatternBlockSpec,
+  scene: SceneSpec,
+  motionSeed: string,
+): PatternBlockSpec | null {
+  if (original.patternId === 'cell-background') return null;
+  const pool = motifPool(scene, original.patternId);
+  if (pool.length === 0) return null;
+  const pick = Math.floor(unitHash(`${motionSeed}|${original.col}|${original.row}|morph-target`) * pool.length);
+  const patternId = pool[pick % pool.length] ?? original.patternId;
+  if (patternId === original.patternId) return null;
+  return {
+    ...original,
+    patternId,
+    overlayPatternId: undefined,
+  };
+}
+
+function morphLoopLocalProgress(
+  progress: number,
+  loop: MotionConfig['loop'],
+  context: TileCycleContext,
+  grid?: Pick<GridSpec, 'cols' | 'rows'>,
+): number {
+  const intensity = clamp01(loop.intensity);
+  const col = typeof context.block === 'string' ? 0 : (context.block.col ?? 0);
+  const row = typeof context.block === 'string' ? 0 : (context.block.row ?? 0);
+  const cols = Math.max(1, grid?.cols ?? 16);
+  const rows = Math.max(1, grid?.rows ?? 9);
+  const diag = (col + row) / Math.max(1, cols + rows - 2);
+  const jitter = unitHash(`${cellKey(context.seed, context)}:morph-phase`);
+  const phase = clamp01(diag * 0.72 + jitter * 0.28);
+  const activeSpan = 0.56 + intensity * 0.28;
+  const start = phase * (1 - activeSpan);
+  return clamp01((clamp01(progress) - start) / Math.max(0.001, activeSpan));
+}
+
+/**
+ * Resolves the exact deterministic morph step for a block at `progress ∈ [0, 1]`.
+ * Works for both `loop.mode === 'morph'` (wave-phased A ↔ B ↔ A preserving colors)
+ * and `loop.mode === 'tile-cycle'` with `tileTransition === 'morph'` (multi-face swaps).
+ * Strictly closed at progress = 0 and progress = 1 (active: false, authored face).
+ */
+export function resolveBlockMorphStep(
+  original: PatternBlockSpec,
+  scene: SceneSpec,
+  loop: MotionConfig['loop'] | undefined,
+  progress: number,
+  context: TileCycleContext,
+): BlockMorphStep | null {
+  if (!loop || !isMorphLoopActive(loop)) return null;
+  const intensity = clamp01(loop.intensity);
+  if (intensity <= 0 || context.pinned || original.colSpan > 1 || original.rowSpan > 1) {
+    return null;
+  }
+
+  const p = clamp01(progress);
+
+  if (loop.mode === 'tile-cycle' && loop.tileTransition === 'morph') {
+    const plan = resolveTileCyclePlan(loop, context);
+    if (!plan.active) return null;
+
+    if (p <= 0 || p >= 1) {
+      return { participates: true, active: false, fromBlock: original, toBlock: original, transitionT: 0 };
+    }
+
+    const local = localCycleProgress(p, loop, context);
+    if (local <= 0 || local >= 1) {
+      return { participates: true, active: false, fromBlock: original, toBlock: original, transitionT: 0 };
+    }
+
+    const faces = [
+      original,
+      ...Array.from({ length: plan.altCount }, (_, index) =>
+        tileCycleAlternateBlock(original, scene, index + 1, context.seed),
+      ),
+      original,
+    ];
+
+    const x = local * plan.intervals;
+    const step = Math.min(Math.floor(x), plan.intervals - 1);
+    const frac = x - step;
+    const rest = 1 - MORPH_FRACTION;
+    const fromBlock = faces[step] ?? original;
+    const toBlock = faces[step + 1] ?? original;
+
+    if (frac <= rest) {
+      if (step === 0) {
+        return { participates: true, active: false, fromBlock: original, toBlock: original, transitionT: 0 };
+      }
+      // Resting on an alternate face: show it at t=1 of its entry morph for visual continuity.
+      const prevBlock = faces[step - 1] ?? original;
+      return { participates: true, active: true, fromBlock: prevBlock, toBlock: fromBlock, transitionT: 1 };
+    }
+
+    const transitionT = clamp01((frac - rest) / MORPH_FRACTION);
+    return { participates: true, active: true, fromBlock, toBlock, transitionT };
+  }
+
+  // Dedicated `morph` loop: wave-phased A → B → A on icon/motif cells (never cell-background).
+  if (original.patternId === 'cell-background') return null;
+  const key = cellKey(context.seed, context);
+  const participate = unitHash(`${key}:morph-go`) < 0.25 + intensity * 0.75;
+  if (!participate) return null;
+
+  const target = iconMorphTargetBlock(original, scene, context.seed);
+  if (!target) return null;
+
+  if (p <= 0 || p >= 1) {
+    return { participates: true, active: false, fromBlock: original, toBlock: target, transitionT: 0 };
+  }
+
+  const local = morphLoopLocalProgress(p, loop, context, scene.grid);
+  if (local <= 0 || local >= 1) {
+    return { participates: true, active: false, fromBlock: original, toBlock: target, transitionT: 0 };
+  }
+
+  // Symmetric closed envelope:
+  // [0, 0.5 - hold/2] -> forward morph A → B (0 → 1)
+  // [0.5 - hold/2, 0.5 + hold/2] -> hold on B (1)
+  // [0.5 + hold/2, 1] -> return morph B → A (0 → 1 so spring settles into A symmetrically)
+  const halfHold = MORPH_LOOP_HOLD / 2;
+  const forwardEnd = 0.5 - halfHold;
+  const returnStart = 0.5 + halfHold;
+
+  if (local < forwardEnd) {
+    return {
+      participates: true,
+      active: true,
+      fromBlock: original,
+      toBlock: target,
+      transitionT: clamp01(local / forwardEnd),
+    };
+  }
+  if (local <= returnStart) {
+    return {
+      participates: true,
+      active: true,
+      fromBlock: original,
+      toBlock: target,
+      transitionT: 1,
+    };
+  }
+  return {
+    participates: true,
+    active: true,
+    fromBlock: target,
+    toBlock: original,
+    transitionT: clamp01((local - returnStart) / (1 - returnStart)),
+  };
 }

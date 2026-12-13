@@ -150,6 +150,62 @@ test.describe('Pattern Creator smoke', () => {
     await expect(panel.getByText(`1920 × 1080 px · 30 fps · H.264 · ${total} s`, { exact: true })).toBeVisible();
   });
 
+  test('Morph loop and Tile cycle morph shapes update icon paths in place', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await openApp(page);
+    await openMotion(page);
+
+    const loopGroup = page.getByRole('radiogroup', { name: 'Loop' });
+    await loopGroup.getByRole('radio', { name: /^Morph/ }).click();
+    await expect(loopGroup.getByRole('radio', { name: /^Morph/ })).toHaveAttribute('aria-checked', 'true');
+    const springSelect = page.locator('#motion-loop').getByRole('combobox', { name: 'Spring' });
+    await expect(springSelect).toBeVisible();
+    await springSelect.click();
+    await page.getByRole('option', { name: 'Bouncy', exact: true }).click();
+
+    const scrubber = transport(page).locator('.scrubber');
+    const box = await scrubber.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width * 0.45, box!.y + box!.height / 2);
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const nodes = Array.from(
+            document.querySelectorAll('[data-morph-active="1"]:not([display="none"]) [data-morph-path="1"]'),
+          );
+          return nodes
+            .map((node) => node.getAttribute('d') ?? '')
+            .filter((d) => d.startsWith('M') && !d.includes('NaN')).length;
+        }),
+      )
+      .toBeGreaterThan(0);
+
+    // Switch to Tile cycle and enable Morph shapes transition.
+    await loopGroup.getByRole('radio', { name: /^Tile cycle/ }).click();
+    const transitionSelect = page.locator('#motion-loop').getByRole('combobox', { name: 'Transition' });
+    await expect(transitionSelect).toBeVisible();
+    await transitionSelect.click();
+    await page.getByRole('option', { name: 'Morph shapes', exact: true }).click();
+    await expect(page.locator('#motion-loop').getByRole('combobox', { name: 'Spring' })).toBeVisible();
+    await page.mouse.click(box!.x + box!.width * 0.45, box!.y + box!.height / 2);
+
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const nodes = Array.from(
+            document.querySelectorAll('[data-morph-active="1"]:not([display="none"]) [data-morph-path="1"]'),
+          );
+          return nodes
+            .map((node) => node.getAttribute('d') ?? '')
+            .filter((d) => d.startsWith('M') && !d.includes('NaN')).length;
+        }),
+      )
+      .toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+  });
+
   test('Create shows six featured looks and can expand the rest', async ({ page }) => {
     await openApp(page);
     await expect(page.getByRole('option', { name: 'Dawn', exact: true })).toBeVisible();

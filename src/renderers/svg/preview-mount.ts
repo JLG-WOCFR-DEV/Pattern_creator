@@ -104,6 +104,58 @@ export function applyPreviewFrame(
       if (inner instanceof SVGElement) {
         inner.setAttribute('transform', patch.innerTransform);
       }
+
+      if (patch.morph) {
+        if (patch.morph.cellBackgroundFill !== undefined) {
+          const cellBg = wrapper.querySelector('[data-morph-cell-bg="1"]');
+          if (cellBg instanceof SVGElement) {
+            cellBg.setAttribute('fill', patch.morph.cellBackgroundFill);
+          }
+        }
+        const staticLayer = wrapper.querySelector('[data-morph-static="1"]');
+        const activeLayer = wrapper.querySelector('[data-morph-active="1"]');
+        if (staticLayer instanceof SVGElement && activeLayer instanceof SVGElement) {
+          const frame = patch.morph.active ? patch.morph.frame : undefined;
+          if (frame) {
+            staticLayer.setAttribute('display', 'none');
+            activeLayer.removeAttribute('display');
+
+            const bgRect = activeLayer.querySelector('[data-morph-bg="1"]');
+            if (bgRect instanceof SVGElement) {
+              if (frame.backgroundFill) {
+                bgRect.setAttribute('fill', frame.backgroundFill);
+                bgRect.removeAttribute('display');
+              } else {
+                bgRect.setAttribute('display', 'none');
+              }
+            }
+
+            const morphGroup = activeLayer.querySelector('[data-morph-group="1"]');
+            if (morphGroup instanceof SVGElement) {
+              morphGroup.setAttribute('transform', frame.transform);
+              if (frame.opacity < 0.999) morphGroup.setAttribute('opacity', frame.opacity.toFixed(3));
+              else morphGroup.removeAttribute('opacity');
+            }
+
+            const morphPath = activeLayer.querySelector('[data-morph-path="1"]');
+            if (morphPath instanceof SVGElement) {
+              morphPath.setAttribute('d', frame.d);
+              morphPath.setAttribute('fill', frame.fill);
+              if (frame.fillRule) morphPath.setAttribute('fill-rule', frame.fillRule);
+              else morphPath.removeAttribute('fill-rule');
+              morphPath.setAttribute('stroke', frame.stroke);
+              morphPath.setAttribute('stroke-width', frame.strokeWidth.toFixed(3));
+              if (frame.strokeLinecap) morphPath.setAttribute('stroke-linecap', frame.strokeLinecap);
+              else morphPath.removeAttribute('stroke-linecap');
+              if (frame.strokeLinejoin) morphPath.setAttribute('stroke-linejoin', frame.strokeLinejoin);
+              else morphPath.removeAttribute('stroke-linejoin');
+            }
+          } else {
+            staticLayer.removeAttribute('display');
+            activeLayer.setAttribute('display', 'none');
+          }
+        }
+      }
     }
 
     patched += 1;

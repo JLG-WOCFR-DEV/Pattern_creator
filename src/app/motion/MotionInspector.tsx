@@ -5,10 +5,12 @@ import { RadioGroup } from '@base-ui/react/radio-group';
 import * as stylex from '@stylexjs/stylex';
 import type {
   GeneratorConfig,
+  MorphSpringPreset,
   MotionFillMode,
   MotionLoopMode,
   RevealDirection,
   RevealMode,
+  TileCycleTransition,
   TransitionMode,
 } from '../../generator/types.js';
 import { buttonStyles, inputStyles } from '../../styles/components.stylex';
@@ -63,6 +65,17 @@ const ORDER_OPTIONS = [
   { value: 'columns', label: 'Columns' },
   { value: 'rows', label: 'Rows' },
   { value: 'random', label: 'Random' },
+];
+
+const TILE_TRANSITION_OPTIONS: Array<{ value: TileCycleTransition; label: string }> = [
+  { value: 'wipe', label: 'Wipe reel' },
+  { value: 'morph', label: 'Morph shapes' },
+];
+
+const MORPH_SPRING_OPTIONS: Array<{ value: MorphSpringPreset; label: string }> = [
+  { value: 'snappy', label: 'Snappy' },
+  { value: 'smooth', label: 'Smooth' },
+  { value: 'bouncy', label: 'Bouncy' },
 ];
 
 const TRANSITION_OPTIONS: Array<{ value: TransitionMode; label: string }> = [
@@ -305,6 +318,22 @@ function LoopBlock() {
       </p>
       {mode !== 'none' && (
         <>
+          {mode === 'tile-cycle' && (
+            <SelectInput
+              label="Transition"
+              value={config.motion.loop.tileTransition ?? 'wipe'}
+              options={TILE_TRANSITION_OPTIONS}
+              onChange={(value) => updateLoop({ tileTransition: value as TileCycleTransition })}
+            />
+          )}
+          {(mode === 'morph' || (mode === 'tile-cycle' && config.motion.loop.tileTransition === 'morph')) && (
+            <SelectInput
+              label="Spring"
+              value={config.motion.loop.morphSpring ?? 'snappy'}
+              options={MORPH_SPRING_OPTIONS}
+              onChange={(value) => updateLoop({ morphSpring: value as MorphSpringPreset })}
+            />
+          )}
           <NumberInput
             label="Intensity"
             value={config.motion.loop.intensity}
@@ -314,7 +343,9 @@ function LoopBlock() {
             hint={
               mode === 'tile-cycle'
                 ? 'How many cells cycle and how many motif swaps they make before returning.'
-                : 'How strong the loop moves.'
+                : mode === 'morph'
+                  ? 'How many cells morph and how wide the wave spans across the grid.'
+                  : 'How strong the loop moves.'
             }
             onChange={(value) => updateLoop({ intensity: value })}
           />

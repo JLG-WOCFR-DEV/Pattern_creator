@@ -1,3 +1,5 @@
+import { cubicsToPathD, iconToCubics, type IconInput } from 'morphicons';
+import { svgToIcon } from 'morphicons/adapters';
 import type { VectorPrimitive } from '../generator/types.js';
 import { reportPersistFailure, safeStorageGet, safeStorageSet } from './safe-storage.js';
 import {
@@ -116,16 +118,97 @@ function sanitizePrimitive(value: unknown): VectorPrimitive | null {
   }
 }
 
+function iconInputToPrimitives(input: IconInput): VectorPrimitive[] {
+  if (typeof input === 'string') {
+    const d = sanitizeSvgPathData(input);
+    if (!d) return [];
+    return [
+      {
+        type: 'path',
+        d,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+      },
+    ];
+  }
+
+  const out: VectorPrimitive[] = [];
+  for (const el of input) {
+    if (out.length >= MAX_PRIMITIVES) break;
+    const attrs = el[1];
+    const cubics = iconToCubics([el]);
+    const rawD = cubicsToPathD(cubics);
+    const d = sanitizeSvgPathData(rawD);
+    if (!d) continue;
+    const fill = typeof attrs.fill === 'string' ? sanitizeSvgPaint(attrs.fill) : undefined;
+    const stroke = typeof attrs.stroke === 'string' ? sanitizeSvgPaint(attrs.stroke) : undefined;
+    const strokeWidth = optionalNumber(attrs['stroke-width'], 0, 10_000);
+    out.push({
+      type: 'path',
+      d,
+      fill: fill ?? (stroke && stroke !== 'none' ? 'none' : 'currentColor'),
+      stroke: stroke ?? 'none',
+      strokeWidth: strokeWidth ?? (stroke && stroke !== 'none' ? 2 : 0),
+      strokeLinecap: 'round',
+    });
+  }
+  return out;
+}
+
+/**
+ * Fallback parser backed by `morphicons/adapters` (`svgToIcon`) for Iconify fragments,
+ * SVGs with `<ellipse>` / complex transforms, or bare SVG path `d` strings.
+ * Output is normalized onto a 24×24 viewBox and re-sanitized through Pattern Creator's guards.
+ */
+function parseWithMorphAdapter(source: string): SvgParseResult | null {
+  const trimmed = source.trim();
+  if (!trimmed || trimmed.length > MAX_SOURCE_LENGTH) return null;
+
+  try {
+    let iconInput: IconInput;
+    if (!trimmed.includes('<') && /^[mM]\s*[+-]?\d/u.test(trimmed)) {
+      const safeD = sanitizeSvgPathData(trimmed);
+      if (!safeD) return null;
+      iconInput = safeD;
+    } else {
+      iconInput = svgToIcon(trimmed);
+    }
+    const primitives = iconInputToPrimitives(iconInput);
+    if (primitives.length === 0) return null;
+    return { primitives, width: 24, height: 24, viewBox: { width: 24, height: 24 } };
+  } catch {
+    return null;
+  }
+}
+
 export function parseSvg(svgString: string): SvgParseResult {
   if (svgString.length === 0 || svgString.length > MAX_SOURCE_LENGTH) {
     throw new Error('SVG must be smaller than 1 MB.');
   }
 
+  const hasDomParser = typeof DOMParser !== 'undefined';
+  if (!hasDomParser) {
+    const adapted = parseWithMorphAdapter(svgString);
+    if (adapted) return adapted;
+    throw new Error('SVG markup is invalid.');
+  }
+
   const parser = new DOMParser();
   const doc = parser.parseFromString(svgString, 'image/svg+xml');
-  if (doc.querySelector('parsererror')) throw new Error('SVG markup is invalid.');
-  const svg = doc.documentElement.tagName.toLowerCase() === 'svg' ? doc.documentElement : doc.querySelector('svg');
-  if (!svg) throw new Error('No SVG element found.');
+  const hasParseError = Boolean(doc.querySelector('parsererror'));
+  const svg =
+    !hasParseError && doc.documentElement.tagName.toLowerCase() === 'svg'
+      ? doc.documentElement
+      : !hasParseError
+        ? doc.querySelector('svg')
+        : null;
+  if (!svg) {
+    const adapted = parseWithMorphAdapter(svgString);
+    if (adapted) return adapted;
+    throw new Error(hasParseError ? 'SVG markup is invalid.' : 'No SVG element found.');
+  }
 
   const viewBox = svg.getAttribute('viewBox');
   let width = 256;
@@ -257,7 +340,11 @@ export function parseSvg(svgString: string): SvgParseResult {
   }
 
   for (const child of svg.children) walk(child);
-  if (primitives.length === 0) throw new Error('SVG contains no supported vector shapes.');
+  if (primitives.length === 0) {
+    const adapted = parseWithMorphAdapter(svgString);
+    if (adapted) return adapted;
+    throw new Error('SVG contains no supported vector shapes.');
+  }
   return { primitives, width, height, viewBox: { width, height } };
 }
 

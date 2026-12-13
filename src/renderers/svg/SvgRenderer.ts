@@ -16,7 +16,13 @@ import { createRng, rngPick } from '../../generator/prng.js';
 import { getEasing } from '../../utils/easing.js';
 import { resolveGradientColor } from '../../utils/gradient-roles.js';
 import { computeLoopMotion, type LoopMotion, type LoopMotionContext } from '../motion/loops.js';
-import { tileCycleReelFaces } from '../motion/tile-cycle.js';
+import { isMorphLoopActive, resolveBlockMorphStep, tileCycleReelFaces } from '../motion/tile-cycle.js';
+import {
+  evaluateIconMorph,
+  lerpColor,
+  primitivesToMorphShape,
+  type EvaluatedMorphFrame,
+} from '../motion/icon-morph.js';
 import { resolveMotionReveal, type MotionRevealState } from '../motion/recipes.js';
 import { emitBackgroundMaterialSvg } from './background-material.js';
 import { emitMaskOverlaySvg } from './mask-overlay.js';
@@ -75,6 +81,12 @@ export type PreviewBlockPatch = {
   wrapperTransform: string | null;
   innerTransform: string;
   drawOffset: number | null;
+  /** When set, patches the block's live morph DOM layer in place. */
+  morph?: {
+    active: boolean;
+    frame?: EvaluatedMorphFrame;
+    cellBackgroundFill?: string;
+  };
 };
 
 const PHOSPHOR_WEIGHT_STYLES: Record<PhosphorWeight, { useStroke: boolean; useFill: boolean; strokeWidth: number }> = {
@@ -135,9 +147,168 @@ function loopContextForBlock(
 
 function shouldEmitTileCycleReel(animState: AnimationState | undefined, previewDom: boolean): boolean {
   if (animState?.motion?.loop.mode !== 'tile-cycle') return false;
+  if (animState.motion.loop.tileTransition === 'morph') return false;
   if (previewDom) return true;
   const loopProgress = animState.loopProgress ?? animState.progress;
   return loopProgress > 0 && loopProgress < 1;
+}
+
+type BlockMorphResult =
+  | { kind: 'color'; participates: true; active: boolean; fill: string }
+  | { kind: 'shape'; participates: true; active: boolean; frame: EvaluatedMorphFrame | null }
+  | {
+      kind: 'fallback';
+      participates: true;
+      active: true;
+      fromBlock: PatternBlockSpec;
+      toBlock: PatternBlockSpec;
+      transitionT: number;
+    };
+
+function parseViewBoxTuple(viewBox: string | undefined): readonly [number, number, number, number] | undefined {
+  if (!viewBox) return undefined;
+  const nums = viewBox
+    .trim()
+    .split(/[\s,]+/u)
+    .map(Number);
+  if (nums.length === 4 && nums.every(Number.isFinite) && nums[2]! > 0 && nums[3]! > 0) {
+    return [nums[0]!, nums[1]!, nums[2]!, nums[3]!];
+  }
+  return undefined;
+}
+
+function renderBlockPrimitives(
+  block: PatternBlockSpec,
+  rect: { width: number; height: number },
+  palette: SceneSpec['palette'],
+  seed: string,
+  phosphorWeight: PhosphorWeight | undefined,
+  resources: SceneSpec['resources'],
+): { primitives: VectorPrimitive[]; viewBox?: readonly [number, number, number, number]; padded?: boolean } | null {
+  const patternDef = getPatternDefinition(block.patternId, resources);
+  if (!patternDef) return null;
+  const blockRng = createRng(seed + block.id);
+  const primitives = applyPhosphorWeight(
+    patternDef.render({
+      width: rect.width,
+      height: rect.height,
+      variant: block.variant,
+      rotation: block.rotation,
+      colorRoles: block.colorRoles,
+      palette,
+      seed: seed + block.id,
+      rng: blockRng,
+    }),
+    block.patternId,
+    phosphorWeight,
+  );
+  const viewBox = parseViewBoxTuple(patternDef.cssAnimation?.viewBox);
+  return { primitives, viewBox, padded: viewBox ? true : undefined };
+}
+
+function evaluateBlockMorph(
+  block: PatternBlockSpec,
+  rect: { x: number; y: number; width: number; height: number },
+  scene: SceneSpec,
+  animState: AnimationState | undefined,
+  seed: string,
+  phosphorWeight: PhosphorWeight | undefined,
+  resources: SceneSpec['resources'],
+): BlockMorphResult | null {
+  if (!animState?.motion || !isMorphLoopActive(animState.motion.loop)) return null;
+  const progress = animState.loopProgress ?? animState.progress;
+  const step = resolveBlockMorphStep(
+    block,
+    scene,
+    animState.motion.loop,
+    progress,
+    loopContextForBlock(block, { id: block.layerId, zIndex: 0, depth: 0, parallax: 0 }, rect, animState),
+  );
+  if (!step) return null;
+
+  if (block.patternId === 'cell-background') {
+    const fromColor = scene.palette.colors[step.fromBlock.colorRoles.background];
+    const toColor = scene.palette.colors[step.toBlock.colorRoles.background];
+    const fill = step.active ? lerpColor(fromColor, toColor, step.transitionT) : fromColor;
+    return { kind: 'color', participates: true, active: step.active, fill };
+  }
+
+  if (!step.active) {
+    return { kind: 'shape', participates: true, active: false, frame: null };
+  }
+
+  const fromRendered = renderBlockPrimitives(step.fromBlock, rect, scene.palette, seed, phosphorWeight, resources);
+  const toRendered = renderBlockPrimitives(step.toBlock, rect, scene.palette, seed, phosphorWeight, resources);
+  if (!fromRendered || !toRendered) {
+    return {
+      kind: 'fallback',
+      participates: true,
+      active: true,
+      fromBlock: step.fromBlock,
+      toBlock: step.toBlock,
+      transitionT: step.transitionT,
+    };
+  }
+
+  const weightTag = phosphorWeight ?? 'regular';
+  const fromShape = primitivesToMorphShape(fromRendered.primitives, rect, {
+    shapeId: `${step.fromBlock.patternId}:${weightTag}:${step.fromBlock.variant.toFixed(3)}`,
+    explicitViewBox: fromRendered.viewBox,
+    padded: fromRendered.padded,
+  });
+  const toShape = primitivesToMorphShape(toRendered.primitives, rect, {
+    shapeId: `${step.toBlock.patternId}:${weightTag}:${step.toBlock.variant.toFixed(3)}`,
+    explicitViewBox: toRendered.viewBox,
+    padded: toRendered.padded,
+  });
+
+  if (!fromShape || !toShape) {
+    return {
+      kind: 'fallback',
+      participates: true,
+      active: true,
+      fromBlock: step.fromBlock,
+      toBlock: step.toBlock,
+      transitionT: step.transitionT,
+    };
+  }
+
+  const frame = evaluateIconMorph(
+    fromShape,
+    toShape,
+    step.transitionT,
+    rect,
+    animState.motion.loop.morphSpring ?? 'snappy',
+  );
+  if (!frame) {
+    return {
+      kind: 'fallback',
+      participates: true,
+      active: true,
+      fromBlock: step.fromBlock,
+      toBlock: step.toBlock,
+      transitionT: step.transitionT,
+    };
+  }
+
+  return { kind: 'shape', participates: true, active: true, frame };
+}
+
+function renderMorphFrameMarkup(frame: EvaluatedMorphFrame, rect: { width: number; height: number }): string {
+  const parts: string[] = [];
+  if (frame.backgroundFill) {
+    parts.push(
+      `<rect x="0" y="0" width="${rect.width}" height="${rect.height}" fill="${escapeXmlAttribute(frame.backgroundFill)}" />`,
+    );
+  }
+  const fillRuleAttr = frame.fillRule ? ` fill-rule="${frame.fillRule}"` : '';
+  const capAttr = frame.strokeLinecap ? ` stroke-linecap="${frame.strokeLinecap}"` : '';
+  const joinAttr = frame.strokeLinejoin ? ` stroke-linejoin="${frame.strokeLinejoin}"` : '';
+  const opacityAttr = frame.opacity < 0.999 ? ` opacity="${frame.opacity.toFixed(3)}"` : '';
+  parts.push(
+    `<g transform="${frame.transform}"${opacityAttr}><path d="${escapeXmlAttribute(frame.d)}" fill="${escapeXmlAttribute(frame.fill)}"${fillRuleAttr} stroke="${escapeXmlAttribute(frame.stroke)}" stroke-width="${frame.strokeWidth.toFixed(3)}"${capAttr}${joinAttr} /></g>`,
+  );
+  return parts.join('\n');
 }
 
 export function isIconCssMotionEnabled(animState: AnimationState): boolean {
@@ -818,6 +989,22 @@ export function computePreviewBlockPatches(scene: SceneSpec, animState: Animatio
         )
       : undefined;
 
+    const morphResult = evaluateBlockMorph(
+      block,
+      rect,
+      scene,
+      animState,
+      block.renderSeed ?? scene.seed,
+      animState.phosphorWeight,
+      scene.resources,
+    );
+    const morphPatch: PreviewBlockPatch['morph'] =
+      morphResult?.kind === 'color'
+        ? { active: morphResult.active, cellBackgroundFill: morphResult.fill }
+        : morphResult?.kind === 'shape'
+          ? { active: morphResult.active, ...(morphResult.frame ? { frame: morphResult.frame } : {}) }
+          : undefined;
+
     patches.push({
       blockId: block.id,
       clip: clipRectForBlock(block, rect, scene, animState, motionReveal),
@@ -842,6 +1029,7 @@ export function computePreviewBlockPatches(scene: SceneSpec, animState: Animatio
         ),
       }),
       drawOffset: motionReveal?.fillMode === 'draw' && motionReveal.drawOffset > 0 ? motionReveal.drawOffset : null,
+      ...(morphPatch ? { morph: morphPatch } : {}),
     });
   }
 
@@ -984,7 +1172,57 @@ function renderBlock(
     ? ` data-motion-recipe="${motionReveal.recipe}" data-motion-fill="${motionReveal.fillMode}"${motionLoopMode ? ` data-motion-loop="${motionLoopMode}"` : ''}${motionOpacity}${motionTransform}${drawAttrs}`
     : '';
   const blockIdAttr = previewDom ? ` data-block-id="${block.id}"` : '';
-  const cycleAttr = usingReel ? ' data-tile-cycle="1"' : '';
+  const morphResult =
+    scene && animState?.motion
+      ? evaluateBlockMorph(block, rect, scene, animState, seed, phosphorWeight, resources)
+      : null;
+  const cycleAttr = usingReel
+    ? ' data-tile-cycle="1"'
+    : morphResult?.participates && (previewDom || morphResult.active)
+      ? ' data-morph-block="1"'
+      : '';
+
+  if (morphResult && !usingReel) {
+    if (morphResult.kind === 'color') {
+      if (previewDom) {
+        return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${shadowAttr}>\n<rect data-morph-cell-bg="1" x="0" y="0" width="${rect.width}" height="${rect.height}" fill="${escapeXmlAttribute(morphResult.fill)}" />\n</g></g>`;
+      }
+      if (morphResult.active) {
+        return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${shadowAttr}>\n<rect x="0" y="0" width="${rect.width}" height="${rect.height}" fill="${escapeXmlAttribute(morphResult.fill)}" />\n</g></g>`;
+      }
+    } else if (morphResult.kind === 'shape') {
+      if (previewDom) {
+        const face = renderFaceContent(block, rect, palette, seed, phosphorWeight, resources);
+        const activeFrame = morphResult.active ? morphResult.frame : null;
+        const staticDisplay = activeFrame ? ' display="none"' : '';
+        const activeDisplay = activeFrame ? '' : ' display="none"';
+        const bgDisplay = activeFrame?.backgroundFill ? '' : ' display="none"';
+        const bgFill = activeFrame?.backgroundFill ?? 'none';
+        const groupTransform = activeFrame?.transform ?? 'translate(0, 0)';
+        const groupOpacity =
+          activeFrame && activeFrame.opacity < 0.999 ? ` opacity="${activeFrame.opacity.toFixed(3)}"` : '';
+        const pathD = activeFrame?.d ?? '';
+        const pathFill = activeFrame?.fill ?? 'none';
+        const pathFillRule = activeFrame?.fillRule ? ` fill-rule="${activeFrame.fillRule}"` : '';
+        const pathStroke = activeFrame?.stroke ?? 'none';
+        const pathStrokeWidth = activeFrame ? activeFrame.strokeWidth.toFixed(3) : '0';
+        const pathCap = activeFrame?.strokeLinecap ? ` stroke-linecap="${activeFrame.strokeLinecap}"` : '';
+        const pathJoin = activeFrame?.strokeLinejoin ? ` stroke-linejoin="${activeFrame.strokeLinejoin}"` : '';
+        const markup = `<g data-morph-static="1"${staticDisplay}>\n${face.markup}\n</g>\n<g data-morph-active="1"${activeDisplay}>\n<rect data-morph-bg="1" x="0" y="0" width="${rect.width}" height="${rect.height}" fill="${escapeXmlAttribute(bgFill)}"${bgDisplay} />\n<g data-morph-group="1" transform="${groupTransform}"${groupOpacity}><path data-morph-path="1" d="${escapeXmlAttribute(pathD)}" fill="${escapeXmlAttribute(pathFill)}"${pathFillRule} stroke="${escapeXmlAttribute(pathStroke)}" stroke-width="${pathStrokeWidth}"${pathCap}${pathJoin} /></g>\n</g>`;
+        return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${face.dataAttr}${shadowAttr}>\n${markup}\n</g></g>`;
+      }
+      if (morphResult.active && morphResult.frame) {
+        const markup = renderMorphFrameMarkup(morphResult.frame, rect);
+        return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${shadowAttr}>\n${markup}\n</g></g>`;
+      }
+    } else if (morphResult.kind === 'fallback' && !previewDom) {
+      const fromFace = renderFaceContent(morphResult.fromBlock, rect, palette, seed, phosphorWeight, resources);
+      const toFace = renderFaceContent(morphResult.toBlock, rect, palette, seed, phosphorWeight, resources);
+      const t = Math.max(0, Math.min(1, morphResult.transitionT));
+      const markup = `<g opacity="${(1 - t).toFixed(3)}">\n${fromFace.markup}\n</g>\n<g opacity="${t.toFixed(3)}">\n${toFace.markup}\n</g>`;
+      return `<g clip-path="url(#${idPrefix}clip-${block.id})"${blockIdAttr}${motionAttrs}${cycleAttr}><g id="${idPrefix}${block.id}" transform="${blockTransform}"${shadowAttr}>\n${markup}\n</g></g>`;
+    }
+  }
 
   if (!usingReel || !reelFaces) {
     const face = renderFaceContent(block, rect, palette, seed, phosphorWeight, resources);

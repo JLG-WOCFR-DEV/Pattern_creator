@@ -176,10 +176,15 @@ export function computeLoopMotion(
       };
     }
     case 'tile-cycle': {
+      if (config.tileTransition === 'morph') {
+        return { transform: 'translate(0, 0)', opacity: 1 };
+      }
       const offset = tileCycleOffsetY(config, progress, context);
       if (offset === 0) return { transform: 'translate(0, 0)', opacity: 1 };
       return { transform: transformTranslate(0, -offset), opacity: 1 };
     }
+    case 'morph':
+      return { transform: 'translate(0, 0)', opacity: 1 };
     default:
       return { transform: 'translate(0, 0)', opacity: 1 };
   }
