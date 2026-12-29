@@ -38,13 +38,13 @@ A permanent **Generate / Save / Saved / Export** bar remains accessible in every
 - **Variation Lab:** star, rename, search and reopen variants from persistent history. Check the desired variants to export only that selection as PNGs.
 - **Preview context:** assess the artwork behind an editable hero headline, in a square social post or as a repeating background. These views and Flat preview leave the document and downloads unchanged.
 
-Saved creations and variant history have no artificial item cap. Browser storage capacity still applies; failed writes report an error and preserve existing data. Project files are the portable backup. Built-in icon packs must remain available with the app; imported icons are embedded.
+Saved creations and variant history have no artificial item cap. A creation stores its document and a thumbnail, not its SVG, which is rendered again on demand; Saved shows how much browser storage is used. Browser storage capacity still applies; failed writes report an error and preserve existing data. Project files are the portable backup. Built-in icon packs must remain available with the app; imported icons are embedded.
 
 ## Requirements and setup
 
 Node.js **22.12+**, **24.x**, or **26+** is required (Vite 8 and Vitest 5; odd-numbered 23.x/25.x releases are unsupported). Node 24 is the reference environment used for the release candidate; the Mac mini may run 26.x.
 
-Type checking uses **TypeScript 7.1.0-beta**, pinned explicitly because 7.1 is currently a prerelease. Its native compiler runs through the existing `tsc -b` build command. See [the dependency upgrade notes](docs/dependency-upgrade-2026-10.md) for the applied ES2026 typed-array improvement and other relevant 7.1 features.
+Type checking uses **TypeScript 7.0.2**; its native compiler runs through the existing `tsc -b` build command. See [the dependency upgrade notes](docs/dependency-upgrade-2026-10.md).
 
 ```bash
 npm ci
@@ -154,7 +154,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 ### Playwright e2e notes
 
-- On macOS, start or reuse a healthy Portly-managed development or preview server and pass `PLAYWRIGHT_BASE_URL` to Playwright. Tests never start a local server themselves. Only the Linux runner of `.github/workflows/ci.yml` provisions a disposable preview fixture, and that workflow does not run while GitHub Actions is disabled (see below).
+- On macOS, start or reuse a healthy Portly-managed development or preview server and pass `PLAYWRIGHT_BASE_URL` to Playwright. Tests never start a local server themselves.
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `desktop-1920`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
@@ -189,4 +189,4 @@ launchctl load ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
 
 Schedule: 03:30 local time. Reports: `output/local-ci/`. Node must be on PATH for `bash -lc`.
 
-The current release is `1.3.0`.
+The current release is `1.4.0`.

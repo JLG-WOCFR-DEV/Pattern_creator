@@ -1,64 +1,51 @@
 # Changelog
 
-## Unreleased — improvement plan, 2026-11
+## 1.4.0 — 2026-12-29
 
-- `npm run smoke` runs the whole unit suite instead of a hand-maintained list that had dropped 13 of the 71 test files.
-- README, `PRODUCT.md` and `scripts/local-ci.sh` now agree: `.github/workflows/ci.yml` exists, GitHub Actions is disabled on the repository, and the local gate is the reference.
-- Vitest workers start with `--no-experimental-webstorage`, which removes the Node `ExperimentalWarning: localStorage` noise from test runs.
-- Looks come in colour: each look suggests a palette and the matching canvas background, applied in one undo step (Mono stays monochrome). Five neutral palettes were added for the promised moods: Pastel Morning (Dawn), Warm Dusk (Sunset), Fresh Mint (Mint), Ink on Paper (Paper) and Frosted Glass (Glass); Neon uses Night Race. Every new palette reaches WCAG AA for icons (3:1) and text (4.5:1).
-- **Keep current palette** next to the looks keeps your palette while switching looks. It is a local preference, off by default, and separate from the Generate palette lock, which stays on by default. Look thumbnails follow it.
-- A blank profile opens on Dawn with Pastel Morning. Drafts, shared links and project files from 1.3.0 reopen unchanged, covered by fixtures written by the 1.3.0 code. Imported look packs still keep the current palette.
-- With the Generate palette lock off, variations now draw from 14 palettes, so a seed may land on a different palette than in 1.3.0; saved documents are unaffected.
-- Look thumbnails re-render only when their image changes (seed, motifs, icon pack, text, cell edits, or the palette when it is kept). Motion and Craft sliders, Generate locks and, with the toggle off, palette changes no longer trigger any thumbnail work. Renders are cached (48 entries), run one at a time, and a request superseded before it starts is dropped; the previous image stays until the new one is ready. The six collapsed looks render only when **All 12 looks** opens, and reopening the grid is served from cache.
-- Fixed: a look whose palette was already selected now still applies its matching canvas background.
-- **Motion mode** (lot 5, requested on 11 November 2026): every animation setting now lives in one mode next to Create (`M`). A transport docked under the canvas drives both the classic animation and Pixel Motion: back to start, Play/Pause (`Space`), a slider read in seconds, Repeat and Export video. Its duration and frame clock are the exported ones. The inspector has three blocks with one vocabulary — Entrance (None or one of eight recipe cards, Intensity, Fill style, Timing), Loop (None, Drift, Breathe, Rotate, Parallax, Tile cycle) and Pixel sequence (the former floating editor, now inline) — plus a collapsed "Preview only — not exported" block for the seed-change preview and the slideshow. Create keeps one Motion line with Play motion and Edit motion; Appear, the Motion section and Advanced › Motion details are gone. Remix motion moved from Craft to Motion.
-- The canvas is never empty without a reason: when nothing plays and the playhead was not placed by the user, it shows the placed composition. A continuous loop is previewed fully placed, as it is exported; 1.3.0 replayed the entrance inside every loop and showed an empty canvas at 0 %.
-- No control is drawn over the artwork any more: the view options take their own row (a View menu under 480 px) and the canvas facts and undo/zoom dock sit below it. Box assertions cover 390, 768, 1280 and 1920 px in both themes.
-- 1.3.0 animated documents (entrance, repeated entrance, two continuous loops, a Pixel sequence) export identically: fixtures written by the 1.3.0 code pin every 30 fps frame and the animated SVG.
-- Error barriers (lot 3): a crash shows a recovery screen instead of a blank page, with Reload, Download project (from the last valid draft or its recovery copy) and Restore recovery copy (the current draft becomes the recovery copy). The Catalog, Saved creations, Assets, Palettes and Brand surfaces each have their own barrier: a failure there, including a chunk that fails to load, leaves the canvas and the draft untouched, and Try again really reloads the chunk.
-- Two tabs no longer overwrite each other: when another tab saves a different draft, this tab says so and holds its own saves until you choose Load the other tab's version (one undo step brings yours back) or Keep this version (the other tab's draft becomes the recovery copy, and that tab is warned in turn). Saved creations, templates, brand kits, custom palettes and variant history reload when another tab changes them; the custom palette cache no longer writes a stale list back.
-- Saving a draft identical to the stored one no longer rotates the recovery copy, so a reload after Restore recovery copy keeps the version it replaced.
-
-## Unreleased — Pixel Motion, 2026-10/11
-
-- Added Pixel Motion: grid authoring of pixel groups, state sequences with hold, transition, easing and stagger, playback and scrubbing, project and draft persistence (schema 11), and 1080p / 30 fps H.264 MP4 export of the sequence.
-- Added the Tile cycle continuous loop.
-- Fixed classic MP4 export, which an early Pixel Motion build had restricted to pixel sequences.
-- The editor now refuses states, moves, groups and timings that the project schema would truncate or clamp, so every accepted edit survives reload and import. Off-grid pixel coordinates keep a steady pace past the positive edge.
-- Pixel MP4 exports show their duration and stop at 2 minutes with an actionable message.
-- Pixel Motion browser-test outputs are ignored by Git, and the roadmap test no longer overwrites its committed capture.
-
-## Unreleased — audit roadmap, 2026-09-05
-
-- Added a permanent creation bar, real look/saved thumbnails, stable export settings with dimensions and 1×/2× raster scale, live Palette/Brand previews and a compact mobile palette strip.
-- Added self-contained project files, explicit optional logo inclusion, atomic imports, previous-document recovery, and faithful palette/motif resources in saved creations and shared links. Removed automatic eviction of the oldest creation at 25 saves.
-- Added generation locks, persistent variant favorites/names/search/selected PNG export, and per-cell replacement/rotation/pinning with undo/redo and project/share persistence.
-- Added hero, social and repeating-background context previews. Flat preview now affects display only and survives editing-mode switches.
-- Fixed malformed nested look imports, partial hex/name input, mutable palette references, truncated SVG thumbnails, active-tab hover contrast and mobile anchor offsets. Shared preview entry no longer overwrites the recipient’s draft.
-- Simplified entrance/continuous animation controls and improved keyboard access to palettes and editable SVG cells. Local browser-test servers are managed exclusively through Portly; disposable Linux CI fixtures remain automated.
-- Validation evidence and accepted scope: `ROADMAP_IA_EFFORT.md`, `output/roadmap-2026-09-05/`.
-
-## Unreleased
+Documents, shared links and project files from 1.3.0 reopen and export unchanged, covered by fixtures written by the 1.3.0 code.
 
 ### Added
 
-- Sticky Create header keeps the journey in view: **Look → Generate → Export · Craft · Motion · More**. The current block is marked; jumping to More stays on More instead of snapping back to Motion. **Create › Palettes** (or Assets / Brand / Compare) is the crumb elsewhere. Preview Play sits with Motion; Patterns / Saved move to the end so they no longer split the recipe.
-- Create shows six featured looks (Hero, Tile, Dawn, Neon, Sunset, Paper). **All 12 looks** reveals the rest.
-- Create splits **Pack** (Still / Live icons) from **Appear** (Instant / Stagger). Instant places the grid at once; Stagger still uses the Motion reveal recipe. Looks keep the user's Appear choice.
-- Gradient overlay uses a Figma-style ramp: drag stops on the bar, click to add a color, + / − to add or remove (2–6 stops).
+- **Looks come in colour.** Each look suggests a palette and the matching canvas background, applied in one undo step (Mono stays monochrome). Five neutral palettes were added: Pastel Morning (Dawn), Warm Dusk (Sunset), Fresh Mint (Mint), Ink on Paper (Paper) and Frosted Glass (Glass); Neon uses Night Race. Each reaches WCAG AA for icons (3:1) and text (4.5:1). A blank profile opens on Dawn. **Keep current palette** next to the looks is a local preference, off by default and separate from the Generate palette lock.
+- **Motion mode** (`M`). Every animation setting lives in one mode next to Create, with a transport docked under the canvas for both the classic animation and Pixel Motion: back to start, Play/Pause (`Space`), a slider read in seconds, Repeat and Export video. The inspector has three blocks: Entrance, Loop and Pixel sequence, plus a collapsed "Preview only — not exported" block. Create keeps one Motion line.
+- **Pixel Motion.** Draw pixel groups on the grid, sequence states with hold, transition, easing and stagger, play and scrub them, and export 1080p / 30 fps H.264 MP4 up to 2 minutes. Schema 11.
+- **Tile cycle** and **Morph** continuous loops. Morph turns icons into one another with snappy, smooth or bouncy springs; Tile cycle can wipe or morph. Motifs that cannot morph crossfade.
+- **Recovery.** A crash shows a recovery screen (Reload, Download project, Restore recovery copy) instead of a blank page. Catalog, Saved creations, Assets, Palettes and Brand each have their own barrier, so a failing panel leaves the canvas and the draft untouched.
+- **Two tabs no longer overwrite each other.** A tab whose draft changed elsewhere says so and holds its saves until you choose a version. Saved creations, templates, brand kits, custom palettes and variant history reload when another tab changes them.
+- **Permanent Generate / Save / Saved / Export bar**, with real dimensions, 1×/2× raster scale and export progress.
+- **Self-contained project files** with palette and imported motifs, optional logo, atomic import and recovery of the previous document. Saved creations and shared links embed the same resources.
+- Generation locks (format, palette, motifs, placement); per-cell replacement, rotation and pinning; persistent variant favorites, names, search and selected PNG export; hero, social and repeating-background previews.
+- Create header trail **Look → Generate → Export**, six featured looks with **All 12 looks**, a Still / Live icon pack choice, and a gradient ramp with draggable stops.
+- SVG import accepts Iconify fragments, ellipses and bare path data, still sanitized.
+- Saved creations shows how much browser storage is used.
+
+### Changed
+
+- **Saved creations take about ten times less space.** A creation no longer stores its full SVG next to the document that renders it. On the dense Tile look, 1.3.0 filled the browser after about 15 creations; the same 15 now use a tenth of that space. Creations from earlier versions are lightened when Saved opens or when you save, only if their document renders exactly the same SVG; otherwise they are left as they are.
+- Look thumbnails are cached, render one at a time and only when their image changes. The six collapsed looks render only when **All 12 looks** opens.
+- With the Generate palette lock off, variations draw from 14 palettes, so a seed may land on a different palette than in 1.3.0. Saved documents are unaffected.
+- The canvas shows the placed composition when nothing plays, and continuous loops preview fully placed, as they are exported. No control is drawn over the artwork any more.
+- PNG, WebP, video, comparator and Brand Kit exports can be cancelled and release their resources; their engines load on demand.
+- Saved creations are no longer evicted at 25 items.
+- The quality gate is local only: the GitHub Actions workflow is gone and `npm run smoke` runs the whole unit suite. Oxfmt replaces dprint; TypeScript 7.0.2, Effect 4.1.7.
 
 ### Fixed
 
-- Native color pickers no longer receive 8-digit look shadow hex (`#00000026`), which spammed console warnings on every Play frame.
-- Starter templates no longer share one `Date.now()` id, so Advanced Templates stops warning about duplicate React keys.
-- Shared configurations, imported icons, stored gallery SVGs, custom palette colors, and renderer attributes are validated or escaped before SVG injection; a restrictive CSP adds a second boundary.
-- Canvas dimensions are authoritative across generation, persistence, share links, and every export; non-uniform grid and manual text fields survive round trips.
-- Custom palettes regenerate the live scene, imported icon deletion updates the runtime registry, and exports regenerate from the latest committed configuration.
-- Pattern bulk toggles and uniform-grid changes use one history/persistence commit instead of hundreds of intermediate writes.
-- Compare focus, look roving focus, gradient sliders, Palette Editor labels, SVG import controls, 200% zoom panning, mobile target sizes, and 1280px palette overflow are corrected.
-- Gallery and Catalog lazy chunks stay unloaded until opened; animation playback no longer drives the entire Create sidebar at frame rate.
-- Playwright now covers the production bundle at 390, 768, desktop, and 1920 widths; GitHub Actions runs the quality and browser release gates.
-- `lint:all` is now a usable zero-warning correctness gate; noisy complexity and generated-asset advice remains available through `lint:advisory`.
+- A WebM recording that captured no frame now reports a failure instead of downloading an empty video.
+- Saving or deleting a creation no longer drops stored entries this version cannot read.
+- The Pixel Motion editor refuses edits the project schema would truncate, so every accepted edit survives reload and import.
+- Shared configurations, imported icons, stored SVGs, palette colors and renderer attributes are validated or escaped before SVG injection; a restrictive CSP adds a second boundary.
+- Canvas dimensions are authoritative across generation, persistence, links and exports; non-uniform grids and manual text fields survive round trips.
+- Malformed look imports, partial hex or name input, mutable palette references and truncated SVG thumbnails no longer corrupt the document. Opening a shared preview no longer overwrites the recipient's draft.
+- Custom palettes regenerate the live scene, deleting an imported icon updates the registry, and exports use the latest committed configuration.
+- Bulk pattern toggles and uniform-grid changes make one history entry instead of hundreds of writes.
+- Keyboard access, focus, labels, hover contrast, mobile anchors and target sizes were corrected in Compare, looks, palettes, sliders and SVG import.
+
+### Known limitations
+
+- Creations saved before September 2026 may keep their stored SVG, because it was captured from the live preview rather than from the final composition.
+- Only Chromium is tested. Safari and Firefox are planned in `ROADMAP.md`.
+- WebM records in real time: keep the tab active, and prefer MP4 on a busy computer.
 
 ## 1.3.0 — 2026-08-13
 

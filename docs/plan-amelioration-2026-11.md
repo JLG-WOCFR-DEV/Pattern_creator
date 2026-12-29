@@ -1,5 +1,7 @@
 # Plan d'amélioration — novembre 2026
 
+> Lots 0, 1, 2, 3, 5 et 9 livrés en 1.4.0. La suite est dans [`ROADMAP.md`](../ROADMAP.md).
+
 Établi le 10 novembre 2026 sur `main` (`3be7f81`), version 1.3.0, schéma 11. Exécution prévue avec Claude Opus, un lot par commit.
 
 ## État de départ

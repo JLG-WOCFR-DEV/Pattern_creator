@@ -54,9 +54,9 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Historique de variantes persistant : favoris, noms, recherche, reprise et export de sélection.
 - Aperçus hero avec texte, social et répétition ; Flat preview et contextes ne modifient pas le document exporté.
 - Résilience : barrière d’erreur à la racine (recharger, télécharger le projet depuis le dernier brouillon valide, restaurer la copie de récupération) et autour de chaque surface chargée à la demande (Catalog, Saved, Assets, Palettes, Brand). Deux onglets sur le même brouillon : l’onglet qui reçoit une modification prévient et suspend ses sauvegardes jusqu’au choix de l’utilisateur ; aucun écrasement silencieux. Galerie, templates, brand kits, palettes et historique de variantes se rechargent quand un autre onglet les modifie.
-- Sauvegardes sans éviction automatique au 25e élément. Limite réelle : capacité de stockage du navigateur ; fichier de projet pour la copie portable.
+- Sauvegardes sans éviction automatique au 25e élément. Chaque création garde son document et une miniature, pas son SVG, recalculé à la demande ; Saved affiche l'espace utilisé. Limite réelle : capacité de stockage du navigateur ; fichier de projet pour la copie portable.
 - Terminologie : Looks = directions visuelles ; Templates = réglages réutilisables ; Saved = créations complètes ; Variant history = essais de comparaison conservés.
-- Roadmap opérationnelle et preuves de cette intervention : `ROADMAP_IA_EFFORT.md` et `output/roadmap-2026-09-05/`.
+- Roadmap et preuves de cette intervention : `docs/archive/ROADMAP_IA_EFFORT.md` et `output/roadmap-2026-09-05/`.
 
 ## Pixel Motion — octobre 2026
 
@@ -78,7 +78,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 ## Evidence on Hand
 
 - Application fonctionnelle et tests dans `src/`.
-- Roadmap d'exécution dans `ROADMAP_V1.3.md` (opérationnelle) et `ROADMAP_AGENT_EFFORT.md` (historique).
+- Roadmap en cours dans `ROADMAP.md` ; roadmaps terminées dans `docs/archive/`.
 - Audit UX dans `.impeccable/critique/2026-08-09T12-10-07Z__src-app-app-tsx.md`.
 - Aucun logo, témoignage, client, benchmark externe ou identité de marque définitive n'est fourni ; ces éléments ne doivent pas être fabriqués.
 
@@ -90,12 +90,13 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 4. Garder la puissance avancée contextuelle plutôt qu'omniprésente.
 5. Préférer les conventions familières et accessibles aux effets de style gratuits.
 
-## Known limits (1.3.0)
+## Known limits (1.4.0)
 
 - Qualité = contrôle local sur le Mac mini (`npm run check`, `npm run local-ci`). Il n'y a plus de workflow GitHub Actions (`.github/workflows/ci.yml` a été supprimé en décembre 2026) et Actions est désactivé sur le dépôt : aucune vérification ne tourne au push.
 - Launchd nightly et `core.hooksPath` restent une activation humaine.
 - Baselines `e2e/__screenshots__/` à rejouer sur le même Chrome/GPU que le nightly (`npm run screenshots`).
 - Preview Play utilise un DOM SVG stable ; revue visuelle jank / coutures / ItsHover encore utile.
+- Seul Chromium est testé ; Safari et Firefox sont prévus dans `ROADMAP.md`.
 - GIF, Motion Director scene-to-scene, i18n, et backend restent hors périmètre.
 
 ## Accessibility & Inclusion
