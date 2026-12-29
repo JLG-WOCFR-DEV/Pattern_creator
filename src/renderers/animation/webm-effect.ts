@@ -18,6 +18,15 @@ import {
 } from './video-export-effect.js';
 import type { VideoExportOptions } from './video-export-types.js';
 
+/** Matroska Cluster ID: every WebM frame lives in a cluster, and a header alone has none. */
+const CLUSTER_ID = [0x1f, 0x43, 0xb6, 0x75] as const;
+
+/** A starved encoder can stop with a valid header and no frame, which plays as an empty video. */
+async function hasRecordedFrames(blob: Blob): Promise<boolean> {
+  const head = new Uint8Array(await blob.slice(0, 65_536).arrayBuffer());
+  return head.some((_, index) => CLUSTER_ID.every((byte, offset) => head[index + offset] === byte));
+}
+
 /** MediaRecorder supplies timestamps, so capture remains real-time. Effect owns its entire lifetime. */
 export function createWebMExport(
   animation: RenderedAnimation,
@@ -156,6 +165,13 @@ export function createWebMExport(
           try: () => {
             if (chunks.length === 0) throw new Error('The browser produced an empty WebM recording.');
             return new Blob(chunks, { type: codec.mimeType });
+          },
+          catch: (cause) => new VideoExportEncodingError('webm', 'output', cause),
+        });
+        yield* Effect.tryPromise({
+          try: async () => {
+            if (!(await hasRecordedFrames(blob)))
+              throw new Error('The browser recorded no frames. Close other heavy tabs and try again.');
           },
           catch: (cause) => new VideoExportEncodingError('webm', 'output', cause),
         });

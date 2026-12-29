@@ -45,7 +45,10 @@ const browser = {
   stopThrows: false,
   emitStop: true,
   empty: false,
+  headerOnly: false,
 };
+/** Matroska Cluster ID: the smallest recording that contains frames. */
+const CLUSTER = new Uint8Array([0x1f, 0x43, 0xb6, 0x75]);
 const recorders: TestRecorder[] = [];
 class TestRecorder extends EventTarget {
   state = 'inactive';
@@ -78,7 +81,9 @@ class TestRecorder extends EventTarget {
     if (browser.emitStop)
       queueMicrotask(() => {
         const data = new Event('dataavailable');
-        Object.defineProperty(data, 'data', { value: new Blob(browser.empty ? [] : ['webm']) });
+        Object.defineProperty(data, 'data', {
+          value: new Blob(browser.empty ? [] : [browser.headerOnly ? 'header' : CLUSTER]),
+        });
         this.dispatchEvent(data);
         this.dispatchEvent(new Event('stop'));
       });
@@ -98,6 +103,7 @@ beforeEach(() => {
   browser.stopThrows = false;
   browser.emitStop = true;
   browser.empty = false;
+  browser.headerOnly = false;
   recorders.length = 0;
   vi.stubGlobal(
     'Image',
@@ -356,7 +362,7 @@ describe('WebM Effect resource ownership', () => {
     expect(recorders.at(-1)?.listeners.size).toBe(0);
     expectReleased();
   });
-  it.each(['context', 'videoTrack', 'recorder', 'start', 'decode', 'draw', 'stop', 'empty'] as const)(
+  it.each(['context', 'videoTrack', 'recorder', 'start', 'decode', 'draw', 'stop', 'empty', 'headerOnly'] as const)(
     'cleans up after %s failure with a typed error',
     async (failure) => {
       if (failure === 'context') browser.context = false;
@@ -370,6 +376,7 @@ describe('WebM Effect resource ownership', () => {
         });
       if (failure === 'stop') browser.stopThrows = true;
       if (failure === 'empty') browser.empty = true;
+      if (failure === 'headerOnly') browser.headerOnly = true;
       const tags = {
         context: 'VideoExportCapabilityError',
         videoTrack: 'VideoExportCapabilityError',
@@ -379,6 +386,7 @@ describe('WebM Effect resource ownership', () => {
         draw: 'VideoExportRenderError',
         stop: 'VideoExportEncodingError',
         empty: 'VideoExportEncodingError',
+        headerOnly: 'VideoExportEncodingError',
       };
       await expect(recordAnimationWebMEffect(animation)).rejects.toMatchObject({ _tag: tags[failure], format: 'webm' });
       expect(browser.trackStop).toHaveBeenCalledTimes(failure === 'context' ? 0 : 1);

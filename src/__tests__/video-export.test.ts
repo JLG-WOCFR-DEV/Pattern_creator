@@ -155,7 +155,7 @@ class TestRecorder extends EventTarget {
     recording.stop();
     queueMicrotask(() => {
       const data = new Event('dataavailable');
-      Object.defineProperty(data, 'data', { value: new Blob(['video']) });
+      Object.defineProperty(data, 'data', { value: new Blob([new Uint8Array([0x1f, 0x43, 0xb6, 0x75])]) });
       this.dispatchEvent(data);
       this.dispatchEvent(new Event('stop'));
     });
