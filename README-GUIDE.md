@@ -35,10 +35,10 @@ A permanent **Generate / Save / Saved / Export** bar remains accessible in every
 - **Project file:** export `.pattern.json` with settings, palette and imported motifs, then use **Open project file…** to continue elsewhere. The preview logo is optional and included only by checking its export option; it remains a session preview after import. Invalid imports leave the current creation untouched. A previous valid local document is kept for automatic recovery.
 - **Keep when generating:** lock format, palette, motif selection or placement. Placement retains motif and text rectangles and requires the current format. Generate and Compare respect these locks.
 - **Edit cells:** select a motif directly or by row/column, replace it, rotate it, or pin it across generations. Undo/redo, project files, saved creations and share links retain these edits. A pinned cell remains inside the grid even when the format varies.
-- **Variation Lab:** star, rename, search and reopen variants from persistent history. Check the desired variants to export only that selection as PNGs.
+- **Variation Lab:** star, rename, search and reopen variants from persistent history. Check the desired variants to export only that selection as PNGs. The last 40 variants are kept automatically; starred, renamed and selected ones never leave on their own. **Clear unstarred** removes the others, with Undo.
 - **Preview context:** assess the artwork behind an editable hero headline, in a square social post or as a repeating background. These views and Flat preview leave the document and downloads unchanged.
 
-Saved creations and variant history have no artificial item cap. A creation stores its document and a thumbnail, not its SVG, which is rendered again on demand; Saved shows how much browser storage is used. Browser storage capacity still applies; failed writes report an error and preserve existing data. Project files are the portable backup. Built-in icon packs must remain available with the app; imported icons are embedded.
+Saved creations have no artificial item cap. A creation stores its document and a thumbnail, not its SVG, which is rendered again on demand; Saved shows how much browser storage is used. Browser storage capacity still applies; failed writes report an error and preserve existing data. Project files are the portable backup. Built-in icon packs must remain available with the app; imported icons are embedded.
 
 ## Requirements and setup
 

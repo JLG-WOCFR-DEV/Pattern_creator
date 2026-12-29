@@ -15,6 +15,10 @@ export function VariantHistory({
   onChoose,
   onExport,
   exporting,
+  disposable,
+  cleared,
+  onClear,
+  onUndoClear,
 }: {
   records: SavedVariant[];
   selected: Set<string>;
@@ -24,6 +28,12 @@ export function VariantHistory({
   onChoose: (config: GeneratorConfig) => void;
   onExport: () => void;
   exporting: boolean;
+  /** Records neither starred, renamed nor selected. */
+  disposable: number;
+  /** Records removed by the last clear, while it can still be undone. */
+  cleared: number;
+  onClear: () => void;
+  onUndoClear: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -51,7 +61,22 @@ export function VariantHistory({
         <Button {...stylex.props(buttonStyles.base)} onClick={onExport} disabled={!selected.size || exporting}>
           Export selected ({selected.size})
         </Button>
+        {disposable > 0 && (
+          <Button {...stylex.props(buttonStyles.base)} onClick={onClear}>
+            Clear unstarred ({disposable})
+          </Button>
+        )}
       </div>
+      {cleared > 0 && (
+        <div role="status" {...stylex.props(studioStyles.group)}>
+          <span {...stylex.props(studioStyles.hint)}>
+            Removed {cleared} unstarred variant{cleared > 1 ? 's' : ''}.
+          </span>
+          <Button {...stylex.props(buttonStyles.base)} onClick={onUndoClear}>
+            Undo
+          </Button>
+        </div>
+      )}
       {!visible.length && (
         <p {...stylex.props(studioStyles.hint)}>No variants match. Try another name or show all variants.</p>
       )}

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Compare no longer fills the browser.** The history keeps the last 40 variants recorded automatically. Variants you star, rename or select for export are never removed automatically, and neither is anything recorded by 1.4.0 or earlier.
+- **Clear unstarred** empties the rest of the variant history on request, with Undo.
+
 ## 1.4.0 — 2026-12-29
 
 Documents, shared links and project files from 1.3.0 reopen and export unchanged, covered by fixtures written by the 1.3.0 code.

@@ -7,6 +7,10 @@ Mise à jour le 29 décembre 2026 pour la version 1.4.0. Elle reprend les lots e
 - **R1 — Version 1.4.0** : looks en couleur, mode Motion, Pixel Motion, reprise après plantage et protection entre onglets, avec changelog et documents alignés.
 - **R2 — Sauvegardes plus légères** : le SVG n'est plus stocké avec chaque création. Avec le look Tile, la 1.3.0 saturait après 14 à 15 créations ; les 15 mêmes passent de 5,12 à 0,54 million de caractères.
 
+## Prêt pour la 1.5.0
+
+- **R9 — Historique de variantes allégé** : Compare garde les 40 dernières variantes automatiques. Favorites, variantes renommées et historique des versions précédentes ne sont jamais retirés sans demande.
+
 ## Ordre proposé
 
 Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
@@ -16,9 +20,8 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 | 1     | R3 — Variantes vraiment différentes | Voit quatre pistes, pas quatre fois la même  | M      | 1.5.0   |
 | 2     | R4 — Safari et Firefox              | L'app et ses exports marchent hors Chrome    | M      | 1.5.0   |
 | 3     | R5 — Démarrage plus léger           | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
-| 4     | R9 — Historique de variantes allégé | Compare sans remplir son navigateur          | S      | 1.5.0   |
-| 5     | R6 — Pixel Motion complet           | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
-| 6     | R7 — Stockage IndexedDB             | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
+| 4     | R6 — Pixel Motion complet           | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
+| 5     | R7 — Stockage IndexedDB             | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
 | —     | R8 — Couleurs depuis une image      | Part d'une image d'inspiration               | S/M    | Option  |
 
 ## R3 — Variantes vraiment différentes (M)
@@ -72,15 +75,6 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 Déposer une image et en tirer une palette modifiable, localement et par simple regroupement de couleurs. L'image n'est ni envoyée ni enregistrée. À lancer seulement si le besoin se confirme.
 
 **Terminé quand** : la même image donne la même palette, et les contrastes insuffisants sont signalés avant application.
-
-## R9 — Historique de variantes allégé (S)
-
-**Constat.** Chaque passage dans Compare enregistre automatiquement quatre documents complets, d'environ 12 000 caractères chacun. Une centaine de passages suffit donc à remplir le stockage partagé avec les créations.
-
-- Garder toutes les favorites, et ne conserver les autres qu'en nombre limité, ou sous forme de graine et d'écarts avec le document de départ.
-- Prévenir avant tout nettoyage d'un historique existant.
-
-**Terminé quand** : 200 passages dans Compare laissent la place d'enregistrer des créations, et aucune favorite n'est perdue.
 
 ## Règles communes
 

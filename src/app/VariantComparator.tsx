@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
@@ -17,9 +17,13 @@ import { DEFAULT_CONFIG } from './app-config.js';
 import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { generateVariation } from '../generator/variation.js';
 import {
+  AUTO_VARIANT_LIMIT,
   deleteSavedVariant,
+  deleteSavedVariants,
+  isDisposableVariant,
   loadVariantHistory,
   rememberVariants,
+  restoreSavedVariants,
   updateSavedVariant,
   variantKey,
   type SavedVariant,
@@ -62,6 +66,10 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
   const [records, setRecords] = useState(() => loadVariantHistory(DEFAULT_CONFIG));
   useCollectionRefresh('variants', () => setRecords(loadVariantHistory(DEFAULT_CONFIG)));
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [cleared, setCleared] = useState<{ previous: SavedVariant[]; count: number } | null>(null);
+  const remember = useEffectEvent((items: { config: GeneratorConfig; label: string }[]) =>
+    rememberVariants(items, DEFAULT_CONFIG, selected),
+  );
   const comparisonBase = useMemo(
     () => (round ? generateVariation(config, `${config.seed}-set${round}`) : config),
     [config, round],
@@ -76,7 +84,7 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
     let cancelled = false;
     void ensureIconPacksForConfig(comparisonBase).then(() => {
       if (cancelled) return;
-      const next = rememberVariants(createComparisonVariants(comparisonBase, mode), DEFAULT_CONFIG);
+      const next = remember(createComparisonVariants(comparisonBase, mode));
       if (next) setRecords(next);
       else onStatus?.('Variant history could not be saved. Download your favorites to keep them.');
     });
@@ -94,7 +102,7 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
     const id = variantKey(variant);
     if (
       !records.some((record) => record.id === id) &&
-      !rememberVariants([{ config: variant, label }], DEFAULT_CONFIG)
+      !rememberVariants([{ config: variant, label }], DEFAULT_CONFIG, selected)
     ) {
       onStatus?.('Variant could not be saved.');
       return;
@@ -148,7 +156,9 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
         <Button {...stylex.props(buttonStyles.base)} onClick={() => setRound((value) => value + 1)}>
           New set
         </Button>
-        <span {...stylex.props(studioStyles.hint)}>Sets stay in your history. Star the ones you want to keep.</span>
+        <span {...stylex.props(studioStyles.hint)}>
+          The last {AUTO_VARIANT_LIMIT} variants stay in your history. Star or rename the ones you want to keep.
+        </span>
       </div>
       {mode === 'visual' && (
         <p {...stylex.props(workspaceStyles.compareHint)}>
@@ -196,6 +206,29 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
           }
           setRecords(next);
           setSelected((previous) => new Set([...previous].filter((value) => value !== id)));
+        }}
+        disposable={records.filter((record) => isDisposableVariant(record) && !selected.has(record.id)).length}
+        cleared={cleared?.count ?? 0}
+        onClear={() => {
+          const ids = records.flatMap((record) =>
+            isDisposableVariant(record) && !selected.has(record.id) ? [record.id] : [],
+          );
+          const result = deleteSavedVariants(new Set(ids), DEFAULT_CONFIG);
+          if (!result) {
+            onStatus?.('Variants could not be removed.');
+            return;
+          }
+          setRecords(result.history);
+          setCleared({ previous: result.previous, count: ids.length });
+        }}
+        onUndoClear={() => {
+          const next = cleared && restoreSavedVariants(cleared.previous, DEFAULT_CONFIG);
+          if (!next) {
+            onStatus?.('Variants could not be restored.');
+            return;
+          }
+          setRecords(next);
+          setCleared(null);
         }}
         onExport={() => {
           void handleExportAllPng(records.filter((record) => selected.has(record.id)));

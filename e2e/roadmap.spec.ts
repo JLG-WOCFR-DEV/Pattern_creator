@@ -150,6 +150,16 @@ test('variant favorite, name, search and selected export survive reload', async 
   await page.getByRole('checkbox', { name: 'Favorites only' }).check();
   await page.getByRole('searchbox', { name: 'Search variant history' }).fill('My favorite');
   await expect(page.getByRole('textbox', { name: 'Rename My favorite creation' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search variant history' }).fill('');
+  await page.getByRole('checkbox', { name: 'Favorites only' }).uncheck();
+  const names = page.getByRole('textbox', { name: /^Rename/ });
+  const total = await names.count();
+  expect(total).toBeGreaterThan(1);
+  await page.getByRole('button', { name: `Clear unstarred (${total - 1})` }).click();
+  await expect(names).toHaveCount(1);
+  await expect(page.getByRole('textbox', { name: 'Rename My favorite creation' })).toBeVisible();
+  await page.getByRole('status').getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(names).toHaveCount(total);
   await page.getByRole('checkbox', { name: 'Select My favorite creation for export' }).check();
   await expectDownload(page, () => page.getByRole('button', { name: 'Export selected (1)' }).click(), {
     contentTypeIncludes: 'png',
