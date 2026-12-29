@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentProps, type SetStateAction } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
-import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 import { appStyles, buttonStyles } from '../styles/components.stylex';
 import { lightTheme } from '../styles/theme.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
@@ -9,8 +8,7 @@ import { clearShareViewQuery, clearUrlHash, isShareViewMode } from '../templates
 import { DEFAULT_CONFIG } from './app-config.js';
 import { preferredAnimatedFormat, StudioActions, type ExportFormat } from './StudioActions.js';
 import { studioStyles } from '../styles/studio.stylex';
-import { createGalleryThumbnail, saveSnapshot } from '../templates/gallery-manager.js';
-import { generateSceneWithPacks } from './icon-pack-runtime.js';
+import { saveCreation } from './saved-creations.js';
 import { flattenLook } from './look-flat.js';
 import { useCreationPreview } from './hooks/useCreationPreview.js';
 import { saveConfig, wasConfigRecovered } from '../templates/config-persistence.js';
@@ -269,9 +267,7 @@ function WorkspaceApp() {
           onSave={async () => {
             try {
               const config = state.configRef.current;
-              const svg = renderSettledExportSvg(await generateSceneWithPacks(config), config);
-              const thumb = await createGalleryThumbnail(svg);
-              const saved = saveSnapshot(`Creation ${config.seed}`, config, svg, DEFAULT_CONFIG, undefined, thumb);
+              const saved = await saveCreation(`Creation ${config.seed}`, config);
               workspace.setStatusMessage(
                 saved
                   ? 'Creation saved. Find it in Saved.'

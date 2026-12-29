@@ -10,6 +10,10 @@ export type GallerySnapshot = {
   name: string;
   createdAt: number;
   config: GeneratorConfig;
+  /**
+   * Empty for current saves: the artwork is rendered from `config`. Only older
+   * entries whose document no longer reproduces their SVG still carry it.
+   */
   svg: string;
   thumb: string;
   /** Soft tags for filter (legacy snapshots get tags inferred on load). */
@@ -82,13 +86,13 @@ export async function createGalleryThumbnail(svg: string): Promise<string> {
 function normalizeSnapshot(value: unknown, defaults: GeneratorConfig): GallerySnapshot | null {
   if (!value || typeof value !== 'object') return null;
   const raw = value as Partial<GallerySnapshot>;
-  if (typeof raw.id !== 'string' || typeof raw.name !== 'string' || typeof raw.svg !== 'string') return null;
+  if (typeof raw.id !== 'string' || typeof raw.name !== 'string') return null;
   if (!raw.config || typeof raw.config !== 'object') return null;
   const config = normalizeConfig(unwrapConfig(raw.config), defaults);
   if (!config) return null;
   const tags = normalizeGalleryTags(raw.tags);
-  const svg = isSafeSvgMarkup(raw.svg) ? raw.svg : fallbackGalleryThumb();
-  const thumb = isRasterThumbnail(raw.thumb) ? raw.thumb : compressGalleryThumb(svg, raw.id);
+  const svg = isSafeSvgMarkup(raw.svg) ? raw.svg : '';
+  const thumb = isRasterThumbnail(raw.thumb) ? raw.thumb : compressGalleryThumb(svg || String(raw.thumb), raw.id);
   return {
     id: raw.id,
     name: raw.name,
@@ -100,21 +104,27 @@ function normalizeSnapshot(value: unknown, defaults: GeneratorConfig): GallerySn
   };
 }
 
-export function loadGallery(defaults: GeneratorConfig): GallerySnapshot[] {
+/** Entries exactly as stored, so a write never drops one this version cannot read. */
+function readStoredGallery(): unknown[] {
   try {
-    const data = safeStorageGet(STORAGE_KEY);
-    if (!data) return [];
-    const parsed = JSON.parse(data);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .map((item) => normalizeSnapshot(item, defaults))
-      .filter((item): item is GallerySnapshot => item !== null);
+    const parsed: unknown = JSON.parse(safeStorageGet(STORAGE_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-function writeGallery(next: GallerySnapshot[]): boolean {
+function hasId(entry: unknown, id: string): boolean {
+  return typeof entry === 'object' && entry !== null && 'id' in entry && entry.id === id;
+}
+
+export function loadGallery(defaults: GeneratorConfig): GallerySnapshot[] {
+  return readStoredGallery()
+    .map((item) => normalizeSnapshot(item, defaults))
+    .filter((item): item is GallerySnapshot => item !== null);
+}
+
+function writeGallery(next: unknown[]): boolean {
   const result = safeStorageSet(STORAGE_KEY, JSON.stringify(next));
   if (!result.ok) {
     reportPersistFailure(result);
@@ -123,6 +133,11 @@ function writeGallery(next: GallerySnapshot[]): boolean {
   return true;
 }
 
+/**
+ * Saves the document and its thumbnail. `svg` validates the artwork and backs
+ * the thumbnail when no raster one is available; it is not stored, because
+ * `config` embeds its palette and motifs and renders the same SVG again.
+ */
 export function saveSnapshot(
   name: string,
   config: GeneratorConfig,
@@ -132,38 +147,80 @@ export function saveSnapshot(
   thumb?: string,
 ): GallerySnapshot | null {
   if (!isSafeSvgMarkup(svg)) return null;
-  const gallery = loadGallery(defaults);
   const now = Date.now();
   const id = `snap-${now}-${Math.random().toString(36).slice(2, 10)}`;
+  const stored = readStoredGallery();
   const snap: GallerySnapshot = {
     id,
-    name: name || `Pattern ${gallery.length + 1}`,
+    name: name || `Pattern ${loadGallery(defaults).length + 1}`,
     createdAt: now,
     config: captureDocument(config),
-    svg,
+    // Kept as an empty string: 1.3.0 ignores entries without the field.
+    svg: '',
     thumb: isRasterThumbnail(thumb) ? thumb : compressGalleryThumb(svg, id),
     tags: tags && tags.length > 0 ? [...tags] : inferGalleryTags(config),
   };
-  const next = [snap, ...gallery];
-  return writeGallery(next) ? snap : null;
+  return writeGallery([snap, ...stored]) ? snap : null;
 }
 
 export function deleteSnapshot(id: string, defaults: GeneratorConfig): GallerySnapshot | null {
-  const gallery = loadGallery(defaults);
-  const removed = gallery.find((snapshot) => snapshot.id === id) ?? null;
+  const removed = loadGallery(defaults).find((snapshot) => snapshot.id === id) ?? null;
   if (!removed) return null;
-  return writeGallery(gallery.filter((snapshot) => snapshot.id !== id)) ? removed : null;
+  return writeGallery(readStoredGallery().filter((entry) => !hasId(entry, id))) ? removed : null;
 }
 
 export function restoreSnapshot(snapshot: GallerySnapshot, defaults: GeneratorConfig): GallerySnapshot | null {
-  const gallery = loadGallery(defaults);
-  if (gallery.some((item) => item.id === snapshot.id)) {
-    return snapshot;
-  }
+  const stored = readStoredGallery();
+  if (stored.some((entry) => hasId(entry, snapshot.id))) return snapshot;
   const normalized = normalizeSnapshot(snapshot, defaults) ?? {
     ...snapshot,
     tags: snapshot.tags?.length ? snapshot.tags : inferGalleryTags(snapshot.config),
   };
-  const next = [normalized, ...gallery];
-  return writeGallery(next) ? normalized : null;
+  return writeGallery([normalized, ...stored]) ? normalized : null;
+}
+
+export type GalleryRenderer = {
+  /** The settled export of a document, as `saveSnapshot` receives it. */
+  render: (config: GeneratorConfig) => Promise<string>;
+  thumbnail: (svg: string) => Promise<string>;
+};
+
+/** Entries already found not to reproduce, so each is rendered once per session. */
+const keptSvgIds = new Set<string>();
+
+/**
+ * Removes the SVG that versions up to 1.3.0 stored with each creation, only
+ * when the saved document renders exactly the same SVG again. Everything else
+ * is left untouched. All rendering happens first; the gallery is then re-read
+ * and replaced in one write, so an interruption or a failure changes nothing
+ * and creations added meanwhile are kept. Returns the number of lightened entries.
+ */
+export async function lightenGallery(defaults: GeneratorConfig, renderer: GalleryRenderer): Promise<number> {
+  const heavy = loadGallery(defaults).filter((snapshot) => snapshot.svg && !keptSvgIds.has(snapshot.id));
+  const verified = new Map<string, { svg: string; thumb: string }>();
+  for (const { id, config, svg, thumb } of heavy) {
+    try {
+      if ((await renderer.render(config)) === svg) {
+        const raster = isRasterThumbnail(thumb) ? thumb : await renderer.thumbnail(svg);
+        // Without a raster thumbnail the SVG is still the only preview.
+        if (isRasterThumbnail(raster)) {
+          verified.set(id, { svg, thumb: raster });
+          continue;
+        }
+      }
+    } catch {
+      // A document that cannot be rendered keeps its SVG.
+    }
+    keptSvgIds.add(id);
+  }
+  if (verified.size === 0) return 0;
+  let lightened = 0;
+  const next = readStoredGallery().map((entry) => {
+    if (typeof entry !== 'object' || entry === null || !('id' in entry) || !('svg' in entry)) return entry;
+    const match = verified.get(String(entry.id));
+    if (!match || match.svg !== entry.svg) return entry;
+    lightened += 1;
+    return { ...entry, svg: '', thumb: match.thumb };
+  });
+  return lightened > 0 && safeStorageSet(STORAGE_KEY, JSON.stringify(next)).ok ? lightened : 0;
 }

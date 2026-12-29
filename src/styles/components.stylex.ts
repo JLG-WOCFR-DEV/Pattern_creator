@@ -1879,6 +1879,10 @@ export const galleryStyles = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
+  storageUsage: {
+    fontSize: '12px',
+    color: tokens.textDim,
+  },
   cardDate: {
     fontSize: '11px',
     color: tokens.textDim,

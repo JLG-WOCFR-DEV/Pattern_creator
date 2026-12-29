@@ -83,3 +83,17 @@ export function safeStorageRemove(key: string): StorageWriteResult {
     return { ok: false, reason: 'unknown' };
   }
 }
+
+/** Characters used by every key of this origin, which is what browsers count against the quota. */
+export function storageUsage(): number {
+  try {
+    let used = 0;
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (key !== null) used += key.length + (localStorage.getItem(key)?.length ?? 0);
+    }
+    return used;
+  } catch {
+    return 0;
+  }
+}

@@ -109,7 +109,7 @@ describe('gallery-manager', () => {
     </svg>`;
     const saved = saveSnapshot('Compressed', config, bulkySvg, DEFAULT_CONFIG);
     expect(saved).not.toBeNull();
-    expect(saved!.thumb.length).toBeLessThan(saved!.svg.length);
+    expect(saved!.thumb.length).toBeLessThan(bulkySvg.length);
     expect(compressGalleryThumb(bulkySvg, 't').length).toBeLessThan(bulkySvg.length);
   });
 
@@ -162,7 +162,7 @@ describe('gallery-manager', () => {
       ]),
     );
     const [snap] = loadGallery(DEFAULT_CONFIG);
-    expect(snap?.svg).not.toContain('<script');
+    expect(snap?.svg).toBe('');
     expect(snap?.thumb).not.toContain('onload');
     expect(snap?.thumb).toContain('Preview');
   });

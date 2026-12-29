@@ -688,6 +688,11 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
     await expect(page.getByText('e2e-smoke-snap')).toBeVisible();
+    await expect(page.getByText(/^Browser storage: \d+\.\d of about 5 MB used$/)).toBeVisible();
+    // The document and a raster thumbnail are stored; the SVG is rendered again on demand.
+    const [entry] = await page.evaluate(() => JSON.parse(localStorage.getItem('pattern-creator-gallery:v1') ?? '[]'));
+    expect(entry.svg).toBe('');
+    expect(entry.thumb).toMatch(/^data:image\/webp;base64,/);
 
     // Close and change seed so a reload is observable.
     await page.getByRole('button', { name: 'Close saved creations' }).click();

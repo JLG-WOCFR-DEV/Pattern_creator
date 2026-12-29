@@ -8,18 +8,15 @@ import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { GALLERY_TAGS, type GalleryTag } from '../templates/gallery-tags.js';
 import {
   loadGallery,
-  saveSnapshot,
   deleteSnapshot,
   restoreSnapshot,
-  createGalleryThumbnail,
   isRasterThumbnail,
   type GallerySnapshot,
 } from '../templates/gallery-manager.js';
-import { persistFailureMessage } from '../utils/safe-storage.js';
+import { persistFailureMessage, storageUsage } from '../utils/safe-storage.js';
 import { catalogStyles, galleryStyles, buttonStyles, templateStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
-import { generateSceneWithPacks } from './icon-pack-runtime.js';
-import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
+import { lightenSavedCreations, saveCreation } from './saved-creations.js';
 
 interface GalleryProps {
   config: GeneratorConfig;
@@ -45,7 +42,13 @@ type GalleryState = {
   saveName: string;
   showSave: boolean;
   snapshots: GallerySnapshot[];
+  /** Characters stored by this origin, read together with the list. */
+  usage: number;
 };
+
+function readGallery(): Pick<GalleryState, 'snapshots' | 'usage'> {
+  return { snapshots: loadGallery(DEFAULT_CONFIG), usage: storageUsage() };
+}
 
 function createGalleryState(): GalleryState {
   return {
@@ -54,7 +57,7 @@ function createGalleryState(): GalleryState {
     saveError: '',
     saveName: '',
     showSave: false,
-    snapshots: loadGallery(DEFAULT_CONFIG),
+    ...readGallery(),
   };
 }
 
@@ -66,8 +69,19 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
   const savingRef = useRef(false);
   const [saving, setSaving] = useState(false);
   const [state, updateState] = useReducer(galleryReducer, undefined, createGalleryState);
-  useCollectionRefresh('gallery', () => updateState({ snapshots: loadGallery(DEFAULT_CONFIG) }));
-  const { filterTag, pendingDelete, saveError, saveName, showSave, snapshots } = state;
+  useCollectionRefresh('gallery', () => updateState({ ...readGallery() }));
+  const { filterTag, pendingDelete, saveError, saveName, showSave, snapshots, usage } = state;
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    void lightenSavedCreations().then((count) => {
+      if (count > 0 && !cancelled) updateState({ ...readGallery() });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!pendingDelete) return;
@@ -86,16 +100,14 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
     setSaving(true);
     try {
       const name = saveName.trim() || `Creation ${snapshots.length + 1}`;
-      const svg = renderSettledExportSvg(await generateSceneWithPacks(config), config);
-      const thumb = await createGalleryThumbnail(svg);
-      const saved = saveSnapshot(name, config, svg, DEFAULT_CONFIG, undefined, thumb);
+      const saved = await saveCreation(name, config);
       if (!saved) throw new Error('storage');
       updateState({
         pendingDelete: null,
         saveError: '',
         saveName: '',
         showSave: false,
-        snapshots: loadGallery(DEFAULT_CONFIG),
+        ...readGallery(),
       });
     } catch {
       updateState({ saveError: 'Could not save this creation. Download a project file to keep your work.' });
@@ -107,12 +119,12 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
 
   const handleDelete = (id: string) => {
     const removed = deleteSnapshot(id, DEFAULT_CONFIG);
-    const nextSnapshots = loadGallery(DEFAULT_CONFIG);
+    const next = readGallery();
     if (!removed) {
-      updateState({ snapshots: nextSnapshots, saveError: persistFailureMessage('quota') });
+      updateState({ ...next, saveError: persistFailureMessage('quota') });
       return;
     }
-    updateState({ pendingDelete: removed, saveError: '', snapshots: nextSnapshots });
+    updateState({ pendingDelete: removed, saveError: '', ...next });
   };
 
   const handleUndoDelete = () => {
@@ -122,7 +134,7 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
       updateState({ saveError: 'Browser storage is full. Download a project file to keep this creation.' });
       return;
     }
-    updateState({ pendingDelete: null, saveError: '', snapshots: loadGallery(DEFAULT_CONFIG) });
+    updateState({ pendingDelete: null, saveError: '', ...readGallery() });
   };
 
   return (
@@ -147,6 +159,9 @@ export function Gallery({ config, onLoad, open, onClose }: GalleryProps) {
               <Button {...stylex.props(catalogStyles.toggleAll)} onClick={() => updateState({ showSave: !showSave })}>
                 {showSave ? 'Cancel' : '+ Save Current'}
               </Button>
+              <span {...stylex.props(galleryStyles.storageUsage)}>
+                Browser storage: {(usage / 1_000_000).toFixed(1)} of about 5 MB used
+              </span>
             </div>
 
             {showSave && (
