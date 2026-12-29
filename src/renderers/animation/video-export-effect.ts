@@ -21,7 +21,12 @@ export function videoProgress(options: VideoExportOptions, progress: number) {
   return videoCheckpoint(options.signal).pipe(Effect.andThen(Effect.sync(() => options.onProgress?.(progress))));
 }
 
-export function videoCanvas(format: VideoExportFormat, width: number, height: number) {
+export function videoCanvas(
+  format: VideoExportFormat,
+  width: number,
+  height: number,
+  settings?: CanvasRenderingContext2DSettings,
+) {
   return Effect.gen(function* () {
     const canvas = yield* Effect.acquireRelease(
       Effect.try({
@@ -38,7 +43,7 @@ export function videoCanvas(format: VideoExportFormat, width: number, height: nu
       try: () => {
         canvas.width = width;
         canvas.height = height;
-        const context = canvas.getContext('2d');
+        const context = canvas.getContext('2d', settings);
         if (!context) throw new Error('Canvas is unavailable.');
         return { canvas, context };
       },

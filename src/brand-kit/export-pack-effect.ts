@@ -1,3 +1,4 @@
+import { downloadBlob } from '../utils/download.js';
 import * as Effect from 'effect/Effect';
 import * as Result from 'effect/Result';
 import {
@@ -84,17 +85,7 @@ export function rasterizeBrandPng(svg: string, item: BrandPackItem): Effect.Effe
 const browserIO: BrandPackExportIO = {
   rasterize: rasterizeBrandPng,
   archive: zipBlob,
-  download: (blob, filename) => {
-    const url = URL.createObjectURL(blob);
-    try {
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      anchor.click();
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  },
+  download: (blob, filename) => downloadBlob(blob, filename),
 };
 
 export function createBrandPackExport(

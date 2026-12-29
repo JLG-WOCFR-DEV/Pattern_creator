@@ -11,24 +11,14 @@ import { DEFAULT_CONFIG } from '../app-config.js';
 import { encodeConfigToUrl } from '../../templates/url-share.js';
 import { renderSettledExportSvg } from '../../renderers/svg/settled-export.js';
 import { exportBaseName, formatExportTimestamp } from '../export-names.js';
+import { copyText } from '../../utils/clipboard.js';
+import { downloadBlob } from '../../utils/download.js';
 import type { ConfigState } from './useConfigState.js';
 import { generateSceneWithPacks } from '../icon-pack-runtime.js';
 
 export { renderSettledExportSvg };
 
 type Notify = React.Dispatch<React.SetStateAction<string>>;
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 export function useExportActions(
   config: GeneratorConfig,
@@ -53,7 +43,7 @@ export function useExportActions(
 
   const handleCopySvg = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(await settledSvg());
+      await copyText(settledSvg());
       notify('SVG copied to clipboard.');
     } catch {
       notify('Clipboard unavailable. Use the SVG download instead.');
@@ -90,7 +80,7 @@ export function useExportActions(
 
   const handleCopyCss = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(seamlessCss);
+      await copyText(seamlessCss);
       notify(`CSS copied. Keep ${tileBaseName}.svg beside the stylesheet.`);
     } catch {
       notify('Clipboard unavailable. Download the CSS file instead.');
@@ -117,7 +107,9 @@ svg { max-width: 100%; max-height: 100vh; }
 </style></head><body>${svg}</body></html>`);
     printWindow.document.title = `Pattern - ${config.seed}`;
     printWindow.document.close();
-    printWindow.addEventListener('load', () => printWindow.print(), { once: true });
+    // Safari has already finished loading the written page here, and will not announce it again.
+    if (printWindow.document.readyState === 'complete') printWindow.print();
+    else printWindow.addEventListener('load', () => printWindow.print(), { once: true });
   }, [configRef, config.seed, notify, settledSvg]);
 
   const handleExportJson = useCallback(
@@ -159,7 +151,7 @@ svg { max-width: 100%; max-height: 100vh; }
       return;
     }
     try {
-      await navigator.clipboard.writeText(url);
+      await copyText(url);
       notify('Share URL copied to clipboard.');
     } catch {
       window.history.replaceState(null, '', url);

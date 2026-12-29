@@ -9,11 +9,22 @@ Documents, shared links and seeds from earlier versions keep their exact renderi
 - **Compositions.** Besides the original even spread, motifs can be arranged as **Clusters** (dense groups and open space), **Focal** (one dominant motif), **Bands** (rows, columns or diagonals) or **Fade** (full on one side, thinning out to the other). Pick one in Create › Craft. All four respect text, pinned cells and density, and seamless tiles still match at their edges.
 - **Compare › Composition** shows the current look in the four compositions side by side. Visual stays the default mode.
 - **Composition lock** in Keep when generating, on by default. Uncheck it to let Generate and Compare change the composition too. Placement implies it.
+- **Safari and Firefox are supported.** The same journey (generate, save, share, compare, and every export) is now tested on Chrome, WebKit and Firefox.
+- The Export panel says which formats the browser cannot produce and what to use instead. Safari has no WebP encoder: WebP is disabled there, and looks that recommend it suggest PNG. MP4 is offered only after the browser confirms it can encode it.
 
 ### Changed
 
 - **Compare no longer fills the browser.** The history keeps the last 40 variants recorded automatically. Variants you star, rename or select for export are never removed automatically, and neither is anything recorded by 1.4.0 or earlier.
 - **Clear unstarred** empties the rest of the variant history on request, with Undo.
+
+### Fixed
+
+- **Firefox: PNG, WebP and ZIP downloads no longer vanish.** The app announced the export but released the file before Firefox had read it. Every download now stays available for a minute.
+- **Safari: PDF export opens the print dialog.** The window opened but printing never started.
+- Safari: lists in the Export, cell and Pixel Motion panels were 18 px tall. They now have the same height and arrow in every browser.
+- Safari: thumbnails of saved creations use JPEG instead of much heavier PNG files, which filled the storage faster.
+- WebM: on a busy computer, Chrome could record no frame at all and the export failed. Frames no longer go through the graphics card.
+- Copy SVG hands the text to the clipboard within the click, as Safari requires.
 
 ## 1.4.0 — 2026-12-29
 

@@ -27,7 +27,7 @@ Le détail est dans le [changelog](CHANGELOG.md), la suite dans la [roadmap](ROA
 
 ## Limites connues
 
-Seul Chromium est testé pour l’instant. L’export WebM enregistre en temps réel : garder l’onglet actif, ou préférer le MP4.
+Chrome, Safari et Firefox sont testés. Safari ne sait pas créer de WebP : l’app propose le PNG à la place. L’export WebM enregistre en temps réel : garder l’onglet actif, ou préférer le MP4.
 
 ## Suivre le code
 

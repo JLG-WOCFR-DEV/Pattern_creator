@@ -1,3 +1,5 @@
+import { copyText } from '../utils/clipboard.js';
+import { downloadText } from '../utils/download.js';
 import type { UsagePreset } from './usage-presets.js';
 
 export const LOOK_PACK_VERSION = 1 as const;
@@ -47,14 +49,11 @@ export function lookPackFilename(preset: UsagePreset): string {
 /** Trigger a browser download of the look pack JSON. */
 export function downloadLookPack(preset: UsagePreset): void {
   const data = JSON.stringify(createLookPack(preset), null, 2);
-  const anchor = document.createElement('a');
-  anchor.href = `data:application/json;charset=utf-8,${encodeURIComponent(data)}`;
-  anchor.download = lookPackFilename(preset);
-  anchor.click();
+  downloadText(data, lookPackFilename(preset), 'application/json');
 }
 
 /** Copy look pack JSON to the clipboard (Slack / GitHub friendly). */
 export async function copyLookPack(preset: UsagePreset): Promise<void> {
   const data = JSON.stringify(createLookPack(preset), null, 2);
-  await navigator.clipboard.writeText(data);
+  await copyText(data);
 }

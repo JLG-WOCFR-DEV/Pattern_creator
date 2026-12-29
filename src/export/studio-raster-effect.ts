@@ -3,6 +3,7 @@ import * as Result from 'effect/Result';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
 import { generateSceneWithPacks } from '../app/icon-pack-runtime.js';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
+import { downloadBlob } from '../utils/download.js';
 import { isRasterBlob, type RasterMimeType } from './raster.js';
 import {
   StudioRasterDownloadError,
@@ -136,31 +137,16 @@ export function createStudioRasterImage(
   );
 }
 
-function triggerRasterDownload(blob: Blob, filename: string, signal?: AbortSignal): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    if (!signal?.aborted) {
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      anchor.click();
-    }
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 export function downloadStudioRaster(
   blob: Blob,
   filename: string,
   signal?: AbortSignal,
 ): Effect.Effect<void, StudioRasterDownloadError> {
   const checkpoint = Effect.suspend(() => (signal?.aborted ? Effect.interrupt : Effect.void));
-  // URL creation, click and revocation are synchronous: keep ownership in one operation.
   return checkpoint.pipe(
     Effect.andThen(
       Effect.try({
-        try: () => triggerRasterDownload(blob, filename, signal),
+        try: () => downloadBlob(blob, filename, signal),
         catch: (cause) => new StudioRasterDownloadError(filename, cause),
       }),
     ),

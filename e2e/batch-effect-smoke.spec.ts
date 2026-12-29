@@ -10,7 +10,6 @@ type BatchProbeState = {
   peak: number;
   activeImages: number;
   canvasesReleased: boolean;
-  activeUrls: number;
 };
 declare global {
   interface Window {
@@ -49,11 +48,8 @@ async function probe(page: Page, mode: 'none' | 'decode' | 'encode' = 'none') {
     const remove = HTMLImageElement.prototype.removeAttribute;
     const encode = HTMLCanvasElement.prototype.toBlob;
     const getContext = HTMLCanvasElement.prototype.getContext;
-    const create = URL.createObjectURL;
-    const revoke = URL.revokeObjectURL;
     const images = new Set<HTMLImageElement>();
     const canvases = new Set<HTMLCanvasElement>();
-    const urls = new Set<string>();
     let collecting = true;
     let encoded = 0;
     let started = 0;
@@ -90,15 +86,6 @@ async function probe(page: Page, mode: 'none' | 'decode' | 'encode' = 'none') {
         quality,
       );
     };
-    URL.createObjectURL = function (blob) {
-      const url = create.call(URL, blob);
-      urls.add(url);
-      return url;
-    };
-    URL.revokeObjectURL = function (url) {
-      urls.delete(url);
-      revoke.call(URL, url);
-    };
     window.batchProbe = {
       resume,
       pauseTracking: () => {
@@ -109,7 +96,6 @@ async function probe(page: Page, mode: 'none' | 'decode' | 'encode' = 'none') {
         encoded,
         peak,
         activeImages: images.size,
-        activeUrls: urls.size,
         canvasesReleased: [...canvases].every((canvas) => canvas.width === 0 && canvas.height === 0),
       }),
     };
@@ -118,7 +104,7 @@ async function probe(page: Page, mode: 'none' | 'decode' | 'encode' = 'none') {
 async function released(page: Page) {
   await expect
     .poll(() => page.evaluate(() => window.batchProbe.state()))
-    .toMatchObject({ activeImages: 0, activeUrls: 0, canvasesReleased: true });
+    .toMatchObject({ activeImages: 0, canvasesReleased: true });
 }
 
 test('exports four real PNGs at 2x in order with two simultaneous renders and shared controls', async ({

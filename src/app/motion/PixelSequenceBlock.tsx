@@ -216,7 +216,7 @@ export function PixelSequenceBlock({
           <select
             value={colorRole}
             onChange={(event) => recolorSelected(event.target.value as ColorRole)}
-            {...stylex.props(inputStyles.textInput)}
+            {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
           >
             {COLOR_ROLES.map((role) => (
               <option key={role} value={role}>
@@ -231,7 +231,7 @@ export function PixelSequenceBlock({
             aria-label="Pixel zoom"
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
-            {...stylex.props(inputStyles.textInput)}
+            {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
           >
             <option value={1}>1×</option>
             <option value={2}>2×</option>
@@ -328,7 +328,7 @@ export function PixelSequenceBlock({
             <select
               value={activeState.id}
               onChange={(event) => selectState(event.target.value)}
-              {...stylex.props(inputStyles.textInput)}
+              {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
             >
               {motion.states.map((state, index) => (
                 <option key={state.id} value={state.id}>
@@ -383,7 +383,7 @@ export function PixelSequenceBlock({
               <select
                 value={activeState.easing}
                 onChange={(event) => updateActiveState({ easing: event.target.value as PixelMotionState['easing'] })}
-                {...stylex.props(inputStyles.textInput)}
+                {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
               >
                 <option value="linear">Linear</option>
                 <option value="ease-out">Ease out</option>
@@ -395,7 +395,7 @@ export function PixelSequenceBlock({
               <select
                 value={activeState.stagger}
                 onChange={(event) => updateActiveState({ stagger: event.target.value as PixelMotionState['stagger'] })}
-                {...stylex.props(inputStyles.textInput)}
+                {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
               >
                 <option value="together">Together</option>
                 <option value="forward">Forward</option>
@@ -411,7 +411,7 @@ export function PixelSequenceBlock({
                 onChange={(event) =>
                   updateSelectedPoses({ colorRole: (event.target.value || undefined) as ColorRole | undefined })
                 }
-                {...stylex.props(inputStyles.textInput)}
+                {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
               >
                 <option value="">Use cell colors</option>
                 {COLOR_ROLES.map((role) => (

@@ -1,3 +1,4 @@
+import { downloadText } from '../utils/download.js';
 import type { RefObject } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
@@ -28,15 +29,13 @@ const VISION_MODES: Array<{ id: ColorVisionMode; label: string }> = [
 
 function downloadManifest(kit: BrandKit): void {
   const data = JSON.stringify(createBrandKitManifest(kit), null, 2);
-  const anchor = document.createElement('a');
-  anchor.href = `data:application/json;charset=utf-8,${encodeURIComponent(data)}`;
-  anchor.download = `${
+  const filename = `${
     kit.name
       .toLowerCase()
       .replaceAll(/[^a-z0-9]+/gu, '-')
       .replaceAll(/(^-|-$)/gu, '') || 'brand-kit'
   }-formats.json`;
-  anchor.click();
+  downloadText(data, filename, 'application/json');
 }
 
 type BrandKitHeaderProps = {

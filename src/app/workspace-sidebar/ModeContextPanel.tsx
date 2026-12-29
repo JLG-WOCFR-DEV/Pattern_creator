@@ -66,7 +66,7 @@ export function ModeContextPanel({ mode, setMode }: Pick<WorkspaceSidebarProps, 
               const format = BRAND_FORMATS[event.target.value as BrandFormatId];
               if (format) handlers.commitConfig({ ...config, canvas: { ...config.canvas, ...format.canvas } });
             }}
-            {...stylex.props(inputStyles.textInput)}
+            {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
           >
             <option value="custom" disabled>
               Current format

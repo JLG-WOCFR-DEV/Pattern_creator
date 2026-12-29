@@ -126,7 +126,9 @@ it('renders at most two images concurrently, downloads in input order at 2x and 
   expect(browser.downloads).toEqual(batch.map(batchPngFilename));
   expect(progress).toEqual([1, 2, 3, 4, 5]);
   expect(browser.draw).toHaveBeenCalledWith(expect.any(Object), 0, 0, 200, 100);
-  expect(revokeUrl).toHaveBeenCalledTimes(5);
+  expect(createUrl).toHaveBeenCalledTimes(5);
+  // Released later: Firefox and Safari read them after the click.
+  expect(revokeUrl).not.toHaveBeenCalled();
   expectReleased();
 });
 

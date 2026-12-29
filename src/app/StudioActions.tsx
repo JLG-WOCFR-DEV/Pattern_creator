@@ -1,12 +1,18 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import { Popover } from '@base-ui/react/popover';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../generator/types.js';
 import { getCanvasSize, fitGridToCanvas } from '../generator/grid.js';
-import { canExportWebM } from '../renderers/animation/webm.js';
 import { getAnimationExportDurationMs } from '../renderers/animation/animated-svg.js';
-import { canExportMp4, formatVideoDuration, pixelMp4DurationError } from '../renderers/animation/mp4-capabilities.js';
+import { formatVideoDuration, pixelMp4DurationError } from '../renderers/animation/mp4-capabilities.js';
+import {
+  availableFormat,
+  currentFormatSupport,
+  probeFormatSupport,
+  unsupportedFormatHints,
+  type FormatSupport,
+} from '../export/format-support.js';
 import { hasPixelSequence } from '../renderers/motion/pixel-sequence.js';
 import { getBrandPreviewLogo } from '../brand-kit/preview-logo.js';
 import { buttonStyles, inputStyles } from '../styles/components.stylex';
@@ -30,13 +36,6 @@ type Props = {
   theme: 'light' | 'dark';
 };
 
-/** Best animated format this browser can produce: MP4, then WebM, then animated SVG. */
-export function preferredAnimatedFormat(): ExportFormat {
-  if (canExportMp4()) return 'mp4';
-  if (canExportWebM()) return 'webm';
-  return 'animated-svg';
-}
-
 function exportBusyMessage(format: ExportFormat): string {
   if (format === 'webm') return 'Recording video — keep this tab active…';
   if (format === 'mp4') return 'Rendering 1080p MP4 at 30 fps…';
@@ -47,13 +46,13 @@ function exportUnavailable(
   format: ExportFormat,
   config: GeneratorConfig,
   actions: ExportActions,
-  videoAvailable: boolean,
-  mp4Available: boolean,
+  support: FormatSupport,
   mp4Refusal: string | null,
 ): boolean {
   if ((format === 'animated-svg' || format === 'webm' || format === 'mp4') && !actions.hasAnimatedExport) return true;
-  if (format === 'webm') return !videoAvailable;
-  if (format === 'mp4') return !mp4Available || mp4Refusal !== null;
+  if (format === 'webp') return !support.webp;
+  if (format === 'webm') return !support.webm;
+  if (format === 'mp4') return !support.mp4 || mp4Refusal !== null;
   return format === 'css' && !config.seamless.enabled;
 }
 
@@ -134,6 +133,21 @@ export function StudioActions({
   );
 }
 
+/** Starts from what is known at once, then corrects MP4 when the browser has answered. */
+function useFormatSupport(): FormatSupport {
+  const [support, setSupport] = useState(currentFormatSupport);
+  useEffect(() => {
+    let mounted = true;
+    void probeFormatSupport().then((answer) => {
+      if (mounted) setSupport(answer);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return support;
+}
+
 function ExportSettings({
   config,
   actions,
@@ -145,13 +159,16 @@ function ExportSettings({
 }) {
   const preset = findMatchingUsagePresetId(config);
   const recommended = preset ? getUsagePreset(preset).export.recommendedFormat : 'svg';
-  const [format, setFormat] = useState<ExportFormat>(
+  const support = useFormatSupport();
+  const [selected, setFormat] = useState<ExportFormat>(
     (actions.videoExport?.status === 'running' ? actions.videoExport.format : null) ??
       requestedFormat ??
       actions.rasterExport?.format ??
       actions.videoExport?.format ??
       (recommended === 'json' ? 'project' : recommended),
   );
+  // A look may recommend a format this browser cannot produce.
+  const format: ExportFormat = availableFormat(selected, support);
   const [scale, setScale] = useState(actions.rasterExport?.scale ?? 1);
   const [includeLogo, setIncludeLogo] = useState(false);
   const [staticBusy, setBusy] = useState('');
@@ -171,11 +188,9 @@ function ExportSettings({
   const size = getCanvasSize(fitGridToCanvas(config.grid, config.canvas));
   const width = Math.round(size.width * (raster ? scale : 1));
   const height = Math.round(size.height * (raster ? scale : 1));
-  const videoAvailable = canExportWebM();
-  const mp4Available = canExportMp4();
   const videoDurationMs = getAnimationExportDurationMs(config);
   const mp4Refusal = hasPixelSequence(config.pixelMotion) ? pixelMp4DurationError(videoDurationMs) : null;
-  const unavailable = exportUnavailable(format, config, actions, videoAvailable, mp4Available, mp4Refusal);
+  const unavailable = exportUnavailable(format, config, actions, support, mp4Refusal);
   const download = async () => {
     setError('');
     if (format === 'mp4' || format === 'webm' || format === 'png' || format === 'webp') {
@@ -200,18 +215,20 @@ function ExportSettings({
           value={format}
           onChange={(event) => setFormat(event.target.value as ExportFormat)}
           disabled={Boolean(busy)}
-          {...stylex.props(inputStyles.textInput)}
+          {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
         >
           <option value="svg">SVG — vector</option>
           <option value="png">PNG — image</option>
-          <option value="webp">WebP — image</option>
+          <option value="webp" disabled={!support.webp}>
+            WebP — image
+          </option>
           <option value="animated-svg" disabled={!actions.hasAnimatedExport}>
             Animated SVG
           </option>
-          <option value="webm" disabled={!actions.hasAnimatedExport || !videoAvailable}>
+          <option value="webm" disabled={!actions.hasAnimatedExport || !support.webm}>
             WebM — video
           </option>
-          <option value="mp4" disabled={!actions.hasAnimatedExport || !mp4Available}>
+          <option value="mp4" disabled={!actions.hasAnimatedExport || !support.mp4}>
             MP4 — {hasPixelSequence(config.pixelMotion) ? 'pixel motion' : 'video'} · 1080p · 30 fps
           </option>
           <option value="pdf">PDF — print</option>
@@ -219,6 +236,11 @@ function ExportSettings({
           {config.seamless.enabled && <option value="css">CSS — repeating background</option>}
         </select>
       </label>
+      {unsupportedFormatHints(support).map((hint) => (
+        <p key={hint} {...stylex.props(studioStyles.hint)}>
+          {hint}
+        </p>
+      ))}
       {raster && (
         <label {...stylex.props(studioStyles.field)}>
           Scale
@@ -227,7 +249,7 @@ function ExportSettings({
             value={scale}
             onChange={(event) => setScale(Number(event.target.value))}
             disabled={Boolean(busy)}
-            {...stylex.props(inputStyles.textInput)}
+            {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
           >
             <option value={1}>1× — original size</option>
             <option value={2}>2× — double size</option>
@@ -251,7 +273,7 @@ function ExportSettings({
         <p {...stylex.props(studioStyles.hint)}>
           {format === 'mp4' && mp4Refusal
             ? mp4Refusal
-            : 'Enable the required motion and use a browser with video encoding support.'}
+            : 'This creation has no motion yet. Choose an entrance or a loop in Motion to export it.'}
         </p>
       )}
       {busy && (

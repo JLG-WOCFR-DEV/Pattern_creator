@@ -4,7 +4,7 @@ import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
 import { readSeed } from './helpers.js';
 
-type ProbeState = { started: number; activeImages: number; canvasesReleased: boolean; activeUrls: number };
+type ProbeState = { started: number; activeImages: number; canvasesReleased: boolean };
 declare global {
   interface Window {
     rasterProbe: { state: () => ProbeState; resume: () => void };
@@ -40,11 +40,8 @@ async function probeResources(page: Page, mode: 'decode' | 'encode' | 'none' = '
     const remove = HTMLImageElement.prototype.removeAttribute;
     const encode = HTMLCanvasElement.prototype.toBlob;
     const getContext = HTMLCanvasElement.prototype.getContext;
-    const createUrl = URL.createObjectURL;
-    const revokeUrl = URL.revokeObjectURL;
     const images = new Set<HTMLImageElement>();
     const canvases = new Set<HTMLCanvasElement>();
-    const urls = new Set<string>();
     let started = 0;
     let held = false;
     let resume!: () => void;
@@ -83,21 +80,11 @@ async function probeResources(page: Page, mode: 'decode' | 'encode' | 'none' = '
       }
       return encode.call(this, callback, type, quality);
     };
-    URL.createObjectURL = function (blob) {
-      const url = createUrl.call(URL, blob);
-      urls.add(url);
-      return url;
-    };
-    URL.revokeObjectURL = function (url) {
-      urls.delete(url);
-      revokeUrl.call(URL, url);
-    };
     window.rasterProbe = {
       resume,
       state: () => ({
         started,
         activeImages: images.size,
-        activeUrls: urls.size,
         canvasesReleased: [...canvases].every((canvas) => canvas.width === 0 && canvas.height === 0),
       }),
     };
@@ -106,7 +93,7 @@ async function probeResources(page: Page, mode: 'decode' | 'encode' | 'none' = '
 async function expectReleased(page: Page) {
   await expect
     .poll(() => page.evaluate(() => window.rasterProbe.state()))
-    .toMatchObject({ activeImages: 0, activeUrls: 0, canvasesReleased: true });
+    .toMatchObject({ activeImages: 0, canvasesReleased: true });
 }
 async function imageSize(page: Page, bytes: Buffer, type: string) {
   return page.evaluate(

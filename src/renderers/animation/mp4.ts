@@ -5,7 +5,14 @@ import { getAnimationExportDurationMs } from './animated-svg.js';
 import { createAnimationState } from './animation-state.js';
 import { createAnimationTimeline } from './timeline.js';
 import { renderSceneToSvg } from '../svg/SvgRenderer.js';
-import { MP4_WIDTH, MP4_HEIGHT, MP4_FPS, canExportMp4, pixelMp4DurationError } from './mp4-capabilities.js';
+import {
+  MP4_BITRATE,
+  MP4_WIDTH,
+  MP4_HEIGHT,
+  MP4_FPS,
+  canExportMp4,
+  pixelMp4DurationError,
+} from './mp4-capabilities.js';
 import { VideoExportCapabilityError, VideoExportEncodingError } from './video-export-errors.js';
 import { loadVideoExporter } from './video-export-loader.js';
 import { throwIfAborted } from './video-export.js';
@@ -55,7 +62,7 @@ export async function renderMp4Video(plan: Mp4ExportPlan, options: VideoExportOp
         },
       };
     },
-    createSource: (canvas) => new CanvasSource(canvas, { codec: 'avc', bitrate: 12_000_000, keyFrameInterval: 1 }),
+    createSource: (canvas) => new CanvasSource(canvas, { codec: 'avc', bitrate: MP4_BITRATE, keyFrameInterval: 1 }),
   };
   return engine.renderMp4Effect(plan, io, options);
 }

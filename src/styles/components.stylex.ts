@@ -573,6 +573,20 @@ export const inputStyles = stylex.create({
       minHeight: '44px',
     },
   },
+  /**
+   * Added after textInput on a native <select>. Safari ignores the height and padding of its own control,
+   * which leaves an 18px target, so every engine draws ours. The arrow grey reaches 3:1 on both themes.
+   */
+  nativeSelect: {
+    appearance: 'none',
+    paddingRight: '30px',
+    backgroundImage:
+      "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2380808a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E\")",
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 8px center',
+    backgroundSize: '16px 16px',
+    textOverflow: 'ellipsis',
+  },
   selectInput: {
     flex: 1,
     minHeight: '36px',

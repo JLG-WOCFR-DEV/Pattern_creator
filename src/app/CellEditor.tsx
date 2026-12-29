@@ -47,7 +47,7 @@ export function CellEditor({
           aria-label="Cell"
           value={selected?.id ?? ''}
           onChange={(event) => onSelect(event.target.value)}
-          {...stylex.props(inputStyles.textInput)}
+          {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
         >
           <option value="" disabled>
             Choose a cell
@@ -67,7 +67,7 @@ export function CellEditor({
               aria-label="Motif"
               value={selected.patternId}
               onChange={(event) => onChange(editSceneCell(config, scene, selected, { patternId: event.target.value }))}
-              {...stylex.props(inputStyles.textInput)}
+              {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
             >
               {patterns.map((pattern) => (
                 <option key={pattern.id} value={pattern.id}>

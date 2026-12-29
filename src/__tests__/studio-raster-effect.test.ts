@@ -116,7 +116,8 @@ for (const format of ['png', 'webp'] as const) {
       );
       expect(createUrl).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ type: `image/${format}`, size: 5 }));
       expect(browser.downloads).toEqual([filename]);
-      expect(revokeUrl).toHaveBeenCalledExactlyOnceWith('blob:studio');
+      // Released later: Firefox and Safari read it after the click.
+      expect(revokeUrl).not.toHaveBeenCalled();
       expectReleased();
     });
     it.each(['preparing', 'rendering', 'encoding', 'downloading'] as const)(

@@ -1,3 +1,4 @@
+import { downloadText } from '../../utils/download.js';
 import { Component, createElement, use, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
@@ -75,11 +76,7 @@ export function retryableLazy<P extends object>(load: () => Promise<ComponentTyp
 function downloadDraftProject() {
   const text = lastValidDraftProject(DEFAULT_CONFIG);
   if (!text) return false;
-  const anchor = document.createElement('a');
-  anchor.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  anchor.download = 'pattern-creator-recovered.pattern.json';
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
+  downloadText(text, 'pattern-creator-recovered.pattern.json', 'application/json');
   return true;
 }
 

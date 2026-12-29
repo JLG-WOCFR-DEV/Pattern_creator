@@ -97,7 +97,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Launchd nightly et `core.hooksPath` restent une activation humaine.
 - Baselines `e2e/__screenshots__/` à rejouer sur le même Chrome/GPU que le nightly (`npm run screenshots`).
 - Preview Play utilise un DOM SVG stable ; revue visuelle jank / coutures / ItsHover encore utile.
-- Seul Chromium est testé ; Safari et Firefox sont prévus dans `ROADMAP.md`.
+- Navigateurs pris en charge : Chrome, Safari et Firefox, avec le même parcours testé sur les trois moteurs. Un format que le navigateur ne sait pas produire est désactivé, avec l’explication et l’alternative (WebP dans Safari, remplacé par PNG).
 - GIF, Motion Director scene-to-scene, i18n, et backend restent hors périmètre.
 
 ## Accessibility & Inclusion

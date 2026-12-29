@@ -212,7 +212,7 @@ function CanvasBar({
         aria-label="Preview context"
         value={previewContext}
         onChange={(event) => setPreviewContext(event.target.value as PreviewContext)}
-        {...stylex.props(inputStyles.textInput, studioStyles.contextSelect)}
+        {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect, studioStyles.contextSelect)}
       >
         <option value="artwork">Artwork</option>
         <option value="hero">Hero with text</option>

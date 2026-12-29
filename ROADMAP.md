@@ -11,6 +11,7 @@ Mise à jour le 29 décembre 2026 pour la version 1.4.0. Elle reprend les lots e
 
 - **R9 — Historique de variantes allégé** : Compare garde les 40 dernières variantes automatiques. Favorites, variantes renommées et historique des versions précédentes ne sont jamais retirés sans demande.
 - **R3 — Variantes vraiment différentes** : quatre compositions (Clusters, Focal, Bands, Fade), un mode Compare › Composition et un verrou. Les documents, liens et graines existants gardent leur rendu. **Reste à faire** : le test à l'aveugle de 50 paires. Le mode ne devient celui par défaut que si les nouvelles séries sont préférées au moins 30 fois sur 50.
+- **R4 — Safari et Firefox** : le même parcours passe sur les trois moteurs, et un format impossible est désactivé avec son alternative. Corrigés au passage : téléchargements perdus dans Firefox, impression PDF et listes déroulantes dans Safari.
 
 ## Ordre proposé
 
@@ -18,21 +19,10 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 
 | Ordre | Lot                            | Pour l'utilisateur                           | Taille | Version |
 | ----- | ------------------------------ | -------------------------------------------- | ------ | ------- |
-| 1     | R4 — Safari et Firefox         | L'app et ses exports marchent hors Chrome    | M      | 1.5.0   |
-| 2     | R5 — Démarrage plus léger      | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
-| 3     | R6 — Pixel Motion complet      | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
-| 4     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
+| 1     | R5 — Démarrage plus léger      | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
+| 2     | R6 — Pixel Motion complet      | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
+| 3     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
 | —     | R8 — Couleurs depuis une image | Part d'une image d'inspiration               | S/M    | Option  |
-
-## R4 — Safari et Firefox (M)
-
-**Constat.** Tous les projets Playwright utilisent Chromium, alors que les exports vidéo dépendent de fonctions propres à chaque navigateur.
-
-- Tester sur WebKit et Firefox : démarrage, génération, export SVG et PNG, sauvegarde, lien partagé, clavier.
-- Vérifier WebM et MP4 : un format non pris en charge est désactivé avec une explication.
-- Contrôler aussi un vrai Safari : le WebKit de Playwright ne reproduit pas tous ses codecs.
-
-**Terminé quand** : ce parcours passe sur les trois moteurs et aucun export n'échoue au clic faute de prise en charge.
 
 ## R5 — Démarrage plus léger (M)
 

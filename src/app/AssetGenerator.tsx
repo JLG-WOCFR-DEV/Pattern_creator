@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { copyText } from '../utils/clipboard.js';
+import { downloadText } from '../utils/download.js';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import { ALL_ASSETS } from '../assets/index.js';
@@ -28,15 +30,6 @@ const REVEAL_DIRECTION_OPTIONS = [
 
 interface AssetGeneratorProps {
   paletteId: string;
-}
-
-function downloadSvg(svg: string, filename: string): void {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 export function AssetGenerator({ paletteId }: AssetGeneratorProps) {
@@ -87,7 +80,7 @@ ${primitives.map(primitiveToSvg).join('\n')}
   const handleCopy = async () => {
     if (!selectedAsset) return;
     try {
-      await navigator.clipboard.writeText(renderAssetPreview(selectedAsset));
+      await copyText(renderAssetPreview(selectedAsset));
       setStatus(`${selectedAsset.label} copied as SVG.`);
     } catch {
       setStatus('Clipboard unavailable. Use Download SVG instead.');
@@ -110,7 +103,10 @@ ${primitives.map(primitiveToSvg).join('\n')}
             </Button>
             <Button
               {...stylex.props(buttonStyles.base, buttonStyles.primary)}
-              onClick={() => selectedAsset && downloadSvg(renderAssetPreview(selectedAsset), `${selectedAsset.id}.svg`)}
+              onClick={() =>
+                selectedAsset &&
+                downloadText(renderAssetPreview(selectedAsset), `${selectedAsset.id}.svg`, 'image/svg+xml')
+              }
               disabled={!selectedAsset}
             >
               Download SVG

@@ -59,7 +59,7 @@ export function isRasterThumbnail(value: unknown): value is string {
   return (
     typeof value === 'string' &&
     value.length <= 400_000 &&
-    /^data:image\/(?:png|webp);base64,[a-z\d+/=]+$/iu.test(value)
+    /^data:image\/(?:png|webp|jpeg);base64,[a-z\d+/=]+$/iu.test(value)
   );
 }
 
@@ -76,7 +76,14 @@ export async function createGalleryThumbnail(svg: string): Promise<string> {
     const context = canvas.getContext('2d');
     if (!context) return compressGalleryThumb(svg);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const thumb = canvas.toDataURL('image/webp', 0.85);
+    let thumb = canvas.toDataURL('image/webp', 0.85);
+    if (!thumb.startsWith('data:image/webp')) {
+      // Safari has no WebP encoder and returns a PNG, several times heavier than a JPEG on dense artwork.
+      context.globalCompositeOperation = 'destination-over';
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      thumb = canvas.toDataURL('image/jpeg', 0.85);
+    }
     return isRasterThumbnail(thumb) ? thumb : compressGalleryThumb(svg);
   } catch {
     return compressGalleryThumb(svg);

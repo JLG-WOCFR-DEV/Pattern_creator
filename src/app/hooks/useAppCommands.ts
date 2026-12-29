@@ -6,6 +6,7 @@ import { generateVariation } from '../../generator/variation.js';
 import { getAllPalettes, getPalette, getPaletteById } from '../../palettes/palette-manager.js';
 import type { GallerySnapshot } from '../../templates/gallery-manager.js';
 import type { ConfigTemplate } from '../../templates/template-manager.js';
+import { copyText } from '../../utils/clipboard.js';
 import type { ConfigState } from './useConfigState.js';
 
 interface AppCommandOptions {
@@ -58,7 +59,7 @@ export function useAppCommands({
 
   const copySeed = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(config.seed);
+      await copyText(config.seed);
       setStatusMessage('Seed copied to clipboard.');
     } catch {
       setStatusMessage('Clipboard unavailable.');

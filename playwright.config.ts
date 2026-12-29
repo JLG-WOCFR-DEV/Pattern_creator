@@ -75,6 +75,19 @@ export default defineConfig({
         ...(channel ? { channel } : {}),
       },
     },
+    // The creation journey on every engine, Chrome included as the reference.
+    // WebKit and Firefox come from `npx playwright install webkit firefox`.
+    ...(['chromium', 'webkit', 'firefox'] as const).map((browserName) => ({
+      name: `engine-${browserName}`,
+      testMatch: /browsers\.spec\.ts/,
+      // Firefox and WebKit render in software here: a busy machine slows their first page a lot.
+      timeout: 90_000,
+      use: {
+        browserName,
+        viewport: { width: 1280, height: 800 },
+        ...(browserName === 'chromium' && channel ? { channel } : {}),
+      },
+    })),
     {
       // R5.2 pixel gate — 3–5 stable canvas crops. Not part of smoke:e2e.
       name: 'screenshots',

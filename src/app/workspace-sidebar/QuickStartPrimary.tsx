@@ -3,6 +3,7 @@ import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../../generator/types.js';
 import { buttonStyles } from '../../styles/components.stylex';
+import { availableFormat } from '../../export/format-support.js';
 import { studioStyles } from '../../styles/studio.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
 import type { IconMode } from '../icon-mode.js';
@@ -162,7 +163,7 @@ export function QuickStartPrimary({
         </label>
         <p {...stylex.props(workspaceStyles.lookDescription)}>
           {selectedPreset
-            ? `${selectedPreset.description} Best export: ${exportLabel(selectedPreset.export.recommendedFormat)}.`
+            ? `${selectedPreset.description} Best export: ${exportLabel(availableFormat(selectedPreset.export.recommendedFormat))}.`
             : keepPalette
               ? 'Pick a look for format, motion, and atmosphere — palette and seed stay yours.'
               : 'Pick a look for format, motion, atmosphere, and palette — your seed stays yours.'}

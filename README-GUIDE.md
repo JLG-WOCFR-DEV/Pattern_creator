@@ -71,6 +71,7 @@ The development server is Vite. Agents working in this repository must manage pe
 | `npm run check`          | Build, test, lint, and format-check                                   |
 | `npm run smoke`          | Whole unit suite (every `src/__tests__/*.test.ts`, never a hand list) |
 | `npm run smoke:e2e`      | Production-bundle Playwright smoke at desktop/1920/tablet/mobile      |
+| `npm run smoke:engines`  | Creation journey on Chromium, WebKit and Firefox                      |
 | `npm run matrix:v1.2`    | H.1 visual matrix PNGs → `output/playwright/v1.2/`                    |
 | `npm run smoke:all`      | Unit smoke + Playwright e2e                                           |
 | `npm run screenshots`    | R5.2 canvas pixel gate (not part of smoke:e2e)                        |
@@ -102,7 +103,7 @@ Shortcuts work in Create and Motion and are ignored while an input, button, link
 
 ## Export behavior
 
-Static SVG and seamless assets use the exact current scene. The export panel shows the exact raster dimensions and offers 1× or 2× PNG/WebP. PDF opens the browser print flow. Shared URLs contain the normalized creation, including its palette and imported motifs. Logos remain outside share URLs. Opening a shared preview preserves the recipient’s local draft until they choose Open in editor.
+Static SVG and seamless assets use the exact current scene. The export panel shows the exact raster dimensions and offers 1× or 2× PNG/WebP. PDF opens the browser print flow. Chrome, Safari and Firefox are supported. A format the browser cannot encode is disabled with an explanation; Safari has no WebP encoder, so use PNG there. Shared URLs contain the normalized creation, including its palette and imported motifs. Logos remain outside share URLs. Opening a shared preview preserves the recipient’s local draft until they choose Open in editor.
 
 Animated SVG embeds up to 31 deterministic frame snapshots. WebM requires `MediaRecorder`, `canvas.captureStream`, and a supported VP9, VP8, or generic WebM MIME type. It records in real time at up to 24 logical fps and 121 snapshots, so keep the tab active. Animated SVG is the portable fallback. GIF is intentionally not included.
 
@@ -158,6 +159,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pattern Creator is release
 
 - On macOS, start or reuse a healthy Portly-managed development or preview server and pass `PLAYWRIGHT_BASE_URL` to Playwright. Tests never start a local server themselves.
 - Base URL defaults to `http://127.0.0.1:3004`. Override with `PLAYWRIGHT_BASE_URL`.
+- The `engine-chromium`, `engine-webkit` and `engine-firefox` projects run the creation journey (`e2e/browsers.spec.ts`) on the three engines; `npm run smoke:engines` runs only those. Install the engines once with `npx playwright install webkit firefox`. Playwright's WebKit does not ship every Safari codec, so check video exports in Safari itself before a release.
 - Uses system Chrome by default (`PLAYWRIGHT_CHANNEL=chrome`). For bundled Chromium: `npx playwright install chromium` then `PLAYWRIGHT_CHANNEL=`.
 - Projects: `desktop`, `desktop-1920`, `tablet-768`, `mobile-390`, `screenshots` (R5.2 pixel gate; `npm run screenshots`), `visual-matrix` (H.1; opt-in via `npm run matrix:v1.2`). Baselines live in `e2e/__screenshots__/`. Refresh on the Mac mini with `npx playwright test --project=screenshots --update-snapshots`. `LOCAL_CI_SCREENSHOTS=1 npm run local-ci` includes them (off by default).
 - Coverage: boot, Motion mode (keyboard, transport duration, reduced motion), no control over the canvas at 390/768/1280/1920 in both themes, animated-icon timing, slideshow scrub, Variation Lab + choose variant, theme, Generate, undo/redo, share URL, modes, reduced motion, keyboard seed, catalog, gallery save/load/delete/undo, seamless CSS+SVG, clipboard Copy SVG, SVG/PNG/project JSON/Animated SVG/WebM/MP4 downloads and PDF print view, Pixel Motion drawing, grouping, states, limits, playback and MP4 decoding, portable resource round trips, invalid imports, recovery, cell editing and locks, favorite history, preview contexts, mobile/tablet navigation and overflow.

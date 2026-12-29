@@ -31,6 +31,7 @@ const plan: Mp4ExportPlan = {
 };
 
 const browser = {
+  contextSettings: vi.fn<(settings: unknown) => void>(),
   images: [] as { src: string }[],
   decode: vi.fn<() => Promise<void>>(async () => {}),
   draw: vi.fn<() => void>(),
@@ -119,7 +120,10 @@ beforeEach(() => {
   vi.stubGlobal('document', {
     createElement: () =>
       Object.assign(browser.canvas, {
-        getContext: () => (browser.context ? { clearRect() {}, fillRect() {}, drawImage: browser.draw } : null),
+        getContext: (_type: string, settings: unknown) => {
+          browser.contextSettings(settings);
+          return browser.context ? { clearRect() {}, fillRect() {}, drawImage: browser.draw } : null;
+        },
         captureStream: () => ({
           getVideoTracks: () => (browser.videoTrack ? [track] : []),
           getTracks: () => [track, { stop: browser.otherTrackStop }],
@@ -307,6 +311,8 @@ describe('WebM Effect resource ownership', () => {
     const blob = await recordAnimationWebMEffect(animation, { onProgress: (value) => progress.push(value) });
     expect(blob.size).toBeGreaterThan(0);
     expect(blob.type).toBe('video/webm;codecs=vp9');
+    // Chrome can stall reading a GPU canvas back, which leaves the recording empty.
+    expect(browser.contextSettings).toHaveBeenCalledWith({ willReadFrequently: true });
     expect(progress.at(-1)).toBe(1);
     expect(browser.images).toHaveLength(3);
     expect(recorders.at(-1)?.stopCalls).toBe(1);

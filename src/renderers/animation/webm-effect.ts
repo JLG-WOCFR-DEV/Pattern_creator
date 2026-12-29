@@ -49,7 +49,11 @@ export function createWebMExport(
           new VideoExportEncodingError('webm', 'setup', new Error('Animation needs frames and a positive duration.')),
         );
       }
-      const { canvas, context } = yield* videoCanvas('webm', animation.width, animation.height);
+      // Under load, Chrome can stop reading a GPU canvas back for a whole page: the recorder then gets no frame
+      // and every retry fails too. A CPU-backed canvas does not depend on that readback.
+      const { canvas, context } = yield* videoCanvas('webm', animation.width, animation.height, {
+        willReadFrequently: true,
+      });
       const captureFps = Math.max(1, Math.min(60, ((animation.frames.length - 1) * 1000) / animation.durationMs));
       const stream = yield* Effect.acquireRelease(
         Effect.try({
