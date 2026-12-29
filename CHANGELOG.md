@@ -27,6 +27,7 @@ Documents, shared links and project files from 1.3.0 reopen and export unchanged
 - The canvas shows the placed composition when nothing plays, and continuous loops preview fully placed, as they are exported. No control is drawn over the artwork any more.
 - PNG, WebP, video, comparator and Brand Kit exports can be cancelled and release their resources; their engines load on demand.
 - Saved creations are no longer evicted at 25 items.
+- `README.md` is now a French introduction; the detailed English guide moved to `README-GUIDE.md`.
 - The quality gate is local only: the GitHub Actions workflow is gone and `npm run smoke` runs the whole unit suite. Oxfmt replaces dprint; TypeScript 7.0.2, Effect 4.1.7.
 
 ### Fixed
