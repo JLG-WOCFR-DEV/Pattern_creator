@@ -1,5 +1,6 @@
-import type { GenerationLocks, GeneratorConfig } from './types.js';
+import type { CompositionKind, GenerationLocks, GeneratorConfig } from './types.js';
 import { createRng, rngPick } from './prng.js';
+import { COMPOSITIONS } from './composition.js';
 import { generateScene } from './generateScene.js';
 import { getAllPalettes } from '../palettes/palette-manager.js';
 import { applyEnabledPatternIds } from '../templates/pattern-set.js';
@@ -9,6 +10,7 @@ export const DEFAULT_GENERATION_LOCKS: GenerationLocks = {
   palette: true,
   patterns: true,
   placement: false,
+  composition: true,
 };
 export function generationLocks(config: GeneratorConfig): GenerationLocks {
   return { ...DEFAULT_GENERATION_LOCKS, ...config.generationLocks };
@@ -73,6 +75,17 @@ export function generateVariation(config: GeneratorConfig, seed: string): Genera
   if (!locks.patterns && config.enabledPatterns.length > 1) {
     const pool = config.enabledPatterns.filter(() => rng() > 0.15);
     next = applyEnabledPatternIds(next, pool.length ? pool : [config.enabledPatterns[0]!]);
+  }
+  // Last draw, so unlocking the composition leaves every other choice of this seed unchanged.
+  if (locks.composition === false && !locks.placement) {
+    const kinds: (CompositionKind | undefined)[] = [undefined, ...COMPOSITIONS.map((item) => item.id)];
+    next = {
+      ...next,
+      composition: rngPick(
+        rng,
+        kinds.filter((kind) => kind !== config.composition),
+      ),
+    };
   }
   return next;
 }

@@ -5,6 +5,7 @@ import type { GeneratorConfig } from '../../generator/types.js';
 import type { StoredPalette } from '../../palettes/palette-manager.js';
 import { buttonStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
+import { COMPOSITIONS, isCompositionKind } from '../../generator/composition.js';
 import { ATMOSPHERE_RECIPES, type AtmosphereId } from '../atmosphere.js';
 import { FormSelect } from '../components/FormSelect.js';
 import { FormSlider } from '../components/FormSlider.js';
@@ -20,6 +21,26 @@ function seedIndexFromKey(key: string, current: number, length: number): number 
   if (key === 'End') return length - 1;
   const delta = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
   return delta === 0 ? null : Math.min(length - 1, Math.max(0, current + delta));
+}
+
+const EVEN_COMPOSITION = {
+  id: 'even',
+  name: 'Even',
+  description: 'Motifs spread evenly over the whole canvas.',
+};
+const COMPOSITION_RECIPES = [
+  EVEN_COMPOSITION,
+  ...COMPOSITIONS.map(({ id, label, description }) => ({ id, name: label, description })),
+];
+
+/** An explicit choice replaces positions kept by the Placement lock, as unchecking it does. */
+function withComposition(config: GeneratorConfig, id: string): GeneratorConfig {
+  return {
+    ...config,
+    composition: isCompositionKind(id) ? id : undefined,
+    lockedPlacements: undefined,
+    lockedTextPlacements: undefined,
+  };
 }
 
 type QuickStartCraftProps = {
@@ -96,6 +117,13 @@ export function QuickStartCraft({
           )}
         </div>
 
+        <RecipeChips
+          label="Composition"
+          activeId={config.composition ?? EVEN_COMPOSITION.id}
+          recipes={COMPOSITION_RECIPES}
+          onSelect={(id) => handlers.commitConfig(withComposition(config, id))}
+          fallback={EVEN_COMPOSITION.description}
+        />
         <RecipeChips
           label="Atmosphere"
           activeId={atmosphereChip}

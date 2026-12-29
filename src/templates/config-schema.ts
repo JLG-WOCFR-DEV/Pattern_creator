@@ -4,6 +4,7 @@ import { sanitizeFontFamily, sanitizeSvgPaint } from '../utils/svg-safety.js';
 import { inferPatternSetFromEnabled, normalizePatternSet, resolvePatternSet } from './pattern-set.js';
 import { normalizeDocumentResources } from './document-resources.js';
 import { normalizeCellEdits, normalizePlacements } from '../generator/cell-edits.js';
+import { isCompositionKind } from '../generator/composition.js';
 import { clampPixelTiming, PIXEL_MOTION_LIMITS } from '../generator/pixel-motion-limits.js';
 
 /** v11: authored pixel groups and state-to-state motion sequences. */
@@ -440,7 +441,9 @@ export function normalizeConfig(value: unknown, defaults: GeneratorConfig): Gene
       palette: value.generationLocks.palette !== false,
       patterns: value.generationLocks.patterns !== false,
       placement: value.generationLocks.placement === true,
+      ...(value.generationLocks.composition === false ? { composition: false } : {}),
     };
+  if (isCompositionKind(value.composition)) candidate.composition = value.composition;
   candidate.lockedPlacements = normalizePlacements(value.lockedPlacements, candidate);
   candidate.lockedTextPlacements = normalizePlacements(value.lockedTextPlacements, candidate)?.slice(0, 3);
   candidate.cellEdits = normalizeCellEdits(value.cellEdits, candidate);

@@ -19,7 +19,8 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 - Deterministic scene generation, undo/redo, local templates, saved creations, and shareable URLs (`?view=1` preview).
 - Twelve looks with atmosphere, background materials, frame masks, per-layer opacity/blend and a suggested palette. A blank profile opens on Dawn in colour; **Keep current palette** (a local preference, off by default) keeps your palette while switching looks.
 - Remix + recent seeds, Variation Lab batch PNG, look pack import/export/copy.
-- Four-way variant comparison from one art direction.
+- Four-way variant comparison from one art direction: seeds, compositions, motion, or both.
+- Five compositions: even spread, clusters, focal motif, bands and density fade.
 - Lazy-loaded Phosphor, Lucide, custom, and animated icon catalogs (Base UI filters).
 - Static SVG, PNG/WebP at 1× or 2×, browser-print PDF, editable project JSON, and share-link exports.
 - Seamless mode (`gutter` or `wrap`) with a 3×3 repeat preview, SVG/PNG/WebP tile exports, and a ready-to-copy CSS background rule.
@@ -33,8 +34,9 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 A permanent **Generate / Save / Saved / Export** bar remains accessible in every mode. A crash shows a recovery screen (reload, download the project from the last valid draft, restore the recovery copy) and a failing panel never takes the canvas or the draft with it. When two tabs edit the same draft, the second one is warned and nothing is overwritten until you choose. Looks display actual thumbnails, cached and re-rendered only when the image changes; the six extra looks render when **All 12 looks** opens. Palette and Brand editing keep a preview visible; mobile palette choices scroll horizontally. All animation lives in the **Motion** mode: a transport docked under the canvas (play, back to start, a slider in seconds, repeat, video export) and an inspector with three blocks, Entrance, Loop and Pixel sequence. The transport's duration is the exported duration. Create keeps one Motion line with Play and Edit motion. No control is drawn over the canvas.
 
 - **Project file:** export `.pattern.json` with settings, palette and imported motifs, then use **Open project file…** to continue elsewhere. The preview logo is optional and included only by checking its export option; it remains a session preview after import. Invalid imports leave the current creation untouched. A previous valid local document is kept for automatic recovery.
-- **Keep when generating:** lock format, palette, motif selection or placement. Placement retains motif and text rectangles and requires the current format. Generate and Compare respect these locks.
+- **Keep when generating:** lock format, palette, motif selection, composition or placement. Placement retains motif and text rectangles, so it implies the current format and composition. Generate and Compare respect these locks.
 - **Edit cells:** select a motif directly or by row/column, replace it, rotate it, or pin it across generations. Undo/redo, project files, saved creations and share links retain these edits. A pinned cell remains inside the grid even when the format varies.
+- **Composition:** choose Even, Clusters, Focal, Bands or Fade in Craft, or open **Compare › Composition** to see the current look in the last four side by side. Documents without a composition keep the original even spread.
 - **Variation Lab:** star, rename, search and reopen variants from persistent history. Check the desired variants to export only that selection as PNGs. The last 40 variants are kept automatically; starred, renamed and selected ones never leave on their own. **Clear unstarred** removes the others, with Undo.
 - **Preview context:** assess the artwork behind an editable hero headline, in a square social post or as a repeating background. These views and Flat preview leave the document and downloads unchanged.
 

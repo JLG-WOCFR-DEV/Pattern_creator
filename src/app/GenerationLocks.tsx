@@ -8,21 +8,27 @@ const OPTIONS: { key: keyof Locks; label: string }[] = [
   { key: 'format', label: 'Format' },
   { key: 'palette', label: 'Palette' },
   { key: 'patterns', label: 'Motif selection' },
+  { key: 'composition', label: 'Composition' },
   { key: 'placement', label: 'Placement' },
 ];
+/** Exact motif positions imply the format and the composition they came from. */
+const FIXED_BY_PLACEMENT: ReadonlySet<keyof Locks> = new Set(['format', 'composition']);
+
 export function GenerationLocks() {
   const { config, handlers } = useWorkspaceConfig();
   const locks = generationLocks(config);
   return (
     <details {...stylex.props(studioStyles.field)}>
       <summary>Keep when generating</summary>
-      <p {...stylex.props(studioStyles.hint)}>Checked settings stay fixed. Generate and Compare vary the rest.</p>
+      <p {...stylex.props(studioStyles.hint)}>
+        Checked settings stay fixed. Generate and Compare vary the rest; Compare › Composition always tries four.
+      </p>
       {OPTIONS.map(({ key, label }) => (
         <label key={key} {...stylex.props(studioStyles.check)}>
           <input
             type="checkbox"
-            checked={locks[key] || (key === 'format' && locks.placement)}
-            disabled={key === 'format' && locks.placement}
+            checked={locks[key] || (locks.placement && FIXED_BY_PLACEMENT.has(key))}
+            disabled={locks.placement && FIXED_BY_PLACEMENT.has(key)}
             onChange={(event) =>
               handlers.commitConfig({
                 ...config,
@@ -37,7 +43,9 @@ export function GenerationLocks() {
         </label>
       ))}
       {locks.placement && (
-        <p {...stylex.props(studioStyles.hint)}>Placement keeps the current format so every cell stays in position.</p>
+        <p {...stylex.props(studioStyles.hint)}>
+          Placement keeps the current format and composition so every cell stays in position.
+        </p>
       )}
     </details>
   );

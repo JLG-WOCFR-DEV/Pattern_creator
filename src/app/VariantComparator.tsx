@@ -11,7 +11,7 @@ import { workspaceStyles } from '../styles/workspace.stylex';
 import { appendClassName } from './append-class-name.js';
 import { PlaybackSlider } from './components/PlaybackSlider.js';
 import { useComparisonExport } from './ComparisonExportContext.js';
-import { createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
+import { canCompareCompositions, createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
 import { DEFAULT_CONFIG } from './app-config.js';
 import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
@@ -49,12 +49,14 @@ interface ComparisonGridProps {
 
 const COMPARISON_MODES: Array<{ mode: ComparisonMode; label: string }> = [
   { mode: 'visual', label: 'Visual' },
+  { mode: 'composition', label: 'Composition' },
   { mode: 'motion', label: 'Motion' },
   { mode: 'mixed', label: 'Mixed' },
 ];
 
 const MODE_DESCRIPTIONS: Record<ComparisonMode, string> = {
   visual: 'Four seeds, same motion. Click a card to apply it.',
+  composition: 'Four ways to arrange the motifs, same look. Click a card to apply it.',
   motion: 'Same composition, four timings. Easiest way to compare motion.',
   mixed: 'Seeds and motion both vary.',
 };
@@ -152,6 +154,12 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
         </p>
       )}
       <ComparisonModeControl mode={mode} onChange={setMode} />
+      {mode === 'composition' && !canCompareCompositions(config) && (
+        <p role="status" {...stylex.props(workspaceStyles.compareHint)}>
+          Placement is locked, so these keep the current arrangement. Uncheck Placement in Keep when generating to
+          compare compositions.
+        </p>
+      )}
       <div {...stylex.props(studioStyles.group)}>
         <Button {...stylex.props(buttonStyles.base)} onClick={() => setRound((value) => value + 1)}>
           New set
@@ -162,10 +170,10 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
       </div>
       {mode === 'visual' && (
         <p {...stylex.props(workspaceStyles.compareHint)}>
-          Switch to Motion to compare timing on the same composition.
+          Switch to Composition for four different arrangements, or to Motion to compare timing.
         </p>
       )}
-      {mode === 'visual' ? (
+      {mode === 'visual' || mode === 'composition' ? (
         <ComparisonGrid
           config={comparisonBase}
           mode={mode}

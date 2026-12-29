@@ -1,7 +1,8 @@
 import type { GeneratorConfig, MotionConfig } from '../generator/types.js';
-import { generateVariation } from '../generator/variation.js';
+import { COMPOSITIONS } from '../generator/composition.js';
+import { generateVariation, generationLocks } from '../generator/variation.js';
 
-export type ComparisonMode = 'mixed' | 'motion' | 'visual';
+export type ComparisonMode = 'composition' | 'mixed' | 'motion' | 'visual';
 
 export interface ComparisonVariant {
   config: GeneratorConfig;
@@ -42,13 +43,27 @@ function motionVariant(config: GeneratorConfig, index: number): GeneratorConfig 
   };
 }
 
+/** Locked placement fixes every motif rectangle, which leaves no composition to compare. */
+export function canCompareCompositions(config: GeneratorConfig): boolean {
+  return !generationLocks(config).placement;
+}
+
+function compositionVariants(config: GeneratorConfig): ComparisonVariant[] {
+  return COMPOSITIONS.map(({ id, label: summary }, index) => ({
+    config: { ...generateVariation(config, `${config.seed}-${index + 1}`), composition: id },
+    label: LABELS[index]!,
+    summary,
+  }));
+}
+
 export function createComparisonVariants(config: GeneratorConfig, mode: ComparisonMode): ComparisonVariant[] {
+  if (mode === 'composition' && canCompareCompositions(config)) return compositionVariants(config);
   return LABELS.map((label, index) => {
     const visualConfig = mode === 'motion' ? config : generateVariation(config, `${config.seed}-${index + 1}`);
-    const variantConfig = mode === 'visual' ? visualConfig : motionVariant(visualConfig, index);
+    const still = mode === 'visual' || mode === 'composition';
+    const variantConfig = still ? visualConfig : motionVariant(visualConfig, index);
     const loopLabel = variantConfig.motion.loop.mode === 'none' ? 'still' : variantConfig.motion.loop.mode;
-    const summary =
-      mode === 'visual' ? variantConfig.seed : `${label} · ${variantConfig.motion.reveal.recipe} · ${loopLabel}`;
+    const summary = still ? variantConfig.seed : `${label} · ${variantConfig.motion.reveal.recipe} · ${loopLabel}`;
     return { config: variantConfig, label, summary };
   });
 }

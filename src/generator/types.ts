@@ -258,7 +258,15 @@ export type PatternSet = {
   extra: string[];
 };
 
-export type GenerationLocks = { format: boolean; palette: boolean; patterns: boolean; placement: boolean };
+export type GenerationLocks = {
+  format: boolean;
+  palette: boolean;
+  patterns: boolean;
+  placement: boolean;
+  /** Absent means locked: documents made before compositions keep their layout when generating. */
+  composition?: boolean;
+};
+export type CompositionKind = 'cluster' | 'focal' | 'bands' | 'fade';
 export type PatternPlacement = Pick<PatternBlockSpec, 'col' | 'row' | 'colSpan' | 'rowSpan'>;
 export type CellEdit = { block: PatternBlockSpec; pinned: boolean };
 
@@ -310,8 +318,20 @@ export type PixelMotionConfig = {
   loop: boolean;
 };
 
+export type DensityConfig = {
+  patternDensity: number;
+  microDetailDensity: number;
+  speedlineDensity: number;
+  badgeDensity: number;
+  largePanelProbability: number;
+  emptySpaceProbability: number;
+  overlayDensity: number;
+};
+
 export type GeneratorConfig = {
   generationLocks?: GenerationLocks;
+  /** How motifs are distributed. Absent means the original even spread. */
+  composition?: CompositionKind;
   lockedPlacements?: PatternPlacement[];
   lockedTextPlacements?: PatternPlacement[];
   cellEdits?: CellEdit[];
@@ -340,15 +360,7 @@ export type GeneratorConfig = {
     durationMs: number;
     staggerMs: number;
   };
-  density: {
-    patternDensity: number;
-    microDetailDensity: number;
-    speedlineDensity: number;
-    badgeDensity: number;
-    largePanelProbability: number;
-    emptySpaceProbability: number;
-    overlayDensity: number;
-  };
+  density: DensityConfig;
   text: TextConfig;
   animation: AnimationConfig;
   motion: MotionConfig;

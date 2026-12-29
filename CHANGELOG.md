@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+Documents, shared links and seeds from earlier versions keep their exact rendering.
+
+### Added
+
+- **Compositions.** Besides the original even spread, motifs can be arranged as **Clusters** (dense groups and open space), **Focal** (one dominant motif), **Bands** (rows, columns or diagonals) or **Fade** (full on one side, thinning out to the other). Pick one in Create › Craft. All four respect text, pinned cells and density, and seamless tiles still match at their edges.
+- **Compare › Composition** shows the current look in the four compositions side by side. Visual stays the default mode.
+- **Composition lock** in Keep when generating, on by default. Uncheck it to let Generate and Compare change the composition too. Placement implies it.
+
 ### Changed
 
 - **Compare no longer fills the browser.** The history keeps the last 40 variants recorded automatically. Variants you star, rename or select for export are never removed automatically, and neither is anything recorded by 1.4.0 or earlier.

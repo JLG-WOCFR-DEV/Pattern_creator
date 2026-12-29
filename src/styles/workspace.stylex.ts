@@ -922,9 +922,9 @@ export const workspaceStyles = stylex.create({
   },
   compareModes: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+    gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
     alignSelf: 'flex-start',
-    minWidth: '280px',
+    minWidth: '360px',
     paddingTop: '3px',
     paddingRight: '3px',
     paddingBottom: '3px',
@@ -956,6 +956,11 @@ export const workspaceStyles = stylex.create({
     },
     '@media (max-width: 800px)': {
       minHeight: '44px',
+    },
+    '@media (max-width: 560px)': {
+      paddingRight: '2px',
+      paddingLeft: '2px',
+      fontSize: '12px',
     },
   },
   compareModeButtonActive: {

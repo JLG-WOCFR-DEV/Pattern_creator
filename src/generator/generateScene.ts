@@ -18,6 +18,7 @@ import { generateId } from '../utils/ids.js';
 import { contrastRatio } from '../utils/contrast.js';
 import { fitGridToCanvas } from './grid.js';
 import { applyCellEdits } from './cell-edits.js';
+import { composePlacements } from './composition.js';
 
 const BG_ROLES: ColorRole[] = ['panelBg', 'panelBgAlt'];
 const FG_ROLES: ColorRole[] = ['foreground', 'accentA', 'accentB', 'accentC'];
@@ -149,6 +150,24 @@ export function generateScene(rawConfig: GeneratorConfig): SceneSpec {
           rng,
         ),
       );
+    }
+  } else if (config.composition) {
+    const placements = composePlacements({
+      kind: config.composition,
+      cols: config.grid.cols,
+      rows: config.grid.rows,
+      density: config.density,
+      seamless: config.seamless.enabled,
+      occupancy,
+      rng,
+    });
+    for (const { col, row, colSpan, rowSpan } of placements) {
+      const pattern = pickWeightedPattern(rng, preset, patterns, usedIcons);
+      if (!pattern) continue;
+      usedIcons?.add(pattern.id);
+      const blockId = generateId(`${config.seed}-composed-${col}-${row}`);
+      reserveBlock(occupancy, blockId, col, row, colSpan, rowSpan);
+      blocks.push(createBlock(blockId, pattern, col, row, colSpan, rowSpan, rng));
     }
   } else {
     placeLargeBlocks(config, rng, preset, occupancy, blocks, patterns, usedIcons);

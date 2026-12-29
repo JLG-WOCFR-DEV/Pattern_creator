@@ -6,6 +6,7 @@ const SCENE_GENERATION_KEYS = [
   'grid',
   'paletteId',
   'resources',
+  'composition',
   'lockedPlacements',
   'cellEdits',
   'pixelMotion',

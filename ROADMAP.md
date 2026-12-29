@@ -10,29 +10,19 @@ Mise à jour le 29 décembre 2026 pour la version 1.4.0. Elle reprend les lots e
 ## Prêt pour la 1.5.0
 
 - **R9 — Historique de variantes allégé** : Compare garde les 40 dernières variantes automatiques. Favorites, variantes renommées et historique des versions précédentes ne sont jamais retirés sans demande.
+- **R3 — Variantes vraiment différentes** : quatre compositions (Clusters, Focal, Bands, Fade), un mode Compare › Composition et un verrou. Les documents, liens et graines existants gardent leur rendu. **Reste à faire** : le test à l'aveugle de 50 paires. Le mode ne devient celui par défaut que si les nouvelles séries sont préférées au moins 30 fois sur 50.
 
 ## Ordre proposé
 
 Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 
-| Ordre | Lot                                 | Pour l'utilisateur                           | Taille | Version |
-| ----- | ----------------------------------- | -------------------------------------------- | ------ | ------- |
-| 1     | R3 — Variantes vraiment différentes | Voit quatre pistes, pas quatre fois la même  | M      | 1.5.0   |
-| 2     | R4 — Safari et Firefox              | L'app et ses exports marchent hors Chrome    | M      | 1.5.0   |
-| 3     | R5 — Démarrage plus léger           | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
-| 4     | R6 — Pixel Motion complet           | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
-| 5     | R7 — Stockage IndexedDB             | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
-| —     | R8 — Couleurs depuis une image      | Part d'une image d'inspiration               | S/M    | Option  |
-
-## R3 — Variantes vraiment différentes (M)
-
-**Constat.** Dans un même look, deux graines n'ont presque aucun motif commun au même endroit (5,4 % des cellules au plus sur 200 graines). Pourtant la densité, la taille des motifs et leur répartition changent peu : l'ambiance reste la même. Ce second point vient de l'examen de quelques paires et reste à confirmer auprès d'utilisateurs.
-
-- Ajouter des compositions au générateur : zones denses et zones vides, motif dominant, bandes, dégradé de densité.
-- Dans Compare, proposer quatre compositions contrastées, choisies de façon déterministe.
-- Ajouter un verrou Composition. Les documents, liens et graines existants gardent leur rendu actuel.
-
-**Terminé quand** : les documents 1.3.0 donnent le même SVG ; mêmes entrées, mêmes variantes ; les nouvelles variantes sont préférées aux actuelles dans au moins 60 % de 50 comparaisons à l'aveugle. Sinon, ne pas activer par défaut.
+| Ordre | Lot                            | Pour l'utilisateur                           | Taille | Version |
+| ----- | ------------------------------ | -------------------------------------------- | ------ | ------- |
+| 1     | R4 — Safari et Firefox         | L'app et ses exports marchent hors Chrome    | M      | 1.5.0   |
+| 2     | R5 — Démarrage plus léger      | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
+| 3     | R6 — Pixel Motion complet      | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
+| 4     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
+| —     | R8 — Couleurs depuis une image | Part d'une image d'inspiration               | S/M    | Option  |
 
 ## R4 — Safari et Firefox (M)
 

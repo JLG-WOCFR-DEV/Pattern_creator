@@ -131,6 +131,41 @@ test('placement lock preserves rectangles and unlocked palette varies', async ({
   expect(second.document.config.canvas).toEqual(initial.document.config.canvas);
 });
 
+test('Compare offers four compositions, keeps the chosen one and explains the Placement lock', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('button', { name: 'Compare variants' }).click();
+  await page.getByRole('button', { name: 'Composition', exact: true }).click();
+  const cards = page.locator('button[aria-label^="Choose variant"]');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(2)).toContainText('Bands');
+  await cards.nth(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Variation Lab' })).toHaveCount(0);
+  const chosen = (await project(page)).document.config;
+  expect(chosen.composition).toBe('bands');
+  await closeExport(page);
+  await page.getByRole('button', { name: 'Generate', exact: true }).click();
+  await page.reload();
+  const kept = (await project(page)).document.config;
+  expect(kept.composition).toBe('bands');
+  expect(kept.seed).not.toBe(chosen.seed);
+  await closeExport(page);
+
+  const composition = page.getByRole('group', { name: 'Composition' });
+  await expect(composition.getByRole('button', { name: 'Bands' })).toHaveAttribute('aria-pressed', 'true');
+  await composition.getByRole('button', { name: 'Even' }).click();
+  expect((await project(page)).document.config.composition).toBeUndefined();
+  await closeExport(page);
+
+  await page.getByText('Keep when generating', { exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: 'Composition', exact: true })).toBeChecked();
+  await page.getByRole('checkbox', { name: 'Placement', exact: true }).check();
+  await expect(page.getByRole('checkbox', { name: 'Composition', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Compare variants' }).click();
+  await page.getByRole('button', { name: 'Composition', exact: true }).click();
+  await expect(page.getByText(/^Placement is locked/)).toBeVisible();
+});
+
 test('variant favorite, name, search and selected export survive reload', async ({ page }) => {
   await boot(page);
   await page.getByRole('button', { name: 'Compare variants' }).click();

@@ -49,7 +49,8 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 
 - Barre Generate / Save / Saved / Export permanente sur toutes les surfaces, avec dimensions réelles, échelle raster et progression d’export.
 - Fichiers de projet autonomes (palette + motifs importés), import atomique, logo optionnel explicite et récupération du brouillon précédent valide. Les liens n’écrasent pas le brouillon du destinataire tant qu’il n’entre pas dans l’éditeur.
-- Verrous de format, palette, sélection de motifs et placement ; ce dernier conserve les rectangles des motifs et textes.
+- Verrous de format, palette, sélection de motifs, composition et placement ; ce dernier conserve les rectangles des motifs et textes, donc aussi le format et la composition.
+- Compositions : Even (répartition d’origine, inchangée), Clusters, Focal, Bands et Fade, au choix dans Craft. Compare › Composition montre les quatre dernières côte à côte ; Visual reste le mode par défaut tant que le test à l’aveugle ne l’a pas départagé.
 - Édition locale de cellules avec remplacement, rotation, épinglage, undo/redo et persistance.
 - Historique de variantes persistant : favoris, noms, recherche, reprise et export de sélection. Les 40 dernières variantes automatiques sont gardées ; favorites, renommées et sélectionnées ne partent jamais seules. « Clear unstarred » retire les autres, avec Undo.
 - Aperçus hero avec texte, social et répétition ; Flat preview et contextes ne modifient pas le document exporté.
