@@ -284,8 +284,6 @@ function CanvasBar({
           buttonStyles.ghost,
           resolvedPerformanceMode === 'light' && buttonStyles.active,
         )}
-        aria-pressed={resolvedPerformanceMode === 'light'}
-        aria-label={perfTitle}
         title={perfTitle}
         onClick={onCyclePerformanceMode}
       >
