@@ -12,6 +12,7 @@ Mise à jour le 29 décembre 2026 pour la version 1.4.0. Elle reprend les lots e
 - **R9 — Historique de variantes allégé** : Compare garde les 40 dernières variantes automatiques. Favorites, variantes renommées et historique des versions précédentes ne sont jamais retirés sans demande.
 - **R3 — Variantes vraiment différentes** : quatre compositions (Clusters, Focal, Bands, Fade), un mode Compare › Composition et un verrou. Les documents, liens et graines existants gardent leur rendu. **Reste à faire** : le test à l'aveugle de 50 paires. Le mode ne devient celui par défaut que si les nouvelles séries sont préférées au moins 30 fois sur 50.
 - **R4 — Safari et Firefox** : le même parcours passe sur les trois moteurs, et un format impossible est désactivé avec son alternative. Corrigés au passage : téléchargements perdus dans Firefox, impression PDF et listes déroulantes dans Safari.
+- **R5 — Démarrage plus léger** : chunk initial de 557 à 261 kB (174 à 87 kB gzip), plus React dans son propre fichier (67 kB gzip) ; JavaScript nécessaire avant l'interface de 332 à 252 kB gzip. Sur mobile simulé, la première création s'affiche en 0,9 s au lieu de 1,6 à 4 s : le principal frein était le dessin des vignettes de looks, pas le téléchargement. L'éditeur de cellules et les aperçus en contexte restent dans le chunk initial, car ils pèsent moins de 4 kB chacun.
 
 ## Ordre proposé
 
@@ -19,19 +20,9 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 
 | Ordre | Lot                            | Pour l'utilisateur                           | Taille | Version |
 | ----- | ------------------------------ | -------------------------------------------- | ------ | ------- |
-| 1     | R5 — Démarrage plus léger      | Ouvre plus vite, surtout sur mobile          | M      | 1.5.0   |
-| 2     | R6 — Pixel Motion complet      | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
-| 3     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
+| 1     | R6 — Pixel Motion complet      | Part d'un exemple au lieu d'une grille vide  | M      | 1.6.0   |
+| 2     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
 | —     | R8 — Couleurs depuis une image | Part d'une image d'inspiration               | S/M    | Option  |
-
-## R5 — Démarrage plus léger (M)
-
-**Constat.** Le comparateur, l'éditeur de cellules, les aperçus en contexte, l'inspecteur Motion et les réglages avancés sont importés dès l'ouverture. Le seuil d'alerte du build est relevé à 600 kB.
-
-- Mesurer la composition du chunk initial, puis charger ces surfaces à la demande, avec leur barrière d'erreur.
-- Remettre le seuil d'alerte à 500 kB.
-
-**Terminé quand** : le chunk initial passe sous 380 kB (120 kB gzip), sans avertissement ni retard du premier rendu, mesuré avant et après.
 
 ## R6 — Pixel Motion complet (M)
 

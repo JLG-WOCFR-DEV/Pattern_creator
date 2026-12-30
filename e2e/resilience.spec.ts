@@ -43,6 +43,57 @@ test.describe('error barriers', () => {
     expect(await stored(page)).toBe(draft);
   });
 
+  for (const { surface, chunk, open, ready } of [
+    {
+      surface: 'Compare',
+      chunk: /\/assets\/VariantComparator-[\w-]+\.js|\/src\/app\/VariantComparator\.tsx/,
+      open: (page: Page) => page.getByRole('button', { name: 'Compare variants' }).click(),
+      ready: (page: Page) => page.getByRole('heading', { name: 'Variation Lab' }),
+    },
+    {
+      surface: 'Motion settings',
+      chunk: /\/assets\/MotionInspector-[\w-]+\.js|\/src\/app\/motion\/MotionInspector\.tsx/,
+      open: (page: Page) => page.getByRole('button', { name: 'Edit motion', exact: true }).click(),
+      ready: (page: Page) => page.getByRole('radiogroup', { name: 'Entrance' }),
+    },
+    {
+      surface: 'Advanced controls',
+      chunk: /\/assets\/AdvancedPanels-[\w-]+\.js|\/src\/app\/workspace-sidebar\/AdvancedPanels\.tsx/,
+      open: (page: Page) => page.getByText('Advanced controls', { exact: true }).click(),
+      ready: (page: Page) => page.getByRole('button', { name: /Color Set/ }),
+    },
+  ])
+    test(`${surface}, loaded after the first render, can be retried when its download fails`, async ({ page }) => {
+      await page.route(chunk, (route) => route.abort());
+      await openApp(page);
+      const draft = await stored(page);
+      await open(page);
+      const failure = page.getByRole('alert', { name: `${surface} failed` });
+      await expect(failure).toBeVisible();
+      expect(await stored(page)).toBe(draft);
+      await page.unroute(chunk);
+      await failure.getByRole('button', { name: 'Try again' }).click();
+      await expect(failure).toHaveCount(0);
+      await expect(ready(page)).toBeVisible();
+    });
+
+  test('the interface does not wait for the icon library', async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/assets\/phosphor-pack-[\w-]+\.js|\/src\/assets\/phosphor-icons\.ts/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/');
+    const blocks = page.locator('.info-overlay').getByText(/^\d+ blocks$/);
+    await expect(blocks).toHaveText('0 blocks');
+    await expect(page.getByRole('button', { name: 'Generate', exact: true })).toBeEnabled();
+    release();
+    await expect(blocks).toHaveText(/^[1-9]\d* blocks$/);
+  });
+
   test('a crash anywhere shows the recovery screen without touching the draft', async ({ page }) => {
     // Not openApp: its init script clears storage on every load, and this test reloads.
     await page.goto('/');

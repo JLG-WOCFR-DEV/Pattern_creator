@@ -15,6 +15,9 @@ Documents, shared links and seeds from earlier versions keep their exact renderi
 ### Changed
 
 - **Compare no longer fills the browser.** The history keeps the last 40 variants recorded automatically. Variants you star, rename or select for export are never removed automatically, and neither is anything recorded by 1.4.0 or earlier.
+- **Faster start.** On a simulated phone (4× slower CPU, 4G), the first creation appears in about 0.9 s instead of 1.6 to 4 s. Look previews no longer hold it back: they are drawn after the creation, and in milliseconds instead of up to seconds. The interface no longer waits for the icon library.
+- Compare, the Motion settings and Advanced controls download just after the first render. If one fails to load, it offers to try again and the creation is safe.
+- The catalog no longer lists Phosphor categories that contain no icon.
 - **Clear unstarred** empties the rest of the variant history on request, with Undo.
 
 ### Fixed

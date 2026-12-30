@@ -1,5 +1,6 @@
 import { memo, Suspense, type ComponentProps, type Dispatch, type SetStateAction } from 'react';
-import { ErrorBoundary, retryableLazy } from './components/ErrorBoundary.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { retryableLazy } from './components/retryable-lazy.js';
 import type { PatternCatalog as PatternCatalogComponent } from './PatternCatalog.js';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig } from '../generator/types.js';

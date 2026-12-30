@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { retryableLazy } from '../app/components/retryable-lazy.js';
 import { DEFAULT_CONFIG } from '../app/app-config.js';
 import { hasRecoveryCopy, lastValidDraftProject, restoreRecoveryCopy } from '../app/recovery-actions.js';
 import { classifyStorageChange, externalDraft, serializeDraft, subscribeExternalStorage } from '../app/storage-sync.js';
@@ -133,5 +134,27 @@ describe('changes from other tabs', () => {
     otherTabWrites('pattern-creator-brand-kits:v1', '[]');
     expect(seen).toEqual(['brand-kits', { kind: 'collection', collection: 'brand-kits' }]);
     unsubscribe();
+  });
+});
+
+const Panel = () => null;
+
+describe('surfaces loaded after the first render', () => {
+  it('downloads once, whether preloaded or opened', async () => {
+    const load = vi.fn<() => Promise<typeof Panel>>(async () => Panel);
+    const surface = retryableLazy(load);
+    expect(surface.isLoaded()).toBe(false);
+    expect(await Promise.all([surface.preload(), surface.preload()])).toEqual([true, true]);
+    expect(surface.isLoaded()).toBe(true);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('forgets a failed preload, so that opening the surface asks again', async () => {
+    const load = vi.fn<() => Promise<typeof Panel>>(async () => Panel).mockRejectedValueOnce(new Error('offline'));
+    const surface = retryableLazy(load);
+    expect(await surface.preload()).toBe(false);
+    expect(surface.isLoaded()).toBe(false);
+    expect(await surface.preload()).toBe(true);
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,64 +1,63 @@
-import { memo } from 'react';
+import { memo, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import { panelStyles } from '../../styles/components.stylex';
 import { workspaceStyles } from '../../styles/workspace.stylex';
-import { DEFAULT_ENABLED_PATTERNS } from '../app-config.js';
-import { CanvasGridPanel } from '../panels/CanvasGridPanel.js';
-import { CellBackgroundPanel } from '../panels/CellBackgroundPanel.js';
-import { DepthLayersPanel } from '../panels/DepthLayersPanel.js';
-import { TextPanel } from '../panels/TextPanel.js';
-import { TemplateManager } from '../TemplateManager.js';
-import { useWorkspaceConfig } from './workspace-contexts.js';
+import { ErrorBoundary } from '../components/ErrorBoundary.js';
+import { whenIdle } from '../../utils/when-idle.js';
+import { advancedPanels } from '../lazy-surfaces.js';
 import type { WorkspaceSidebarProps } from './types.js';
 
-export const AdvancedControls = memo(function AdvancedControls({
-  mode,
-  onOpenCatalog,
-  setMode,
-}: Pick<WorkspaceSidebarProps, 'mode' | 'onOpenCatalog' | 'setMode'>) {
-  const {
-    canvasPreset,
-    config,
-    configRef,
-    handlers,
-    onLoadTemplate,
-    onRandomSeed,
-    setCanvasPreset,
-    setShowSeamGrid,
-    showSeamGrid,
-  } = useWorkspaceConfig();
+const AdvancedPanels = advancedPanels.Surface;
+
+export const AdvancedControls = memo(function AdvancedControls(
+  props: Pick<WorkspaceSidebarProps, 'mode' | 'onOpenCatalog' | 'setMode'>,
+) {
+  const details = useRef<HTMLDetailsElement>(null);
+  // The panels join the page once downloaded, or as soon as the section is opened.
+  const [mounted, setMounted] = useState(advancedPanels.isLoaded);
+  useEffect(() => {
+    if (mounted) return;
+    let active = true;
+    const cancel = whenIdle(() => {
+      void advancedPanels.preload().then((ready) => {
+        if (ready && active) startTransition(() => setMounted(true));
+      });
+    });
+    return () => {
+      active = false;
+      cancel();
+    };
+  }, [mounted]);
 
   return (
-    <details id="create-step-advanced" {...stylex.props(workspaceStyles.advanced, workspaceStyles.createStepAnchor)}>
+    <details
+      ref={details}
+      id="create-step-advanced"
+      onToggle={(event) => {
+        if (event.currentTarget.open) setMounted(true);
+      }}
+      {...stylex.props(workspaceStyles.advanced, workspaceStyles.createStepAnchor)}
+    >
       <summary {...stylex.props(workspaceStyles.advancedSummary)}>Advanced controls</summary>
-      <TemplateManager config={config} onLoad={onLoadTemplate} />
-      <div {...stylex.props(panelStyles.panel)}>
-        <CanvasGridPanel
-          canvasPreset={canvasPreset}
-          config={config}
-          configRef={configRef}
-          handleRandomSeed={onRandomSeed}
-          handlers={handlers}
-          setCanvasPreset={setCanvasPreset}
-          setMode={setMode}
-          setShowSeamGrid={setShowSeamGrid}
-          showCanvasGrid={mode === 'live'}
-          showSeamGrid={showSeamGrid}
-        />
-        {mode === 'live' && (
-          <>
-            <CellBackgroundPanel config={config} handlers={handlers} />
-            <TextPanel config={config} handlers={handlers} />
-            <DepthLayersPanel
-              config={config}
-              configRef={configRef}
-              defaultEnabledPatterns={DEFAULT_ENABLED_PATTERNS}
-              handlers={handlers}
-              setCatalogOpen={(open) => open && onOpenCatalog()}
-            />
-          </>
-        )}
-      </div>
+      {mounted && (
+        <ErrorBoundary
+          kind="surface"
+          name="Advanced controls"
+          onRetry={advancedPanels.retry}
+          onLeave={() => {
+            if (details.current) details.current.open = false;
+          }}
+        >
+          <Suspense
+            fallback={
+              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                Loading advanced controls…
+              </div>
+            }
+          >
+            <AdvancedPanels {...props} />
+          </Suspense>
+        </ErrorBoundary>
+      )}
     </details>
   );
 });

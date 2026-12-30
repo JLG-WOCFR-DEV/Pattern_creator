@@ -7,8 +7,9 @@ const systemDest = join(import.meta.dirname, '../src/assets/phosphor-system.json
 const phosphorDir = join(import.meta.dirname, '../src/assets/phosphor');
 
 const categories = {};
+// Only the icons bundled below: this file is downloaded with the pack on the first visit.
 for (const icon of icons) {
-  categories[icon.name] = [...icon.categories];
+  if (icon.categories.includes('system')) categories[icon.name] = [...icon.categories];
 }
 
 writeFileSync(dest, JSON.stringify(categories, null, 2));

@@ -1,6 +1,7 @@
 import type { ConfigEditLifecycle } from './config-edit-transaction.js';
 import { Suspense, useCallback, useState, useSyncExternalStore } from 'react';
-import { ErrorBoundary, retryableLazy } from './components/ErrorBoundary.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { retryableLazy } from './components/retryable-lazy.js';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, SceneSpec } from '../generator/types.js';
@@ -19,12 +20,13 @@ import { CanvasViewport } from './CanvasViewport.js';
 import { CellEditor } from './CellEditor.js';
 import { MotionTransport, type TransportProps } from './motion/MotionTransport.js';
 import { ContextPreview, type PreviewContext } from './ContextPreview.js';
-import { VariantComparator } from './VariantComparator.js';
+import { variantComparator } from './lazy-surfaces.js';
 import type { AppMode, MobileView } from './workspace-types.js';
 
 const assetGenerator = retryableLazy(() => import('./AssetGenerator.js').then((module) => module.AssetGenerator));
 const paletteEditor = retryableLazy(() => import('./PaletteEditor.js').then((module) => module.PaletteEditor));
 const brandKit = retryableLazy(() => import('./BrandKit.js').then((module) => module.BrandKitSurface));
+const VariantComparator = variantComparator.Surface;
 const AssetGeneratorSurface = assetGenerator.Surface;
 const PaletteEditorSurface = paletteEditor.Surface;
 const BrandKitPanel = brandKit.Surface;
@@ -91,12 +93,28 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
     >
       {(mode === 'motion' || (mode === 'live' && !compareOpen)) && <ArtworkWorkspace {...props} />}
       {mode === 'live' && compareOpen && (
-        <VariantComparator
-          config={config}
-          onClose={onCloseComparator}
-          onChoose={onChooseVariant}
-          onStatus={onStatusMessage}
-        />
+        <ErrorBoundary
+          kind="surface"
+          name="Compare"
+          onRetry={variantComparator.retry}
+          onLeave={onCloseComparator}
+          leaveLabel="Back to canvas"
+        >
+          <Suspense
+            fallback={
+              <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                Loading variants…
+              </div>
+            }
+          >
+            <VariantComparator
+              config={config}
+              onClose={onCloseComparator}
+              onChoose={onChooseVariant}
+              onStatus={onStatusMessage}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {mode === 'asset-generator' && (
         <div {...stylex.props(assetGeneratorContainerStyles.container)}>

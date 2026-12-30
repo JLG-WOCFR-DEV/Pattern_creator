@@ -1,20 +1,24 @@
-import { memo } from 'react';
+import { memo, Suspense, useEffect } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { appendClassName } from './append-class-name.js';
 import { appStyles } from '../styles/components.stylex';
 import { workspaceStyles } from '../styles/workspace.stylex';
 import { ConfigEditProvider } from './components/ConfigEditContext.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { whenIdle } from '../utils/when-idle.js';
+import { motionInspector, variantComparator } from './lazy-surfaces.js';
 import { AdvancedControls } from './workspace-sidebar/AdvancedControls.js';
 import { CompareContextPanel } from './workspace-sidebar/CompareContextPanel.js';
 import { ModeContextPanel } from './workspace-sidebar/ModeContextPanel.js';
 import { ModeToggle } from './workspace-sidebar/ModeToggle.js';
-import { MotionInspector } from './motion/MotionInspector.js';
 import { MotionSummary } from './motion/MotionSummary.js';
 import { QuickStart } from './workspace-sidebar/QuickStart.js';
 import { ShortcutHints } from './workspace-sidebar/ShortcutHints.js';
 import { CommandToolbar } from './workspace-sidebar/ToolbarSections.js';
 import { useWorkspaceConfig } from './workspace-sidebar/workspace-contexts.js';
 import type { WorkspaceSidebarProps } from './workspace-sidebar/types.js';
+
+const MotionInspector = motionInspector.Surface;
 
 export const WorkspaceSidebar = memo(function WorkspaceSidebar({
   compareOpen,
@@ -31,6 +35,14 @@ export const WorkspaceSidebar = memo(function WorkspaceSidebar({
   theme,
 }: WorkspaceSidebarProps) {
   const { handlers } = useWorkspaceConfig();
+  useEffect(
+    () =>
+      whenIdle(() => {
+        void motionInspector.preload();
+        void variantComparator.preload();
+      }),
+    [],
+  );
   const sidebarProps = appendClassName(
     stylex.props(appStyles.sidebar, mobileView === 'preview' && workspaceStyles.mobileHidden),
     'sidebar',
@@ -57,7 +69,23 @@ export const WorkspaceSidebar = memo(function WorkspaceSidebar({
         </>
       ) : mode === 'motion' ? (
         <ConfigEditProvider lifecycle={handlers.configEdit}>
-          <MotionInspector />
+          <ErrorBoundary
+            kind="surface"
+            name="Motion settings"
+            onRetry={motionInspector.retry}
+            onLeave={() => setMode('live')}
+            leaveLabel="Back to Create"
+          >
+            <Suspense
+              fallback={
+                <div role="status" aria-busy="true" {...stylex.props(workspaceStyles.loadingState)}>
+                  Loading motion settings…
+                </div>
+              }
+            >
+              <MotionInspector />
+            </Suspense>
+          </ErrorBoundary>
           <ShortcutHints />
         </ConfigEditProvider>
       ) : (

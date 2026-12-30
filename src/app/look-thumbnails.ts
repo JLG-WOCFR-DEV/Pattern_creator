@@ -1,7 +1,8 @@
 import type { GeneratorConfig } from '../generator/types.js';
 import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
 import { createGalleryThumbnail } from '../templates/gallery-manager.js';
-import { generateSceneWithPacks } from './icon-pack-runtime.js';
+import { whenIdle } from '../utils/when-idle.js';
+import { ensureIconPacksForConfig, generateSceneWithPacks } from './icon-pack-runtime.js';
 import { lookApplicationLocks } from './look-palette-preference.js';
 import { applyUsagePreset, type UsagePreset } from './usage-presets.js';
 
@@ -93,6 +94,10 @@ export function createLookThumbnailScheduler(render: LookThumbnailRender, maxEnt
 }
 
 async function renderLookThumbnail(config: GeneratorConfig, signal: AbortSignal): Promise<string> {
+  // Rasterizing blocks the page: the creation is drawn first, and input is handled between two thumbnails.
+  await ensureIconPacksForConfig(config);
+  await new Promise<void>(whenIdle);
+  if (signal.aborted) throw abortError();
   const scene = await generateSceneWithPacks(config);
   if (signal.aborted) throw abortError();
   const svg = renderSettledExportSvg(scene, config);

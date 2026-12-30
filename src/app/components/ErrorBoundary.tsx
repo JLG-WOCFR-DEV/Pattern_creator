@@ -1,5 +1,5 @@
 import { downloadText } from '../../utils/download.js';
-import { Component, createElement, use, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import { buttonStyles } from '../../styles/components.stylex';
@@ -52,25 +52,6 @@ export class ErrorBoundary extends Component<BoundaryProps, { error: Error | nul
       fallback
     );
   }
-}
-
-/**
- * A lazily loaded surface whose import can be retried. `React.lazy` keeps a
- * failed import forever (a dropped connection, a redeploy); here `retry()`
- * forgets it so the boundary's "Try again" really loads the chunk again.
- */
-export function retryableLazy<P extends object>(load: () => Promise<ComponentType<P>>) {
-  let pending: Promise<ComponentType<P>> | null = null;
-  const component = () => (pending ??= load());
-  function RetryableSurface(props: P) {
-    return createElement(use(component()), props);
-  }
-  return {
-    Surface: RetryableSurface,
-    retry: () => {
-      pending = null;
-    },
-  };
 }
 
 function downloadDraftProject() {

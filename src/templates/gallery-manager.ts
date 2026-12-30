@@ -73,7 +73,8 @@ export async function createGalleryThumbnail(svg: string): Promise<string> {
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
     canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-    const context = canvas.getContext('2d');
+    // Reading a GPU canvas back can block Chrome for seconds on filtered artwork; the CPU takes milliseconds.
+    const context = canvas.getContext('2d', { willReadFrequently: true });
     if (!context) return compressGalleryThumb(svg);
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     let thumb = canvas.toDataURL('image/webp', 0.85);
