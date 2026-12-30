@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Icon packs can be picked with the mouse again.** In the Pattern Catalog, the Pack and Category lists opened behind the window.
+- **Lucide icons survive a reload.** A creation using them lost them when the page was reloaded, or when it was opened from a link or a save. They are loaded again, always in the same order, so the same seed gives the same image. Icons kept in edited cells are loaded too, even when their pack is no longer enabled.
+- The preview speed button is announced by the text it shows, so voice control can press it.
+
+### Changed
+
+- Updated Base UI 1.10, Effect 4.2, Mediabunny, Vite 8.4.6, TypeScript 7.1, Playwright 1.66, oxlint and oxfmt. Lucide stays at 1.84.0: later versions redraw icons that existing creations use.
+
 ## 1.6.0 — 2026-12-30
 
 Documents and shared links from 1.3.0, 1.4.0 and 1.5.0 keep their exact rendering, compositions and Pixel sequences included.

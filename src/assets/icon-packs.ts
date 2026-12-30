@@ -16,6 +16,8 @@ export type IconPack = {
    * method; consumers can fall back to `load()` for those packs.
    */
   loadCategory?(category: string): Promise<ImportedIcon[]>;
+  /** Loads the named icons only, without the category metadata. Unknown names are left out. */
+  loadIcons?(iconNames: readonly string[]): Promise<ImportedIcon[]>;
   /** Loads category metadata when it is intentionally kept out of the initial chunk. */
   loadMetadata?(): Promise<Record<string, string[]>>;
 };
@@ -89,6 +91,12 @@ export function createEagerPack(
   };
 }
 
+/** Bucket of an icon in the generated loader manifest: its first character. */
+function groupOf(iconName: string): string {
+  const initial = iconName.charAt(0).toLowerCase();
+  return /[a-z0-9]/u.test(initial) ? initial : 'other';
+}
+
 type LazySvgGroupLoader = () => Promise<Record<string, string>>;
 
 /**
@@ -146,10 +154,28 @@ export function createGroupedLazyPack(
         return parse().viewBox;
       },
       createdAt: Date.now(),
-      categories: categoryMap[iconName],
+      // Read late: an icon restored from a creation is cached before the metadata is loaded.
+      get categories() {
+        return categoryMap[iconName];
+      },
     };
     iconCache.set(iconName, icon);
     return icon;
+  }
+
+  async function loadIcons(names: readonly string[]): Promise<ImportedIcon[]> {
+    const groups = new Map<string, Record<string, string>>();
+    await Promise.all(
+      [...new Set(names.map(groupOf))]
+        .filter((group) => groupLoaders[group])
+        .map(async (group) => {
+          groups.set(group, await loadGroup(group));
+        }),
+    );
+    return names.flatMap((iconName) => {
+      const svgString = groups.get(groupOf(iconName))?.[iconName];
+      return svgString ? [ensureIcon(iconName, svgString)] : [];
+    });
   }
 
   return {
@@ -160,24 +186,15 @@ export function createGroupedLazyPack(
     getIconNames: () => [...iconNames],
     load: () => [...iconCache.values()],
     loadMetadata,
+    loadIcons,
     loadCategory: (category) => {
       let cached = categoryCache.get(category);
       if (!cached) {
         cached = loadMetadata().then(async (metadata) => {
           const matchingIconNames = Object.keys(metadata).filter((iconName) => metadata[iconName]?.includes(category));
-          const loadedGroups = new Map<string, Record<string, string>>();
-          await Promise.all(
-            [...new Set(matchingIconNames.map((iconName) => iconName.charAt(0).toLowerCase()))].map(async (initial) => {
-              const group = /[a-z0-9]/u.test(initial) ? initial : 'other';
-              loadedGroups.set(group, await loadGroup(group));
-            }),
-          );
-          return matchingIconNames.map((iconName) => {
-            const group = /[a-z0-9]/u.test(iconName.charAt(0)) ? iconName.charAt(0).toLowerCase() : 'other';
-            const svgString = loadedGroups.get(group)?.[iconName];
-            if (!svgString) throw new Error(`Missing Lucide SVG: ${iconName}`);
-            return ensureIcon(iconName, svgString);
-          });
+          const icons = await loadIcons(matchingIconNames);
+          if (icons.length !== matchingIconNames.length) throw new Error(`Missing Lucide SVG in category: ${category}`);
+          return icons;
         });
         categoryCache.set(category, cached);
       }

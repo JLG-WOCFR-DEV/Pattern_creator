@@ -707,8 +707,9 @@ export const formControlStyles = stylex.create({
     lineHeight: 1,
     flexShrink: 0,
   },
+  // Above dialogs (1000–1001): a select can live inside one.
   selectPositioner: {
-    zIndex: 60,
+    zIndex: 1100,
   },
   selectPopup: {
     boxSizing: 'border-box',

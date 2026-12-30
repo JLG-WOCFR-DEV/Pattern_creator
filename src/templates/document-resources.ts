@@ -13,12 +13,22 @@ export function resolveDocumentPattern(id: string, resources?: DocumentResources
   return icon ? createCustomPattern(icon) : getPatternDefinition(id);
 }
 
+const isLucide = (id: string) => id.startsWith('lucide-');
+
+/**
+ * Lucide icons register one category at a time while browsing, and by name when a creation is reopened.
+ * They come last, sorted, so the order never depends on the session: the same seed then picks the same icons.
+ */
+function sessionIndependentOrder(ids: readonly string[]): string[] {
+  return [...ids.filter((id) => !isLucide(id)), ...ids.filter(isLucide).toSorted()];
+}
+
 export function resolveDocumentPatterns(config: GeneratorConfig): PatternDefinition[] {
   const definitions = getAllPatternDefinitions();
   const ids = [
     ...new Set([
       ...(config.resources?.patternOrder ?? []),
-      ...definitions.map((item) => item.id),
+      ...sessionIndependentOrder(definitions.map((item) => item.id)),
       ...(config.resources?.icons.map((item) => item.id) ?? []),
     ]),
   ];

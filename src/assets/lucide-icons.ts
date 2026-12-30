@@ -6,7 +6,7 @@ import {
 } from './lucide-loader-manifest.js';
 import { createGroupedLazyPack, registerIconPack } from './icon-packs.js';
 
-const LUCIDE_PACK = createGroupedLazyPack(
+export const LUCIDE_PACK = createGroupedLazyPack(
   'lucide',
   'Lucide Icons',
   LUCIDE_ICON_COUNT,

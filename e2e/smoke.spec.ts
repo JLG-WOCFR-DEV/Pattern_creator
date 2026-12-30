@@ -518,7 +518,8 @@ test.describe('Pattern Creator smoke', () => {
       localStorage.setItem('pattern-creator-onboarding:v1', 'done');
     });
     await page.reload();
-    const speed = page.getByRole('main').getByText(/^Preview: /u);
+    // Found by its accessible name, which must be the text on the button (voice control says what it reads).
+    const speed = page.getByRole('main').getByRole('button', { name: /^Preview: (?:Auto|Light|Full)$/u });
     await expect(speed).toHaveText('Preview: Auto');
     await speed.click();
     await expect(speed).toHaveText('Preview: Light');
@@ -769,6 +770,36 @@ test.describe('Pattern Creator smoke', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(canvasSvg(page)).toBeVisible();
+  });
+
+  test('Lucide icons can be picked with the mouse and are still there after a reload', async ({ page }) => {
+    // Not openApp: it empties the storage on every load, and this test is about what survives one.
+    await page.goto('/');
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('pattern-creator-onboarding:v1', 'done');
+    });
+    await page.reload();
+    await page.getByRole('button', { name: 'Patterns', exact: true }).click();
+    const catalog = page.getByRole('dialog', { name: 'Pattern Catalog' });
+    await catalog.getByText(/^Packs/u).click();
+    // Real clicks: the lists must open above the dialog, not behind it.
+    await catalog.getByRole('combobox', { name: 'Pack' }).click();
+    await page.getByRole('option', { name: /Lucide/u }).click();
+    await catalog.getByRole('combobox').nth(1).click();
+    await page.getByRole('option').nth(2).click();
+    await expect(catalog.getByText('Select a pack above')).toHaveCount(0);
+    const before = await canvasSvgMarkup(page);
+    await expect(async () => {
+      await catalog.getByText('Toggle All').click();
+      await expect.poll(() => canvasSvgMarkup(page), { timeout: 2_000 }).not.toBe(before);
+    }).toPass();
+    await catalog.getByRole('button', { name: 'Close catalog' }).click();
+    await expect(catalog).toHaveCount(0);
+    const picked = await canvasSvgMarkup(page);
+
+    await page.reload();
+    await expect.poll(() => canvasSvgMarkup(page)).toBe(picked);
   });
 
   test('Gallery can save current, load, delete with undo', async ({ page }) => {
