@@ -2,7 +2,7 @@
 
 Pattern Creator is a deterministic studio for building reusable SVG compositions from a seed, a palette, a format, and a controlled set of patterns. It combines fast generation with editable art direction, variant comparison, seamless tiles, animated exports, and local brand kits.
 
-![Pattern Creator desktop workspace](output/playwright/neutral-desktop-spaced.png)
+![Pattern Creator desktop workspace](docs/readme/01-apercu.webp)
 
 ## Product principles
 
@@ -79,7 +79,7 @@ The development server is Vite. Agents working in this repository must manage pe
 | `npm run local-ci`       | Nightly gate: check + smoke:all → `output/local-ci/`                  |
 | `npm run prepare-assets` | Regenerate local Phosphor and lazy Lucide assets                      |
 
-Do not remove `lucide-static`: the asset preparation pipeline reads it directly.
+Do not remove `lucide-static`: the asset preparation pipeline reads it directly. Its version is pinned on purpose. Creations refer to Lucide icons by name, so a release that redraws icons changes existing creations (1.97.0 redraws 556 of the 2,465 icons).
 
 ## Keyboard shortcuts
 

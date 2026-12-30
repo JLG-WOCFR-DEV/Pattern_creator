@@ -6,9 +6,9 @@ Créer une composition SVG depuis une graine, explorer des variantes, préparer 
 
 _Version documentée : 1.6.0._
 
-![Atelier de génération dans la revue de septembre](docs/readme/01-apercu.webp)
+![L'atelier au premier lancement, avec le look Dawn](docs/readme/01-apercu.webp)
 
-_Atelier de génération dans la revue de septembre_ [Source](https://github.com/JLG-WOCFR-DEV/Pattern_creator/blob/3be7f8130e2297e5fcef39b0ec9a3c8832603bbe/output/roadmap-2026-09-05/desktop-hero.jpg)
+_L'atelier au premier lancement, avec le look Dawn (décembre 2026)._
 
 ## L’idée centrale
 
