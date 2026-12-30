@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.6.1 — 2026-12-30
+
+Documents and shared links from 1.3.0 to 1.6.0 keep their exact rendering. Only creations using Lucide icons change: their missing icons come back.
 
 ### Fixed
 

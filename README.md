@@ -4,7 +4,7 @@
 
 Créer une composition SVG depuis une graine, explorer des variantes, préparer des tuiles et exporter des créations animées.
 
-_Version documentée : 1.6.0._
+_Version documentée : 1.6.1._
 
 ![L'atelier au premier lancement, avec le look Dawn](docs/readme/01-apercu.webp)
 
@@ -14,12 +14,13 @@ _L'atelier au premier lancement, avec le look Dawn (décembre 2026)._
 
 Le générateur est déterministe. Une graine et un jeu de paramètres stables permettent de retrouver les mêmes décisions de composition. Une tuile raccordée reporte les formes qui débordent sur le bord opposé.
 
-## Nouveautés de la 1.6.0
+## Nouveautés de la 1.6
 
 - **Quatre exemples de séquences Pixel** à charger, modifier et exporter : Orbit, Equalizer, Burst et Checkerboard.
 - **Fondu de couleur** entre deux états d’une séquence, ou coupure nette comme avant.
 - **Aperçu allégé** pour les petites machines et les écrans tactiles, sans effet sur les exports.
 - **Diaporama réparé** : chaque composition se joue, puis reste affichée avant la suivante.
+- **Catalogue réparé (1.6.1)** : les packs d’icônes se choisissent de nouveau à la souris, et les icônes Lucide restent en place après un rechargement.
 
 La 1.5.0 avait apporté les quatre compositions, Safari et Firefox, et un démarrage plus rapide.
 

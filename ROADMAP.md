@@ -1,6 +1,11 @@
 # Roadmap — Pattern Creator
 
-Mise à jour le 30 décembre 2026 pour la version 1.6.0. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
+Mise à jour le 30 décembre 2026 pour la version 1.6.1. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
+
+## Livré en 1.6.1
+
+- **Catalogue de motifs** : les listes de packs s'ouvrent devant la fenêtre, et les icônes Lucide d'une création sont rechargées à sa réouverture, dans un ordre fixe.
+- **Entretien** : dépendances à jour, sauf Lucide, bloqué à 1.84.0 car les versions suivantes redessinent des icônes déjà utilisées dans des créations.
 
 ## Livré en 1.6.0
 
@@ -45,7 +50,7 @@ Déposer une image et en tirer une palette modifiable, localement et par simple 
 
 ## Règles communes
 
-- Brouillons, projets, liens partagés et galeries 1.3.0 à 1.6.0 se rouvrent sans perte.
+- Brouillons, projets, liens partagés et galeries 1.3.0 à 1.6.1 se rouvrent sans perte.
 - Génération et exports restent locaux et déterministes ; aucun modèle neuronal.
 - Un commit par lot, avec `npm run check` et les tests navigateur concernés. CI locale uniquement, serveurs gérés par Portly.
 - Vérification à 390, 768, 1280 et 1920 px, thèmes clair et sombre, clavier et mouvement réduit.
