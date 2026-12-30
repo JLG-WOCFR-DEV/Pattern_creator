@@ -59,6 +59,22 @@ export async function waitForLookThumbnails(page: Page) {
   await expect(looks.filter({ hasNot: page.locator('img') })).toHaveCount(0, { timeout: 20_000 });
 }
 
+/** Presses and releases a slider thumb wherever it is at that instant, even while it plays. */
+export async function grabThumb(page: Page, control: string) {
+  const onThumb = await page.evaluate((selector) => {
+    const slider = document.querySelector(selector)!;
+    const thumb = slider.querySelector('input')!.parentElement!;
+    const { x, y, width, height } = thumb.getBoundingClientRect();
+    const point = { clientX: x + width / 2, clientY: y + height / 2 };
+    const target = document.elementFromPoint(point.clientX, point.clientY)!;
+    const press = { ...point, bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' };
+    target.dispatchEvent(new PointerEvent('pointerdown', { ...press, buttons: 1 }));
+    target.dispatchEvent(new PointerEvent('pointerup', { ...press, buttons: 0 }));
+    return thumb.contains(target);
+  }, control);
+  expect(onThumb).toBe(true);
+}
+
 /** Force light or dark theme via the header toggle. */
 export async function setTheme(page: Page, theme: 'light' | 'dark') {
   const html = page.locator('html');

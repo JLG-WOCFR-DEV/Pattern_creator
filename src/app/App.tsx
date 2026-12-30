@@ -212,6 +212,7 @@ function WorkspaceApp() {
             onRestart: animation.handleRestart,
             onRepeat: animation.handleRepeat,
             onScrub: animation.handleScrub,
+            onStop: animation.stopPlayback,
             onSelectPixelState: (id: string) => {
               const current = state.configRef.current;
               if (current.pixelMotion.activeStateId !== id)

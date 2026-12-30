@@ -345,6 +345,7 @@ function AnimatedComparison({
           <PlaybackSlider
             value={timeline.progress}
             onChange={timeline.scrub}
+            onGrab={timeline.pause}
             ariaLabel="Comparison progress"
             controlClassName="compare-scrubber"
           />

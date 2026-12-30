@@ -13,8 +13,11 @@ import {
   playButton,
   readSeed,
   expectNothingOverCanvas,
+  grabThumb,
   openMotion,
+  openVariationLab,
   playheadAtEnd,
+  scrubber,
   setTheme,
   transport,
   setScrubber,
@@ -466,14 +469,53 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
 
-    // The playhead is moving: a click that lands on its thumb only starts a drag, so aim again.
-    await expect(async () => {
-      await setScrubber(page, 0.55);
-      await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0, { timeout: 1_000 });
-    }).toPass();
+    await setScrubber(page, 0.55);
+
+    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await expect(playButton(page)).toBeVisible();
+  });
+
+  test('grabbing the moving playhead stops playback, and it can still be dragged', async ({ page }) => {
+    await openApp(page);
+    await openMotion(page);
+    await page.getByText('Preview only — not exported', { exact: true }).click();
+    await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toBeVisible();
+
+    // Aim and press in one task, so the playhead cannot move away in between.
+    await grabThumb(page, '.scrubber');
+    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0);
+    await expect(playButton(page)).toBeVisible();
+
+    // Stopped, the thumb no longer moves: a real mouse drags it.
+    const thumb = (await scrubber(page).locator('..').boundingBox())!;
+    const track = (await page.locator('.scrubber').boundingBox())!;
+    const before = Number(await scrubber(page).getAttribute('aria-valuenow'));
+    const direction = before < 0.5 ? 1 : -1;
+    const y = track.y + track.height / 2;
+    await page.mouse.move(thumb.x + thumb.width / 2, y);
+    await page.mouse.down();
+    expect(Number(await scrubber(page).getAttribute('aria-valuenow'))).toBe(before);
+    await page.mouse.move(thumb.x + thumb.width / 2 + (direction * track.width) / 4, y, { steps: 5 });
+    await page.mouse.up();
+    const moved = (Number(await scrubber(page).getAttribute('aria-valuenow')) - before) * direction;
+    expect(moved).toBeGreaterThan(0.15);
+    expect(moved).toBeLessThan(0.4);
+  });
+
+  test('grabbing the comparison playhead pauses it', async ({ page }) => {
+    await openApp(page);
+    await openVariationLab(page);
+    await page
+      .getByRole('group', { name: 'Comparison mode' })
+      .getByRole('button', { name: 'Motion', exact: true })
+      .click();
+    const pause = page.getByRole('button', { name: 'Pause', exact: true });
+    await expect(pause).toBeVisible();
+    await grabThumb(page, '.compare-scrubber');
+    await expect(pause).toHaveCount(0);
   });
 
   test('Variation Lab isolates SVG ids across four canvases', async ({ page }) => {

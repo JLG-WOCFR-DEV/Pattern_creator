@@ -11,6 +11,8 @@ function asNumber(raw: number | readonly number[]): number | undefined {
 type PlaybackSliderProps = {
   value: number;
   onChange: (value: number) => void;
+  /** The thumb was pressed. Base UI reports no change until it moves, but playback must stop under the hand. */
+  onGrab: () => void;
   ariaLabel: string;
   /** Spoken position, for example "1.2 s of 2.4 s". Defaults to a percentage. */
   valueText?: string;
@@ -22,6 +24,7 @@ type PlaybackSliderProps = {
 export function PlaybackSlider({
   value,
   onChange,
+  onGrab,
   ariaLabel,
   valueText,
   controlClassName = 'scrubber',
@@ -47,6 +50,9 @@ export function PlaybackSlider({
           <Slider.Thumb
             aria-label={ariaLabel}
             aria-valuetext={percent}
+            onPointerDown={(event) => {
+              if (event.button === 0) onGrab();
+            }}
             {...stylex.props(formControlStyles.sliderThumb)}
           />
         </Slider.Track>

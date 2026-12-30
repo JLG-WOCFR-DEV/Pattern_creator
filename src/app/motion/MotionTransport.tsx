@@ -21,6 +21,8 @@ export type TransportProps = {
   onRestart: () => void;
   onRepeat: () => void;
   onScrub: (playhead: number) => void;
+  /** Stop playback where it is, without moving the playhead. */
+  onStop: () => void;
   onSelectPixelState: (stateId: string) => void;
   onExport: () => void;
 };
@@ -102,6 +104,7 @@ export function MotionTransport({
   onRestart,
   onRepeat,
   onScrub,
+  onStop,
   onSelectPixelState,
   onExport,
 }: TransportProps) {
@@ -139,6 +142,7 @@ export function MotionTransport({
           <PlaybackSlider
             value={playhead}
             onChange={onScrub}
+            onGrab={onStop}
             ariaLabel="Playback position"
             valueText={`${formatSeconds(current)} of ${formatSeconds(clip.durationMs)}`}
           />

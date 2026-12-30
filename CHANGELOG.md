@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Pressing the playhead of the Motion transport, or of Compare › Motion, stops playback where it is. Before, playback went on until the playhead was dragged.
+
 ## 1.5.0 — 2026-12-30
 
 Documents, shared links and seeds from 1.3.0 and 1.4.0 keep their exact rendering, covered by documents written by the 1.4.0 code with their icons.

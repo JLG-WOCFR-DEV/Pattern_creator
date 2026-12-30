@@ -37,6 +37,8 @@ export function useComparisonTimeline(performanceMode: ResolvedPerformanceMode =
     setPlaying((current) => !current);
   }, [reducedMotion]);
 
+  const pause = useCallback(() => setPlaying(false), []);
+
   const replay = useCallback(() => {
     progressRef.current = 0;
     setProgress(0);
@@ -50,5 +52,5 @@ export function useComparisonTimeline(performanceMode: ResolvedPerformanceMode =
     setProgress(clamped);
   }, []);
 
-  return { playing: playing && !reducedMotion, progress, reducedMotion, replay, scrub, togglePlaying };
+  return { playing: playing && !reducedMotion, pause, progress, reducedMotion, replay, scrub, togglePlaying };
 }
