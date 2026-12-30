@@ -120,7 +120,7 @@ test('downloads WebP, or explains why not and offers PNG', async ({ page, browse
 for (const format of ['webm', 'mp4', 'animated-svg'] as const) {
   test(`exports a playable ${format}`, async ({ page }) => {
     await boot(page);
-    const file = await expectDownload(page, () => downloadFormat(page, format), { minBytes: 1024 });
+    const file = await expectDownload(page, () => downloadFormat(page, format), { minBytes: 1024, timeout: 60_000 });
     const bytes = await readFile((await file.path())!);
     if (format === 'animated-svg') {
       expect(bytes.toString('utf8')).toContain('<svg');

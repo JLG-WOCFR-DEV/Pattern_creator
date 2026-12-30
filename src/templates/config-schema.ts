@@ -205,6 +205,10 @@ function normalizePixelMotion(value: unknown, defaults: GeneratorConfig): Genera
     activeStateId,
     fps: 30,
     loop: value.loop !== false,
+    // Left out when unknown: documents written before 1.6.0 keep their color cut and their exact contents.
+    ...(value.colorTransition === 'fade' || value.colorTransition === 'cut'
+      ? { colorTransition: value.colorTransition }
+      : {}),
   };
 }
 

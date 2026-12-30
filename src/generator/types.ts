@@ -271,6 +271,8 @@ export type PatternPlacement = Pick<PatternBlockSpec, 'col' | 'row' | 'colSpan' 
 export type CellEdit = { block: PatternBlockSpec; pinned: boolean };
 
 export type PixelMotionEasing = 'linear' | 'ease-out' | 'ease-in-out';
+/** How a group changes color between two states: at once halfway, or gradually over the transition. */
+export type PixelColorTransition = 'cut' | 'fade';
 export type PixelMotionStagger = 'together' | 'forward' | 'reverse' | 'random';
 
 export type PixelCell = {
@@ -316,6 +318,8 @@ export type PixelMotionConfig = {
   activeStateId: string;
   fps: 30;
   loop: boolean;
+  /** Absent in sequences drawn before 1.6.0, which cut. */
+  colorTransition?: PixelColorTransition;
 };
 
 export type DensityConfig = {

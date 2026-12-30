@@ -297,9 +297,11 @@ export async function expectDownload(
     suggestedName?: RegExp;
     minBytes?: number;
     contentTypeIncludes?: string;
+    /** Raise it for video on engines that render in software. */
+    timeout?: number;
   } = {},
 ): Promise<Download> {
-  const downloadPromise = page.waitForEvent('download', { timeout: 15_000 });
+  const downloadPromise = page.waitForEvent('download', { timeout: options.timeout ?? 15_000 });
   await trigger();
   const download = await downloadPromise;
 

@@ -26,7 +26,7 @@ See [PRODUCT.md](PRODUCT.md) for product truth and [DESIGN.md](DESIGN.md) for th
 - Seamless mode (`gutter` or `wrap`) with a 3×3 repeat preview, SVG/PNG/WebP tile exports, and a ready-to-copy CSS background rule.
 - Deterministic animated SVG export, browser-recorded WebM, and 1080p / 30 fps H.264 MP4.
 - Continuous loops (drift, breathe, rotate, parallax, tile cycle) alongside the entrance reveal.
-- Pixel Motion: draw pixel groups on the grid, compose up to 64 states with hold, transition, easing and stagger, then play, scrub or export the sequence.
+- Pixel Motion: start from one of four examples or draw pixel groups on the grid, compose up to 64 states with hold, transition, easing and stagger, let colors fade or cut between states, then play, scrub or export the sequence.
 - Local Brand Kits with semantic locks, SVG logo corner marks on pack PNG, multi-format pack + sidecar manifest, WCAG checks, and color-vision approximations.
 
 ## Creation workflow
@@ -115,7 +115,7 @@ Brand Kit can download a versioned JSON format-series manifest (logo source excl
 
 Generator data is wrapped as `{ version, config }`. The current schema is version 11 (Pixel Motion groups and states, on top of version 10's embedded resources, generation locks and cell edits, including locked text placements). Version 8 hashes and `pattern-creator-config:v8` localStorage still load. Reads accept legacy unwrapped data and older version wrappers, merge missing fields from defaults, clamp unsafe numeric values, upgrade known-slow factory motion timings, reject future schemas, and discard malformed branches. Share URLs support an optional `?view=1` chrome-free preview and omit default-equal fields.
 
-Pixel Motion documents follow one contract in `src/generator/pixel-motion-limits.ts`: at most 64 states, 256 groups and 1024 cells per group, offsets within ±31 columns and ±19 rows, Hold 0–30000 ms and Transition 50–30000 ms. The editor refuses edits beyond these limits, so anything it accepts survives save, reload and project export/import unchanged.
+Pixel Motion documents follow one contract in `src/generator/pixel-motion-limits.ts`: at most 64 states, 256 groups and 1024 cells per group, offsets within ±31 columns and ±19 rows, Hold 0–30000 ms and Transition 50–30000 ms. The editor refuses edits beyond these limits, so anything it accepts survives save, reload and project export/import unchanged. `colorTransition` (`fade` or `cut`) is optional: sequences written before 1.6.0 do not have it and cut.
 
 Brand Kits use a separate local version-1 store. Imported SVG logos are limited to 50 KB, sanitized on import and reload, omitted from shared URLs and manifests, previewed on the live canvas for the session, and stamped as a corner mark on brand pack rasters.
 

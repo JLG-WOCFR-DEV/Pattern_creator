@@ -72,6 +72,50 @@ describe('pixel sequence', () => {
     expect(svg).toContain('data-pixel-cell-id="a-1"');
   });
 
+  it('cuts the color halfway unless the sequence fades', () => {
+    const palette = {
+      ...COLOR_SETS[0]!,
+      colors: { ...COLOR_SETS[0]!.colors, accentA: '#ff0000', accentB: '#00ff00', accentC: '#0000ff' },
+    };
+    // Entering "Two" runs from 100 to 500 ms; group A goes from its cell color to accentC.
+    const fills = (motion: PixelMotionConfig, progress: number) =>
+      [
+        ...renderPixelMotionSvg(motion, DEFAULT_CONFIG.grid, palette, 100 + 400 * progress).matchAll(
+          /fill="([^"]+)"/gu,
+        ),
+      ].map((match) => match[1]);
+    const cut: PixelMotionConfig = { ...pixelMotion, colorTransition: 'cut' };
+    const fade: PixelMotionConfig = { ...pixelMotion, colorTransition: 'fade' };
+    for (const progress of [0, 0.25, 0.49, 0.5, 0.75, 1])
+      expect(fills(cut, progress)).toEqual(fills(pixelMotion, progress));
+    expect([0, 0.49, 0.5, 1].map((progress) => fills(pixelMotion, progress)[0])).toEqual([
+      '#ff0000',
+      '#ff0000',
+      '#0000ff',
+      '#0000ff',
+    ]);
+    expect([0, 0.25, 0.5, 1].map((progress) => fills(fade, progress)[0])).toEqual([
+      '#ff0000',
+      '#bf0040',
+      '#800080',
+      '#0000ff',
+    ]);
+    // The way back to the first state fades too.
+    expect(evaluatePixelSequence(fade, 750)[0]).toMatchObject({ colorRole: 'accentC', fade: { progress: 0.5 } });
+  });
+
+  it('gives a group that appears or disappears its visible color throughout', () => {
+    const [one, two] = pixelMotion.states as [PixelMotionConfig['states'][0], PixelMotionConfig['states'][0]];
+    const motion: PixelMotionConfig = {
+      ...pixelMotion,
+      colorTransition: 'fade',
+      states: [one, { ...two, poses: [two.poses[0]!, { ...two.poses[1]!, colorRole: 'warning' }] }],
+    };
+    expect(evaluatePixelSequence(motion, 200)[1]).toMatchObject({ opacity: 0.25, colorRole: 'warning' });
+    expect(evaluatePixelSequence(motion, 200)[1]).not.toHaveProperty('fade');
+    expect(evaluatePixelSequence(motion, 775)[1]).toMatchObject({ opacity: 0.25, colorRole: 'warning' });
+  });
+
   it('keeps a steady pace beyond both edges of a non-uniform grid on both axes', () => {
     const grid = {
       ...DEFAULT_CONFIG.grid,

@@ -2,12 +2,11 @@ import { useMemo } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
 import type { GeneratorConfig, PaletteSpec } from '../../generator/types.js';
-import { fitGridToCanvas } from '../../generator/grid.js';
-import { getPixelStateTime, renderPixelMotionSvg } from '../../renderers/motion/pixel-sequence.js';
 import { buttonStyles } from '../../styles/components.stylex';
 import { motionUiStyles } from '../../styles/motion.stylex';
 import { PlaybackSlider } from '../components/PlaybackSlider.js';
 import { formatSeconds, type MotionClip } from './motion-model.js';
+import { pixelStateThumbnail } from './pixel-thumbnail.js';
 
 export type TransportProps = {
   config: GeneratorConfig;
@@ -37,19 +36,15 @@ function StateTrack({
   palette: PaletteSpec;
   onSelect: (id: string) => void;
 }) {
-  const thumbnails = useMemo(() => {
-    const grid = fitGridToCanvas(config.grid, config.canvas);
-    return config.pixelMotion.states.map((state) => {
-      const pixels = renderPixelMotionSvg(
-        config.pixelMotion,
-        grid,
-        palette,
-        getPixelStateTime(config.pixelMotion, state.id),
-      );
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${config.canvas.width} ${config.canvas.height}">${pixels}</svg>`;
-      return { state, url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` };
-    });
-  }, [config.canvas, config.grid, config.pixelMotion, palette]);
+  const { canvas, grid, pixelMotion } = config;
+  const thumbnails = useMemo(
+    () =>
+      pixelMotion.states.map((state) => ({
+        state,
+        url: pixelStateThumbnail({ canvas, grid }, pixelMotion, palette, state.id),
+      })),
+    [canvas, grid, palette, pixelMotion],
+  );
   return (
     <div role="group" aria-label="Sequence states" {...stylex.props(motionUiStyles.stateTrack)}>
       {thumbnails.map(({ state, url }) => {

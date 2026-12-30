@@ -147,6 +147,25 @@ export const motionUiStyles = stylex.create({
     ':hover': { borderColor: tokens.accent },
   },
   cardHint: { fontSize: '11px', fontWeight: 400, color: tokens.textDim, lineHeight: 1.3 },
+  exampleCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: '2px',
+    paddingTop: '6px',
+    paddingRight: '6px',
+    paddingBottom: '8px',
+    paddingLeft: '6px',
+    textAlign: 'left',
+    whiteSpace: 'normal',
+  },
+  exampleImage: {
+    width: '100%',
+    height: '72px',
+    objectFit: 'contain',
+    marginBottom: '4px',
+    borderRadius: tokens.radiusSm,
+  },
   details: { display: 'flex', flexDirection: 'column', gap: '8px' },
   summaryRow: {
     // A list item keeps the native disclosure triangle.

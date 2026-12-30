@@ -9,13 +9,17 @@ import type {
 } from '../../generator/types.js';
 import { computeCellRects } from '../../generator/grid.js';
 import { escapeXmlAttribute } from '../../utils/svg-safety.js';
+import { lerpColor } from './icon-morph.js';
 
 export type EvaluatedPixelGroup = {
   groupId: string;
   col: number;
   row: number;
   opacity: number;
+  /** Color of the whole group; without one, each cell keeps its own. */
   colorRole?: ColorRole;
+  /** Set while fading: cells go from `colorRole` to this pose color, `progress` of the way. */
+  fade?: { to?: ColorRole; progress: number };
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -131,6 +135,19 @@ function segmentAt(config: PixelMotionConfig, rawTimeMs: number): SequenceSegmen
   return { from: last, to: last, progress: 1 };
 }
 
+function evaluateColor(
+  config: PixelMotionConfig,
+  from: PixelGroupPose,
+  to: PixelGroupPose,
+  progress: number,
+): Pick<EvaluatedPixelGroup, 'colorRole' | 'fade'> {
+  if (config.colorTransition !== 'fade') return { colorRole: progress < 0.5 ? from.colorRole : to.colorRole };
+  // A group that appears or disappears has only one visible color: keep it throughout.
+  if (progress >= 1 || (!from.visible && to.visible)) return { colorRole: to.colorRole };
+  if (progress <= 0 || from.colorRole === to.colorRole || !to.visible) return { colorRole: from.colorRole };
+  return { colorRole: from.colorRole, fade: { to: to.colorRole, progress } };
+}
+
 export function evaluatePixelSequence(config: PixelMotionConfig, timeMs: number): EvaluatedPixelGroup[] {
   if (!config.enabled || config.groups.length === 0 || config.states.length === 0) return [];
   const segment = segmentAt(config, timeMs);
@@ -138,12 +155,13 @@ export function evaluatePixelSequence(config: PixelMotionConfig, timeMs: number)
     const from = poseFor(segment.from, group.id);
     const to = poseFor(segment.to, group.id);
     const progress = transitionProgress(segment.progress, config, segment.to, index);
+    const color = evaluateColor(config, from, to, progress);
     return {
       groupId: group.id,
       col: from.col + (to.col - from.col) * progress,
       row: from.row + (to.row - from.row) * progress,
       opacity: (from.visible ? 1 : 0) + ((to.visible ? 1 : 0) - (from.visible ? 1 : 0)) * progress,
-      colorRole: progress < 0.5 ? from.colorRole : to.colorRole,
+      ...color,
     };
   });
 }
@@ -183,8 +201,11 @@ export function renderPixelMotionSvg(
       const y = axisPosition(row, rowHeights, grid.cellSize);
       const width = columnWidths[Math.min(grid.cols - 1, Math.max(0, Math.round(col)))] ?? grid.cellSize;
       const height = rowHeights[Math.min(grid.rows - 1, Math.max(0, Math.round(row)))] ?? grid.cellSize;
-      const role = pose.colorRole ?? cell.colorRole;
-      return `<rect data-pixel-cell-id="${escapeXmlAttribute(cell.id)}" x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${width.toFixed(3)}" height="${height.toFixed(3)}" fill="${escapeXmlAttribute(palette.colors[role])}" />`;
+      const color = palette.colors[pose.colorRole ?? cell.colorRole];
+      const fill = pose.fade
+        ? lerpColor(color, palette.colors[pose.fade.to ?? cell.colorRole], pose.fade.progress)
+        : color;
+      return `<rect data-pixel-cell-id="${escapeXmlAttribute(cell.id)}" x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${width.toFixed(3)}" height="${height.toFixed(3)}" fill="${escapeXmlAttribute(fill)}" />`;
     });
     return [
       `<g data-pixel-group-id="${escapeXmlAttribute(group.id)}" opacity="${pose.opacity.toFixed(4)}">${cells.join('')}</g>`,

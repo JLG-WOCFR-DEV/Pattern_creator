@@ -67,7 +67,8 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 - Export MP4 de la séquence complète à 30 images/s, plafonné à 2 minutes ; le MP4 des animations classiques reste disponible sans séquence pixel active.
 - Limites partagées entre éditeur et schéma 11 : 64 états, 256 groupes, 1024 cellules par groupe, décalages ±31 × ±19. L'éditeur refuse au-delà, sans perte silencieuse à la réouverture.
 - Boucle continue Tile cycle ajoutée aux modes drift, breathe, rotate et parallax.
-- Restent à faire : exemples de séquences éditables, et décision produit sur la transition de couleur (aujourd'hui un changement net à mi-transition).
+- Quatre séquences d'exemple modifiables (Orbit, Equalizer, Burst, Checkerboard), proposées tant que rien n'est dessiné ; elles s'adaptent à la grille et à la palette, et un seul Undo les retire.
+- Changement de couleur au choix pour toute la séquence : fondu (par défaut pour les nouvelles) ou coupure à mi-transition. Champ optionnel du schéma 11 : une séquence antérieure à la 1.6.0 ne l'a pas et garde sa coupure.
 
 ## Brand Commitments
 

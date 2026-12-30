@@ -1,7 +1,13 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@base-ui/react/button';
 import * as stylex from '@stylexjs/stylex';
-import type { ColorRole, GeneratorConfig, PaletteSpec, PixelMotionState } from '../../generator/types.js';
+import type {
+  ColorRole,
+  GeneratorConfig,
+  PaletteSpec,
+  PixelColorTransition,
+  PixelMotionState,
+} from '../../generator/types.js';
 import { buttonStyles, inputStyles } from '../../styles/components.stylex';
 import { motionUiStyles } from '../../styles/motion.stylex';
 import { studioStyles } from '../../styles/studio.stylex';
@@ -11,6 +17,7 @@ import { addPixelState, groupPixelGroups, movePixelGroups, PIXEL_STATE_LIMIT_MES
 import { clampPixelTiming, PIXEL_MOTION_LIMITS, type PixelTimingField } from '../../generator/pixel-motion-limits.js';
 import { PixelGrid, type PixelTool } from '../PixelGrid.js';
 import type { ConfigEditLifecycle } from '../config-edit-transaction.js';
+import { PixelExamples } from './PixelExamples.js';
 
 let localId = 0;
 const nextId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(localId += 1).toString(36)}`;
@@ -85,12 +92,15 @@ export function PixelSequenceBlock({
   palette,
   editLifecycle,
   onSelectState,
+  onReplay,
 }: {
   config: GeneratorConfig;
   onChange: (config: GeneratorConfig) => void;
   palette: PaletteSpec;
   editLifecycle: ConfigEditLifecycle;
   onSelectState: (id: string) => void;
+  /** Play from the start, unless reduced motion is on. */
+  onReplay: () => void;
 }) {
   const motion = config.pixelMotion;
   const activeState = motion.states.find((state) => state.id === motion.activeStateId) ?? motion.states[0]!;
@@ -101,10 +111,19 @@ export function PixelSequenceBlock({
 
   const [editError, setEditError] = useState('');
   const [zoom, setZoom] = useState(1);
+  const enabledRef = useRef<HTMLInputElement>(null);
   const commitMotion = (next: GeneratorConfig['pixelMotion']) => onChange(withPixelMotion(config, next));
   const selectState = (id: string) => {
     commitMotion({ ...motion, activeStateId: id });
     onSelectState(id);
+  };
+
+  const loadExample = (example: GeneratorConfig['pixelMotion']) => {
+    setEditError('');
+    commitMotion(example);
+    onReplay();
+    // The example cards disappear with the focused one.
+    enabledRef.current?.focus();
   };
 
   const updateActiveState = (patch: Partial<PixelMotionState>) => {
@@ -189,6 +208,7 @@ export function PixelSequenceBlock({
     <>
       <label {...stylex.props(studioStyles.check)}>
         <input
+          ref={enabledRef}
           type="checkbox"
           checked={motion.enabled}
           onChange={(event) => commitMotion({ ...motion, enabled: event.target.checked })}
@@ -198,6 +218,7 @@ export function PixelSequenceBlock({
       <p {...stylex.props(motionUiStyles.note)}>
         When on and drawn, the transport and every animated export play this sequence instead of the entrance and loop.
       </p>
+      {motion.groups.length === 0 && <PixelExamples config={config} palette={palette} onLoad={loadExample} />}
       <div {...stylex.props(motionUiStyles.pixelToolbar)}>
         <div role="toolbar" aria-label="Pixel tools" {...stylex.props(studioStyles.group)}>
           {(['draw', 'erase', 'select', 'pan'] as const).map((item) => (
@@ -323,6 +344,19 @@ export function PixelSequenceBlock({
           </Button>
         </div>
         <div {...stylex.props(studioStyles.divider)}>
+          <label {...stylex.props(studioStyles.field)}>
+            Color change, whole sequence
+            <select
+              value={motion.colorTransition ?? (motion.groups.length === 0 ? 'fade' : 'cut')}
+              onChange={(event) =>
+                commitMotion({ ...motion, colorTransition: event.target.value as PixelColorTransition })
+              }
+              {...stylex.props(inputStyles.textInput, inputStyles.nativeSelect)}
+            >
+              <option value="fade">Fade during the transition</option>
+              <option value="cut">Cut halfway</option>
+            </select>
+          </label>
           <label {...stylex.props(studioStyles.field)}>
             Active state
             <select

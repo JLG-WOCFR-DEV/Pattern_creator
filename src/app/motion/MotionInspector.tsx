@@ -474,6 +474,7 @@ export function MotionInspector() {
           editLifecycle={handlers.configEdit}
           onChange={handlers.commitConfig}
           onSelectState={playback.onSelectPixelState}
+          onReplay={playback.onReplay}
         />
       </Block>
       <PreviewToolsBlock />

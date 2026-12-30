@@ -235,6 +235,8 @@ export function paintPixelCell(
     groupId,
     motion: {
       ...motion,
+      // The first cell starts a new sequence, which fades; one drawn before 1.6.0 keeps its cut.
+      ...(motion.groups.length === 0 ? { colorTransition: motion.colorTransition ?? 'fade' } : {}),
       enabled: true,
       groups: [
         ...motion.groups,

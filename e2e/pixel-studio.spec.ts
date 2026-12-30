@@ -4,8 +4,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
 import type { GeneratorConfig } from '../src/generator/types.js';
-import { openMotion, playButton, scrubber, showMotionInspector, transport } from './helpers.js';
-import { readSeed } from './helpers.js';
+import {
+  openMotion,
+  playButton,
+  readSeed,
+  scrubber,
+  setScrubber,
+  setTheme,
+  showMotionInspector,
+  transport,
+} from './helpers.js';
 
 /** Motion mode, Pixel sequence block in view (on compact layouts, the Controls view). */
 async function openPixel(page: Page) {
@@ -595,3 +603,117 @@ test('MP4 shows the sequence duration and refuses sequences over two minutes', a
   await expect(page.getByText(/This sequence lasts 152\.0 s; MP4 export stops at 2 min\./u)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Download MP4', exact: true })).toBeDisabled();
 });
+
+function emptySequence(): GeneratorConfig {
+  return { ...structuredClone(DEFAULT_CONFIG), seed: 'pixel-examples' };
+}
+
+const examples = (page: Page) => page.getByRole('group', { name: 'Start from an example' });
+
+test('an example loads, plays, can be edited, undone and exported as MP4', async ({ page }) => {
+  test.setTimeout(90_000);
+  await boot(page, emptySequence());
+  await openPixel(page);
+  const before = await documentConfig(page);
+  await expect(examples(page).getByRole('button')).toHaveCount(4);
+  await examples(page)
+    .getByRole('button', { name: /^Orbit/ })
+    .press('Enter');
+
+  await expect(examples(page)).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: 'Use the pixel sequence' })).toBeFocused();
+  await expect(transport(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+  await expect(transport(page).getByRole('group', { name: 'Sequence states' }).getByRole('button')).toHaveCount(4);
+  await expect(page.locator('#main-content svg [data-pixel-group-id="tile-1"]').first()).toBeAttached();
+  const loaded = await documentConfig(page);
+  expect(loaded.pixelMotion).toMatchObject({ enabled: true, colorTransition: 'fade' });
+  // Only the sequence changed.
+  expect({ ...loaded, pixelMotion: before.pixelMotion }).toEqual(before);
+
+  // Halfway through the first turn, the tile is between its two colors.
+  await transport(page)
+    .getByRole('button', { name: /^Start Hold/ })
+    .click();
+  const tile = page.locator('#main-content svg [data-pixel-cell-id="tile-1-cell-1"]').first();
+  const startColor = await tile.getAttribute('fill');
+  await transport(page)
+    .getByRole('button', { name: /^Quarter turn Hold/ })
+    .click();
+  const nextColor = await tile.getAttribute('fill');
+  expect(nextColor).not.toBe(startColor);
+  await setScrubber(page, 0.16);
+  const faded = await tile.getAttribute('fill');
+  expect([startColor, nextColor]).not.toContain(faded);
+  await page.getByRole('combobox', { name: 'Color change, whole sequence' }).selectOption('cut');
+  await expect.poll(() => tile.getAttribute('fill')).not.toBe(faded);
+  expect([startColor, nextColor]).toContain(await tile.getAttribute('fill'));
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect.poll(() => tile.getAttribute('fill')).toBe(faded);
+
+  await page.getByRole('button', { name: 'Tile 1', exact: true }).click();
+  await page.getByRole('toolbar', { name: 'Move selected group' }).getByRole('button', { name: '→' }).click();
+  const edited = await documentConfig(page);
+  expect(edited.pixelMotion).not.toEqual(loaded.pixelMotion);
+  await page.reload();
+  expect((await documentConfig(page)).pixelMotion).toEqual(edited.pixelMotion);
+
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Format', exact: true }).selectOption('mp4');
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download MP4', exact: true }).click();
+  const bytes = await readFile((await (await pending).path())!);
+  const input = new Input({ source: new BufferSource(bytes), formats: ALL_FORMATS });
+  expect(await input.computeDuration()).toBeCloseTo(4, 1);
+  input.dispose();
+});
+
+test('undoing an example brings the examples back; a drawn sequence never offers them', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await boot(page, emptySequence());
+  await openPixel(page);
+  const before = await documentConfig(page);
+  await examples(page)
+    .getByRole('button', { name: /^Burst/ })
+    .click();
+  await expect(playButton(page)).toHaveAttribute('aria-pressed', 'false');
+  expect((await documentConfig(page)).pixelMotion.groups).toHaveLength(17);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  expect(await documentConfig(page)).toEqual(before);
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  await expect(examples(page)).toBeVisible();
+
+  const cell = page.getByRole('gridcell', { name: 'Row 2, column 1, empty' });
+  await cell.focus();
+  await cell.press('Enter');
+  await expect(examples(page)).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Color change, whole sequence' })).toHaveValue('fade');
+});
+
+test('a sequence drawn before 1.6.0 opens with its color cut', async ({ page }) => {
+  await boot(page);
+  await openPixel(page);
+  await expect(examples(page)).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Color change, whole sequence' })).toHaveValue('cut');
+  expect((await documentConfig(page)).pixelMotion).not.toHaveProperty('colorTransition');
+});
+
+for (const width of [390, 768, 1280, 1920]) {
+  test(`examples fit the inspector at ${width}px in both themes`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width <= 800 ? 900 : 1080 });
+    await boot(page, emptySequence());
+    await openPixel(page);
+    for (const theme of ['light', 'dark'] as const) {
+      await setTheme(page, theme);
+      const group = (await examples(page).boundingBox())!;
+      for (const card of await examples(page).getByRole('button').all()) {
+        const box = (await card.boundingBox())!;
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(group.x - 0.5);
+        expect(box.x + box.width).toBeLessThanOrEqual(group.x + group.width + 0.5);
+        expect(await card.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+      }
+      await examples(page).scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `output/playwright/pixel-studio/examples-${width}-${theme}.png` });
+    }
+  });
+}

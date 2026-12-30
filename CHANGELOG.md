@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Sequences drawn before this version keep their exact frames.
+
+### Added
+
+- **Pixel sequence examples.** While nothing is drawn, Motion › Pixel sequence offers four sequences: **Orbit**, **Equalizer**, **Burst** and **Checkerboard**. They fit the current grid, use the creation's palette, stay fully editable, and one Undo removes them.
+- **Color change, whole sequence.** Groups can **fade** from one state's color to the next, or **cut** halfway as before. New sequences fade; existing ones keep the cut. The preview, the scrubber, the animated SVG, WebM and MP4 show the same colors.
+
 ### Fixed
 
 - Pressing the playhead of the Motion transport, or of Compare › Motion, stops playback where it is. Before, playback went on until the playhead was dragged.
