@@ -1,6 +1,6 @@
 # Dependency upgrade — October 2026
 
-> Update, December 2026: the project moved back to the stable TypeScript **7.0.2**. The 7.1 notes below are historical.
+> Update, December 2026: after a period on the stable 7.0.2, the project uses the stable TypeScript **7.1.2**. The 7.1 beta notes below are historical.
 
 The direct npm dependencies already tracked in Git were checked against the registry on 23 October 2026. Runtime dependencies and development tools now use their latest stable releases, except TypeScript, which follows the requested 7.1 release line. `@phosphor-icons/core` was already current at 2.1.1. Pre-existing uncommitted pixel-motion work, its smoke-test additions and the new Mediabunny dependency are excluded from the dependency-only commit.
 
