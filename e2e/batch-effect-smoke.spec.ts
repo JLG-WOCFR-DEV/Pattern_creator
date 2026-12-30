@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
-import { openVariationLab } from './helpers.js';
+import { openVariationLab, waitForLookThumbnails } from './helpers.js';
 
 type BatchProbeState = {
   encoded: number;
@@ -35,6 +35,7 @@ async function boot(page: Page) {
   );
   await page.goto('/');
   await expect(page.locator('#main-content svg').first()).toBeVisible();
+  await waitForLookThumbnails(page);
   await openVariationLab(page);
   await expect(
     comparator(page)

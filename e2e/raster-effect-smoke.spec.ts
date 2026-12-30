@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
-import { readSeed } from './helpers.js';
+import { readSeed, waitForLookThumbnails } from './helpers.js';
 
 type ProbeState = { started: number; activeImages: number; canvasesReleased: boolean };
 declare global {
@@ -29,6 +29,7 @@ async function boot(page: Page, format: 'png' | 'webp' = 'png', scale = 1) {
   );
   await page.goto('/');
   await expect(page.locator('#main-content svg').first()).toBeVisible();
+  await waitForLookThumbnails(page);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await page.getByRole('combobox', { name: 'Format', exact: true }).selectOption(format);
   await page.getByRole('combobox', { name: 'Scale', exact: true }).selectOption(String(scale));

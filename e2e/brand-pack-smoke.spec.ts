@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectDownload, openApp, openBrandKitSurface, setTheme } from './helpers.js';
+import { expectDownload, openApp, openBrandKitSurface, setTheme, waitForLookThumbnails } from './helpers.js';
 
 declare global {
   interface Window {
@@ -131,6 +131,7 @@ test('Brand pack cancels two active renders, releases their resources and can re
   const downloads: string[] = [];
   page.on('download', (download) => downloads.push(download.suggestedFilename()));
   await openApp(page);
+  await waitForLookThumbnails(page);
   await openBrandKitSurface(page);
   await holdBrandRenders(page);
   await page.getByRole('button', { name: 'Export brand pack ZIP' }).click();
@@ -158,6 +159,7 @@ test('Brand pack cancels two active renders, releases their resources and can re
 
 test('Brand pack snapshots the kit and formats while the editor remains usable', async ({ page }) => {
   await openApp(page);
+  await waitForLookThumbnails(page);
   await openBrandKitSurface(page);
   await holdBrandRenders(page);
   const downloading = page.waitForEvent('download');
@@ -176,6 +178,7 @@ test('Leaving Brand mode cancels the pack without a late download', async ({ pag
   const downloads: string[] = [];
   page.on('download', (download) => downloads.push(download.suggestedFilename()));
   await openApp(page);
+  await waitForLookThumbnails(page);
   await openBrandKitSurface(page);
   await holdBrandRenders(page);
   await page.getByRole('button', { name: 'Export brand pack ZIP' }).click();
@@ -195,6 +198,7 @@ test('Brand pack cancellation stays reachable on mobile in light and dark themes
   await page.setViewportSize({ width: 390, height: 844 });
   for (const theme of ['light', 'dark'] as const) {
     await openApp(page);
+    await waitForLookThumbnails(page);
     await setTheme(page, theme);
     await openBrandKitSurface(page);
     await holdBrandRenders(page);

@@ -1,0 +1,100 @@
+import { createHash } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { it, vi } from 'vitest';
+import { DEFAULT_CONFIG } from '../app/app-config.js';
+import { ensureIconPacksForConfig } from '../app/icon-pack-runtime.js';
+import { applyUsagePreset, USAGE_PRESETS } from '../app/usage-presets.js';
+import type { GeneratorConfig } from '../generator/types.js';
+import { generateScene } from '../generator/generateScene.js';
+import { renderAnimatedSvg } from '../renderers/animation/animated-svg.js';
+import { renderSettledExportSvg } from '../renderers/svg/settled-export.js';
+import { decodeConfigFromUrl, encodeConfigToUrl } from '../templates/url-share.js';
+
+const sha = (text: string) => createHash('sha256').update(text).digest('hex');
+const look = (id: string, seed: string) =>
+  applyUsagePreset({ ...DEFAULT_CONFIG, seed }, id as (typeof USAGE_PRESETS)[number]['id']).config;
+const withLoop = (config: GeneratorConfig, loop: Partial<GeneratorConfig['motion']['loop']>): GeneratorConfig => ({
+  ...config,
+  motion: { ...config.motion, loop: { ...config.motion.loop, ...loop } },
+});
+
+function pinnedCells(): GeneratorConfig {
+  const config = look('sunset-story', 'pinned-1.4');
+  const blocks = generateScene(config).blocks.filter((block) => block.patternId !== 'cell-background');
+  return {
+    ...config,
+    cellEdits: [
+      { block: { ...blocks[3]!, patternId: 'phosphor-gear' }, pinned: true },
+      { block: { ...blocks[10]!, patternId: 'phosphor-heart' }, pinned: false },
+    ],
+  };
+}
+
+function pixelSequence(): GeneratorConfig {
+  const config = look('neon-night', 'pixel-1.4');
+  return {
+    ...config,
+    pixelMotion: {
+      enabled: true,
+      loop: true,
+      fps: 30,
+      activeStateId: 'a',
+      groups: [
+        { id: 'left', name: 'Left', cells: [{ id: 'left-cell', col: 0, row: 0, colorRole: 'accentA' }] },
+        { id: 'right', name: 'Right', cells: [{ id: 'right-cell', col: 1, row: 0, colorRole: 'accentB' }] },
+      ],
+      states: ['a', 'b', 'c'].map((id, index) => ({
+        id,
+        name: `State ${index + 1}`,
+        holdMs: 300 + index * 100,
+        transitionMs: 400,
+        easing: index === 1 ? 'ease-in-out' : 'linear',
+        stagger: index === 2 ? 'forward' : 'together',
+        poses: [
+          { groupId: 'left', col: index, row: index, visible: true },
+          { groupId: 'right', col: 4 - index, row: 1, visible: index !== 1, colorRole: index === 2 ? 'accentC' : undefined },
+        ],
+      })),
+    },
+  };
+}
+
+it('writes 1.4.0 fixtures', async () => {
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} });
+  vi.stubGlobal('window', {
+    location: { origin: 'https://studio.test', pathname: '/', hash: '', search: '' },
+    history: { replaceState() {} },
+  });
+  await ensureIconPacksForConfig(DEFAULT_CONFIG);
+  const documents: Record<string, GeneratorConfig> = Object.fromEntries(
+    USAGE_PRESETS.map((preset) => [preset.id, look(preset.id, `look-${preset.id}`)]),
+  );
+  documents['loop-tile-cycle'] = withLoop(look('soft-dawn', 'cycle-1.4'), { mode: 'tile-cycle', tileTransition: 'wipe' });
+  documents['loop-morph'] = withLoop(look('paper-grid', 'morph-1.4'), { mode: 'morph', morphSpring: 'bouncy' });
+  documents['pinned-cells'] = pinnedCells();
+  documents['pixel-sequence'] = pixelSequence();
+  documents['text-and-locks'] = {
+    ...look('glass-hud', 'text-1.4'),
+    text: { ...DEFAULT_CONFIG.text, enabled: true, value: 'FIXTURE' },
+    generationLocks: { format: true, palette: true, patterns: false, placement: false },
+  };
+  const animated = new Set(['web-hero-loop', 'loop-tile-cycle', 'loop-morph', 'pixel-sequence']);
+  const out: Record<string, unknown> = {};
+  for (const [name, config] of Object.entries(documents)) {
+    const shareHash = new URL(encodeConfigToUrl(config, { defaults: DEFAULT_CONFIG })!).hash.slice(1);
+    (window as unknown as { location: { hash: string } }).location.hash = `#${shareHash}`;
+    const reopened = decodeConfigFromUrl(DEFAULT_CONFIG)!;
+    const scene = generateScene(reopened);
+    out[name] = {
+      shareHash,
+      motifs: scene.blocks.filter((block) => block.patternId !== 'cell-background').length,
+      configSha256: sha(JSON.stringify(reopened)),
+      svgSha256: sha(renderSettledExportSvg(scene, reopened)),
+      animatedSvgSha256: animated.has(name) ? sha(renderAnimatedSvg(scene, reopened)) : undefined,
+    };
+  }
+  writeFileSync(
+    '/Volumes/Dev/Code/Pattern_creator/src/__tests__/fixtures/documents-1.4.0.json',
+    `${JSON.stringify({ generatedFrom: 'tag 1.4.0 (schema 11)', documents: out }, null, 2)}\n`,
+  );
+});

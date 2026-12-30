@@ -4,7 +4,7 @@
 
 Créer une composition SVG depuis une graine, explorer des variantes, préparer des tuiles et exporter des créations animées.
 
-_Version documentée : 1.4.0._
+_Version documentée : 1.5.0._
 
 ![Atelier de génération dans la revue de septembre](docs/readme/01-apercu.webp)
 
@@ -14,14 +14,13 @@ _Atelier de génération dans la revue de septembre_ [Source](https://github.com
 
 Le générateur est déterministe. Une graine et un jeu de paramètres stables permettent de retrouver les mêmes décisions de composition. Une tuile raccordée reporte les formes qui débordent sur le bord opposé.
 
-## Nouveautés de la 1.4.0
+## Nouveautés de la 1.5.0
 
-- **Looks en couleur** : chaque look propose sa palette et son fond ; l’option « Keep current palette » garde la vôtre.
-- **Mode Motion** (touche `M`) : tous les réglages d’animation au même endroit, avec un transport sous le canvas.
-- **Pixel Motion** : dessiner des groupes de cellules, enchaîner des états, puis exporter en MP4 1080p.
-- **Boucles Tile cycle et Morph** : les motifs défilent ou se transforment les uns en les autres.
-- **Sauvegardes environ dix fois plus légères** sur les compositions denses, avec l’espace utilisé affiché dans Saved.
-- **Travail protégé** : écran de reprise après un plantage, et avertissement quand deux onglets modifient la même création.
+- **Quatre compositions** en plus de la répartition régulière : Clusters, Focal, Bands et Fade. Compare › Composition les montre côte à côte.
+- **Safari et Firefox pris en charge**, avec les exports. Un format impossible dans le navigateur est désactivé, avec l’alternative à utiliser.
+- **Démarrage plus rapide** : sur un mobile simulé, la première création s’affiche en 0,9 s environ, au lieu de 1,6 à 4 s.
+- **Historique de Compare allégé** : les 40 dernières variantes automatiques, plus toutes celles que vous gardez.
+- **Export WebM plus fiable** quand l’ordinateur est très occupé.
 
 Le détail est dans le [changelog](CHANGELOG.md), la suite dans la [roadmap](ROADMAP.md).
 

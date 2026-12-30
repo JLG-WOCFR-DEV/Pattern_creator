@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-30
 
-Documents, shared links and seeds from earlier versions keep their exact rendering.
+Documents, shared links and seeds from 1.3.0 and 1.4.0 keep their exact rendering, covered by documents written by the 1.4.0 code with their icons.
 
 ### Added
 

@@ -193,4 +193,4 @@ launchctl load ~/Library/LaunchAgents/com.pattern-creator.local-ci.plist
 
 Schedule: 03:30 local time. Reports: `output/local-ci/`. Node must be on PATH for `bash -lc`.
 
-The current release is `1.4.0`.
+The current release is `1.5.0`.

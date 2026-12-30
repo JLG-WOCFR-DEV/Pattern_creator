@@ -3,6 +3,7 @@ import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
 import { expect, test, type Page } from '@playwright/test';
 import { DEFAULT_CONFIG } from '../src/app/app-config.js';
 import { wrapConfig } from '../src/templates/config-schema.js';
+import { waitForLookThumbnails } from './helpers.js';
 
 async function boot(page: Page, durationMs = 400) {
   const config = structuredClone(DEFAULT_CONFIG);
@@ -24,6 +25,7 @@ async function boot(page: Page, durationMs = 400) {
   );
   await page.goto('/');
   await expect(page.locator('#main-content svg').first()).toBeVisible();
+  await waitForLookThumbnails(page);
   await page.getByRole('button', { name: 'Export', exact: true }).click();
 }
 

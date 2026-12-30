@@ -466,9 +466,11 @@ test.describe('Pattern Creator smoke', () => {
     await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveAttribute('aria-pressed', 'true');
 
-    await setScrubber(page, 0.55);
-
-    await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0);
+    // The playhead is moving: a click that lands on its thumb only starts a drag, so aim again.
+    await expect(async () => {
+      await setScrubber(page, 0.55);
+      await expect(page.getByRole('button', { name: 'Stop slideshow' })).toHaveCount(0, { timeout: 1_000 });
+    }).toPass();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await expect(playButton(page)).toBeVisible();

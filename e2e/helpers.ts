@@ -49,6 +49,16 @@ export async function openApp(
   await expect(page.locator('#main-content svg').first()).toBeVisible();
 }
 
+/**
+ * Look thumbnails are drawn when the browser is idle, with the same images and canvases as an export.
+ * Wait for them before counting or holding an export's own resources.
+ */
+export async function waitForLookThumbnails(page: Page) {
+  const looks = page.locator('[id^="look-option-"]');
+  await expect(looks.first()).toBeAttached();
+  await expect(looks.filter({ hasNot: page.locator('img') })).toHaveCount(0, { timeout: 20_000 });
+}
+
 /** Force light or dark theme via the header toggle. */
 export async function setTheme(page: Page, theme: 'light' | 'dark') {
   const html = page.locator('html');

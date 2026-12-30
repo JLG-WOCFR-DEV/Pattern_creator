@@ -1,18 +1,18 @@
 # Roadmap — Pattern Creator
 
-Mise à jour le 29 décembre 2026 pour la version 1.4.0. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
+Mise à jour le 30 décembre 2026 pour la version 1.5.0. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
 
-## Livré en 1.4.0
-
-- **R1 — Version 1.4.0** : looks en couleur, mode Motion, Pixel Motion, reprise après plantage et protection entre onglets, avec changelog et documents alignés.
-- **R2 — Sauvegardes plus légères** : le SVG n'est plus stocké avec chaque création. Avec le look Tile, la 1.3.0 saturait après 14 à 15 créations ; les 15 mêmes passent de 5,12 à 0,54 million de caractères.
-
-## Prêt pour la 1.5.0
+## Livré en 1.5.0
 
 - **R9 — Historique de variantes allégé** : Compare garde les 40 dernières variantes automatiques. Favorites, variantes renommées et historique des versions précédentes ne sont jamais retirés sans demande.
 - **R3 — Variantes vraiment différentes** : quatre compositions (Clusters, Focal, Bands, Fade), un mode Compare › Composition et un verrou. Les documents, liens et graines existants gardent leur rendu. **Reste à faire** : le test à l'aveugle de 50 paires. Le mode ne devient celui par défaut que si les nouvelles séries sont préférées au moins 30 fois sur 50.
 - **R4 — Safari et Firefox** : le même parcours passe sur les trois moteurs, et un format impossible est désactivé avec son alternative. Corrigés au passage : téléchargements perdus dans Firefox, impression PDF et listes déroulantes dans Safari.
 - **R5 — Démarrage plus léger** : chunk initial de 557 à 261 kB (174 à 87 kB gzip), plus React dans son propre fichier (67 kB gzip) ; JavaScript nécessaire avant l'interface de 332 à 252 kB gzip. Sur mobile simulé, la première création s'affiche en 0,9 s au lieu de 1,6 à 4 s : le principal frein était le dessin des vignettes de looks, pas le téléchargement. L'éditeur de cellules et les aperçus en contexte restent dans le chunk initial, car ils pèsent moins de 4 kB chacun.
+
+## Livré en 1.4.0
+
+- **R1 — Version 1.4.0** : looks en couleur, mode Motion, Pixel Motion, reprise après plantage et protection entre onglets, avec changelog et documents alignés.
+- **R2 — Sauvegardes plus légères** : le SVG n'est plus stocké avec chaque création. Avec le look Tile, la 1.3.0 saturait après 14 à 15 créations ; les 15 mêmes passent de 5,12 à 0,54 million de caractères.
 
 ## Ordre proposé
 
@@ -49,7 +49,7 @@ Déposer une image et en tirer une palette modifiable, localement et par simple 
 
 ## Règles communes
 
-- Brouillons, projets, liens partagés et galeries 1.3.0 et 1.4.0 se rouvrent sans perte.
+- Brouillons, projets, liens partagés et galeries 1.3.0, 1.4.0 et 1.5.0 se rouvrent sans perte.
 - Génération et exports restent locaux et déterministes ; aucun modèle neuronal.
 - Un commit par lot, avec `npm run check` et les tests navigateur concernés. CI locale uniquement, serveurs gérés par Portly.
 - Vérification à 390, 768, 1280 et 1920 px, thèmes clair et sombre, clavier et mouvement réduit.
