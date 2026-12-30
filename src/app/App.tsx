@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useState, type ComponentProps, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type SetStateAction,
+} from 'react';
+import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
 import * as stylex from '@stylexjs/stylex';
 import { Button } from '@base-ui/react/button';
 import { appStyles, buttonStyles } from '../styles/components.stylex';
@@ -61,8 +71,13 @@ function WorkspaceApp() {
     setPatternsEnabled,
     togglePattern,
   } = useConfigHandlers(state.configRef, state.commitConfig, configEdit);
-  const animation = usePatternAnimation(state.config, state.configRef, state.commitConfig);
   const workspace = useWorkspaceUiState();
+  const animation = usePatternAnimation(
+    state.config,
+    state.configRef,
+    state.commitConfig,
+    workspace.resolvedPerformanceMode,
+  );
   const reducedMotion = useReducedMotion();
   const notify = workspace.setStatusMessage;
   const [flatPreview, setFlatPreview] = useState(false);
@@ -83,6 +98,35 @@ function WorkspaceApp() {
     () => (flatPreview ? flattenLook(state.config) : state.config),
     [flatPreview, state.config],
   );
+  const previewAtmosphereRef = useRef({
+    visualDepth: previewConfig.visualDepth,
+    backgroundMaterial: previewConfig.backgroundMaterial,
+    maskOverlay: previewConfig.maskOverlay,
+  });
+  useLayoutEffect(() => {
+    previewAtmosphereRef.current = {
+      visualDepth: previewConfig.visualDepth,
+      backgroundMaterial: previewConfig.backgroundMaterial,
+      maskOverlay: previewConfig.maskOverlay,
+    };
+  }, [previewConfig.backgroundMaterial, previewConfig.maskOverlay, previewConfig.visualDepth]);
+  const previewAnimState = useMemo<AnimationState>(
+    () => ({
+      ...animation.animState,
+      visualDepth: previewConfig.visualDepth,
+      backgroundMaterial: previewConfig.backgroundMaterial,
+      maskOverlay: previewConfig.maskOverlay,
+    }),
+    [animation.animState, previewConfig.backgroundMaterial, previewConfig.maskOverlay, previewConfig.visualDepth],
+  );
+  const { subscribeFrame } = animation;
+  const subscribePreviewFrame = useCallback(
+    (listener: (animState: AnimationState) => void) =>
+      subscribeFrame((nextState) => {
+        listener({ ...nextState, ...previewAtmosphereRef.current });
+      }),
+    [subscribeFrame],
+  );
   useEffect(() => {
     if (wasConfigRecovered()) notify('Your previous creation was recovered from the backup.');
   }, [notify]);
@@ -96,6 +140,15 @@ function WorkspaceApp() {
   );
   const { activePalette, tileSize, previewRepeats, mountKey, seamlessPreviewSvg, gallerySvg, contextSvg } =
     useCreationPreview(state, previewConfig);
+  const seamGrid = useMemo(
+    () => ({
+      enabled: workspace.showSeamGrid && state.config.seamless.enabled,
+      repeats: previewRepeats,
+      tileHeight: tileSize.height,
+      tileWidth: tileSize.width,
+    }),
+    [previewRepeats, state.config.seamless.enabled, tileSize.height, tileSize.width, workspace.showSeamGrid],
+  );
   const exports = useExportActions(
     state.config,
     state.configRef,
@@ -191,19 +244,14 @@ function WorkspaceApp() {
     onStatusMessage: workspace.setStatusMessage,
     onUndo: state.undo,
     scene: state.scene,
-    previewAnimState: {
-      ...animation.animState,
-      visualDepth: previewConfig.visualDepth,
-      backgroundMaterial: previewConfig.backgroundMaterial,
-      maskOverlay: previewConfig.maskOverlay,
-    },
+    previewAnimState,
+    isPlaying: animation.isPlaying,
+    subscribePreviewFrame,
+    performanceMode: workspace.performanceMode,
+    resolvedPerformanceMode: workspace.resolvedPerformanceMode,
+    onCyclePerformanceMode: workspace.cyclePerformanceMode,
     previewMountKey: mountKey,
-    seamGrid: {
-      enabled: workspace.showSeamGrid && state.config.seamless.enabled,
-      repeats: previewRepeats,
-      tileHeight: tileSize.height,
-      tileWidth: tileSize.width,
-    },
+    seamGrid,
     seamlessPreviewSvg,
   };
   const { workspaceConfig, workspacePlayback, workspacePlaybackCommands, workspaceExports } = useWorkspaceBindings({

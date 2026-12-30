@@ -1,5 +1,5 @@
 import { Button } from '@base-ui/react/button';
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import type { SceneSpec } from '../generator/types.js';
 import type { AnimationState } from '../renderers/svg/SvgRenderer.js';
@@ -18,6 +18,8 @@ interface CanvasViewportProps {
   selectedCellId?: string;
   onSelectCell?: (id: string) => void;
   animState: AnimationState;
+  isPlaying?: boolean;
+  subscribePreviewFrame?: (listener: (animState: AnimationState) => void) => () => void;
   ariaLabel: string;
   canRedo: boolean;
   canUndo: boolean;
@@ -38,6 +40,8 @@ export function CanvasViewport({
   selectedCellId,
   onSelectCell,
   animState,
+  isPlaying = false,
+  subscribePreviewFrame,
   ariaLabel,
   canRedo,
   canUndo,
@@ -53,9 +57,25 @@ export function CanvasViewport({
   const [mounts, setMounts] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const sceneRef = useRef(scene);
   const lastKeyRef = useRef('');
+  const directAppliedRef = useRef(false);
   const percentage = Math.round(zoom * 100);
   const svgContainerProps = appendClassName(stylex.props(appStyles.svgContainer), 'svg-container');
+
+  useLayoutEffect(() => {
+    sceneRef.current = scene;
+  }, [scene]);
+
+  useEffect(() => {
+    if (!subscribePreviewFrame) return;
+    return subscribePreviewFrame((nextAnimState) => {
+      const root = svgRef.current;
+      if (!root) return;
+      directAppliedRef.current = true;
+      applyPreviewFrame(root, sceneRef.current, nextAnimState);
+    });
+  }, [subscribePreviewFrame]);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -65,22 +85,34 @@ export function CanvasViewport({
     if (remount) {
       svgRef.current = mountPreviewSvg(container, svg);
       lastKeyRef.current = mountKey;
+      directAppliedRef.current = false;
       setMounts((count) => count + 1);
+    }
+
+    if (!isPlaying) {
+      directAppliedRef.current = false;
     }
 
     let root = svgRef.current;
     if (!root) return;
+    if (!remount && isPlaying && directAppliedRef.current) return;
+
     const result = applyPreviewFrame(root, scene, animState);
-    const hasWrappers = Boolean(root.querySelector('[data-block-id]'));
-    if (!hasWrappers && result.missing > 0 && result.patched === 0) {
+    if (result.missing > 0 && result.patched === 0 && !root.querySelector('[data-block-id]')) {
       root = mountPreviewSvg(container, svg);
       svgRef.current = root;
       lastKeyRef.current = mountKey;
       setMounts((count) => count + 1);
       applyPreviewFrame(root, scene, animState);
     }
+  }, [animState, isPlaying, mountKey, scene, svg]);
+
+  useLayoutEffect(() => {
+    const root = svgRef.current;
+    if (!root) return;
     applySeamGridOverlay(root, seamGrid.enabled, seamGrid.tileWidth, seamGrid.tileHeight, seamGrid.repeats);
-  }, [animState, mountKey, scene, seamGrid, svg]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- A changed mount counter requires reapplying the seam overlay to the replacement SVG root.
+  }, [mounts, seamGrid.enabled, seamGrid.repeats, seamGrid.tileHeight, seamGrid.tileWidth]);
 
   useLayoutEffect(() => {
     const root = svgRef.current;

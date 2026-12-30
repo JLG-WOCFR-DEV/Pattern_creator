@@ -48,8 +48,124 @@ export function sceneBlockSignature(scene: SceneSpec): string {
     .join('|');
 }
 
+export interface CachedWrapperRefs {
+  wrapper: SVGElement;
+  inner: SVGElement | null;
+  cellBg: SVGElement | null;
+  staticLayer: SVGElement | null;
+  activeLayer: SVGElement | null;
+  bgRect: SVGElement | null;
+  morphGroup: SVGElement | null;
+  morphPath: SVGElement | null;
+}
+
+export interface CachedBlockRefs {
+  blockId: string;
+  clipRect: SVGElement;
+  wrappers: CachedWrapperRefs[];
+}
+
+interface CachedPreviewDom {
+  root: Element;
+  blocks: CachedBlockRefs[];
+  blocksById: Map<string, CachedBlockRefs>;
+  iconCssStyles: Element[];
+  lastIconCssEnabled: boolean | undefined;
+  pixelMotionElement: SVGElement | null;
+  lastPixelMarkup: string | null;
+}
+
+const blockRefsCache = new WeakMap<SVGSVGElement, CachedBlockRefs[]>();
+const previewDomCache = new WeakMap<SVGSVGElement, CachedPreviewDom>();
+
+function isSvgElement(node: Element | null): node is SVGElement {
+  return node instanceof SVGElement;
+}
+
 function tileRoot(svg: SVGSVGElement): Element {
   return svg.querySelector('#seamless-tile') ?? svg;
+}
+
+function buildPreviewDomCache(svg: SVGSVGElement): CachedPreviewDom {
+  const root = tileRoot(svg);
+  const wrappersByBlockId = new Map<string, CachedWrapperRefs[]>();
+
+  for (const wrapper of root.querySelectorAll('[data-block-id]')) {
+    if (!isSvgElement(wrapper)) continue;
+    const blockId = wrapper.getAttribute('data-block-id');
+    if (!blockId) continue;
+
+    const innerNode = wrapper.querySelector('g[id]');
+    const cellBgNode = wrapper.querySelector('[data-morph-cell-bg="1"]');
+    const staticLayerNode = wrapper.querySelector('[data-morph-static="1"]');
+    const activeLayerNode = wrapper.querySelector('[data-morph-active="1"]');
+    const activeLayer = isSvgElement(activeLayerNode) ? activeLayerNode : null;
+    const bgRectNode = activeLayer ? activeLayer.querySelector('[data-morph-bg="1"]') : null;
+    const morphGroupNode = activeLayer ? activeLayer.querySelector('[data-morph-group="1"]') : null;
+    const morphPathNode = activeLayer ? activeLayer.querySelector('[data-morph-path="1"]') : null;
+
+    const entry: CachedWrapperRefs = {
+      wrapper,
+      inner: isSvgElement(innerNode) ? innerNode : null,
+      cellBg: isSvgElement(cellBgNode) ? cellBgNode : null,
+      staticLayer: isSvgElement(staticLayerNode) ? staticLayerNode : null,
+      activeLayer,
+      bgRect: isSvgElement(bgRectNode) ? bgRectNode : null,
+      morphGroup: isSvgElement(morphGroupNode) ? morphGroupNode : null,
+      morphPath: isSvgElement(morphPathNode) ? morphPathNode : null,
+    };
+
+    const list = wrappersByBlockId.get(blockId);
+    if (list) list.push(entry);
+    else wrappersByBlockId.set(blockId, [entry]);
+  }
+
+  const clipRectsByBlockId = new Map<string, SVGElement>();
+  for (const clipEl of root.querySelectorAll('[id^="clip-"]')) {
+    const id = clipEl.getAttribute('id');
+    if (!id || !id.startsWith('clip-')) continue;
+    const blockId = id.slice(5);
+    if (!wrappersByBlockId.has(blockId)) continue;
+    const rect = clipEl.querySelector('rect');
+    if (isSvgElement(rect)) {
+      clipRectsByBlockId.set(blockId, rect);
+    }
+  }
+
+  const blocks: CachedBlockRefs[] = [];
+  const blocksById = new Map<string, CachedBlockRefs>();
+  for (const [blockId, wrappers] of wrappersByBlockId) {
+    let clipRect = clipRectsByBlockId.get(blockId);
+    if (!clipRect) {
+      const fallback = root.querySelector(`#clip-${blockId} > rect`);
+      if (isSvgElement(fallback)) clipRect = fallback;
+    }
+    if (!clipRect || wrappers.length === 0) continue;
+    const cached: CachedBlockRefs = { blockId, clipRect, wrappers };
+    blocks.push(cached);
+    blocksById.set(blockId, cached);
+  }
+
+  const iconCssStyles = Array.from(root.querySelectorAll('style[data-preview-icon-css="1"]'));
+  const existingPixel = root.querySelector('[data-pixel-motion="true"]');
+
+  const domCache: CachedPreviewDom = {
+    root,
+    blocks,
+    blocksById,
+    iconCssStyles,
+    lastIconCssEnabled: undefined,
+    pixelMotionElement: isSvgElement(existingPixel) ? existingPixel : null,
+    lastPixelMarkup: null,
+  };
+
+  blockRefsCache.set(svg, blocks);
+  previewDomCache.set(svg, domCache);
+  return domCache;
+}
+
+export function getCachedPreviewBlocks(svg: SVGSVGElement): CachedBlockRefs[] | undefined {
+  return blockRefsCache.get(svg);
 }
 
 export function mountPreviewSvg(container: HTMLElement, svgString: string): SVGSVGElement {
@@ -58,6 +174,7 @@ export function mountPreviewSvg(container: HTMLElement, svgString: string): SVGS
   if (!(svg instanceof SVGSVGElement)) {
     throw new Error('Preview mount did not produce an <svg> root.');
   }
+  buildPreviewDomCache(svg);
   return svg;
 }
 
@@ -66,26 +183,26 @@ export function applyPreviewFrame(
   scene: SceneSpec,
   animState: AnimationState,
 ): { patched: number; missing: number } {
-  const root = tileRoot(svg);
+  const cache = previewDomCache.get(svg) ?? buildPreviewDomCache(svg);
   const patches = computePreviewBlockPatches(scene, animState);
   let patched = 0;
   let missing = 0;
 
   for (const patch of patches) {
-    const wrappers = root.querySelectorAll(`[data-block-id="${patch.blockId}"]`);
-    const clipRect = root.querySelector(`#clip-${patch.blockId} > rect`);
-    if (wrappers.length === 0 || !(clipRect instanceof SVGElement)) {
+    const cachedBlock = cache.blocksById.get(patch.blockId);
+    if (!cachedBlock) {
       missing += 1;
       continue;
     }
 
+    const { clipRect, wrappers } = cachedBlock;
     clipRect.setAttribute('x', String(patch.clip.x));
     clipRect.setAttribute('y', String(patch.clip.y));
     clipRect.setAttribute('width', String(patch.clip.width));
     clipRect.setAttribute('height', String(patch.clip.height));
 
-    for (const wrapper of wrappers) {
-      if (!(wrapper instanceof SVGElement)) continue;
+    for (const refs of wrappers) {
+      const { wrapper, inner, cellBg, staticLayer, activeLayer, bgRect, morphGroup, morphPath } = refs;
       if (patch.opacity !== 1) wrapper.setAttribute('opacity', String(patch.opacity));
       else wrapper.removeAttribute('opacity');
 
@@ -100,28 +217,21 @@ export function applyPreviewFrame(
         wrapper.removeAttribute('stroke-dashoffset');
       }
 
-      const inner = wrapper.querySelector('g[id]');
-      if (inner instanceof SVGElement) {
+      if (inner) {
         inner.setAttribute('transform', patch.innerTransform);
       }
 
       if (patch.morph) {
-        if (patch.morph.cellBackgroundFill !== undefined) {
-          const cellBg = wrapper.querySelector('[data-morph-cell-bg="1"]');
-          if (cellBg instanceof SVGElement) {
-            cellBg.setAttribute('fill', patch.morph.cellBackgroundFill);
-          }
+        if (patch.morph.cellBackgroundFill !== undefined && cellBg) {
+          cellBg.setAttribute('fill', patch.morph.cellBackgroundFill);
         }
-        const staticLayer = wrapper.querySelector('[data-morph-static="1"]');
-        const activeLayer = wrapper.querySelector('[data-morph-active="1"]');
-        if (staticLayer instanceof SVGElement && activeLayer instanceof SVGElement) {
+        if (staticLayer && activeLayer) {
           const frame = patch.morph.active ? patch.morph.frame : undefined;
           if (frame) {
             staticLayer.setAttribute('display', 'none');
             activeLayer.removeAttribute('display');
 
-            const bgRect = activeLayer.querySelector('[data-morph-bg="1"]');
-            if (bgRect instanceof SVGElement) {
+            if (bgRect) {
               if (frame.backgroundFill) {
                 bgRect.setAttribute('fill', frame.backgroundFill);
                 bgRect.removeAttribute('display');
@@ -130,15 +240,13 @@ export function applyPreviewFrame(
               }
             }
 
-            const morphGroup = activeLayer.querySelector('[data-morph-group="1"]');
-            if (morphGroup instanceof SVGElement) {
+            if (morphGroup) {
               morphGroup.setAttribute('transform', frame.transform);
               if (frame.opacity < 0.999) morphGroup.setAttribute('opacity', frame.opacity.toFixed(3));
               else morphGroup.removeAttribute('opacity');
             }
 
-            const morphPath = activeLayer.querySelector('[data-morph-path="1"]');
-            if (morphPath instanceof SVGElement) {
+            if (morphPath) {
               morphPath.setAttribute('d', frame.d);
               morphPath.setAttribute('fill', frame.fill);
               if (frame.fillRule) morphPath.setAttribute('fill-rule', frame.fillRule);
@@ -161,34 +269,48 @@ export function applyPreviewFrame(
     patched += 1;
   }
 
-  applyIconCssMotion(svg, isIconCssMotionEnabled(animState));
-  applyPixelMotionFrame(root, scene, animState);
+  applyIconCssMotion(cache, isIconCssMotionEnabled(animState));
+  applyPixelMotionFrame(cache, scene, animState);
   return { patched, missing };
 }
 
-function applyPixelMotionFrame(root: Element, scene: SceneSpec, animState: AnimationState): void {
-  const existing = root.querySelector('[data-pixel-motion="true"]');
+function applyPixelMotionFrame(cache: CachedPreviewDom, scene: SceneSpec, animState: AnimationState): void {
   const config = scene.pixelMotion;
   if (!config?.enabled) {
-    existing?.remove();
+    if (cache.pixelMotionElement) {
+      cache.pixelMotionElement.remove();
+      cache.pixelMotionElement = null;
+      cache.lastPixelMarkup = null;
+    }
     return;
   }
   const time = animState.pixelMotionTimeMs ?? getPixelStateTime(config, config.activeStateId);
   const markup = renderPixelMotionSvg(config, scene.grid, scene.palette, time);
   if (!markup) {
-    existing?.remove();
+    if (cache.pixelMotionElement) {
+      cache.pixelMotionElement.remove();
+      cache.pixelMotionElement = null;
+      cache.lastPixelMarkup = null;
+    }
     return;
   }
-  if (existing instanceof SVGElement) {
-    existing.outerHTML = markup;
+  if (markup === cache.lastPixelMarkup && cache.pixelMotionElement) {
     return;
   }
-  root.insertAdjacentHTML('beforeend', markup);
+  if (cache.pixelMotionElement) {
+    cache.pixelMotionElement.outerHTML = markup;
+  } else {
+    cache.root.insertAdjacentHTML('beforeend', markup);
+  }
+  const updated = cache.root.querySelector('[data-pixel-motion="true"]');
+  cache.pixelMotionElement = isSvgElement(updated) ? updated : null;
+  cache.lastPixelMarkup = markup;
 }
 
-function applyIconCssMotion(svg: SVGSVGElement, enabled: boolean): void {
-  const styles = tileRoot(svg).querySelectorAll('style[data-preview-icon-css="1"]');
-  for (const style of styles) {
+function applyIconCssMotion(cache: CachedPreviewDom, enabled: boolean): void {
+  if (cache.lastIconCssEnabled === enabled) return;
+  cache.lastIconCssEnabled = enabled;
+  for (const style of cache.iconCssStyles) {
     if (enabled) style.removeAttribute('media');
     else style.setAttribute('media', 'not all');
   }

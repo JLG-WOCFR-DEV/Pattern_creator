@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { lightTheme } from '../../styles/theme.stylex';
 import {
@@ -7,9 +7,31 @@ import {
   safeStorageSet,
   subscribePersistStatus,
 } from '../../utils/safe-storage.js';
+import {
+  loadPerformanceMode,
+  nextPerformanceMode,
+  readPerformanceEnvironment,
+  resolvePerformanceMode,
+  savePerformanceMode,
+  type PerformanceMode,
+} from '../performance-mode.js';
 import type { AppMode, MobileView } from '../workspace-types.js';
 
 export type AppTheme = 'dark' | 'light';
+
+const COARSE_POINTER_QUERY = '(pointer: coarse)';
+
+function subscribeCoarsePointer(onChange: () => void): () => void {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const media = window.matchMedia(COARSE_POINTER_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function getCoarsePointerSnapshot(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia(COARSE_POINTER_QUERY).matches;
+}
 
 export function useWorkspaceUiState() {
   const [catalogOpen, setCatalogOpen] = useState(false);
@@ -21,6 +43,12 @@ export function useWorkspaceUiState() {
   const [showSeamGrid, setShowSeamGrid] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [theme, setTheme] = useState<AppTheme>(() => (safeStorageGet('pattern-creator-theme') as AppTheme) ?? 'light');
+  const [performanceMode, setPerformanceMode] = useState<PerformanceMode>(() => loadPerformanceMode());
+  const coarsePointer = useSyncExternalStore(subscribeCoarsePointer, getCoarsePointerSnapshot, () => false);
+  const resolvedPerformanceMode = useMemo(
+    () => resolvePerformanceMode(performanceMode, { ...readPerformanceEnvironment(), coarsePointer }),
+    [coarsePointer, performanceMode],
+  );
   const restoreComparatorFocusRef = useRef(false);
 
   useEffect(() => {
@@ -31,6 +59,11 @@ export function useWorkspaceUiState() {
     }
     reportPersistFailure(safeStorageSet('pattern-creator-theme', theme));
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.performanceMode = resolvedPerformanceMode;
+    savePerformanceMode(performanceMode);
+  }, [performanceMode, resolvedPerformanceMode]);
 
   useEffect(() => {
     if (!statusMessage) return;
@@ -62,6 +95,9 @@ export function useWorkspaceUiState() {
   }, []);
   const openGallery = useCallback(() => setGalleryOpen(true), []);
   const showPreview = useCallback(() => setMobileView('preview'), []);
+  const cyclePerformanceMode = useCallback(() => {
+    setPerformanceMode((current) => nextPerformanceMode(current));
+  }, []);
 
   return {
     catalogOpen,
@@ -70,15 +106,19 @@ export function useWorkspaceUiState() {
     closeComparator,
     closeGallery,
     compareOpen,
+    cyclePerformanceMode,
     galleryOpen,
     mobileView,
     mode,
     openCatalog,
     openComparator,
     openGallery,
+    performanceMode,
+    resolvedPerformanceMode,
     setMobileView,
     setCanvasPreset,
     setMode,
+    setPerformanceMode,
     setShowSeamGrid,
     setStatusMessage,
     showSeamGrid,

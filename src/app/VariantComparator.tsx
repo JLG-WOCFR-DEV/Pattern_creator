@@ -13,6 +13,7 @@ import { PlaybackSlider } from './components/PlaybackSlider.js';
 import { useComparisonExport } from './ComparisonExportContext.js';
 import { canCompareCompositions, createComparisonVariants, type ComparisonMode } from './comparison-variants.js';
 import { useComparisonTimeline } from './hooks/useComparisonTimeline.js';
+import type { ResolvedPerformanceMode } from './performance-mode.js';
 import { DEFAULT_CONFIG } from './app-config.js';
 import { useCollectionRefresh } from './hooks/useCollectionRefresh.js';
 import { generateVariation } from '../generator/variation.js';
@@ -36,6 +37,7 @@ interface VariantComparatorProps {
   onChoose: (config: GeneratorConfig) => void;
   onClose: () => void;
   onStatus?: (message: string) => void;
+  performanceMode?: ResolvedPerformanceMode;
 }
 
 interface ComparisonGridProps {
@@ -61,7 +63,13 @@ const MODE_DESCRIPTIONS: Record<ComparisonMode, string> = {
   mixed: 'Seeds and motion both vary.',
 };
 
-export function VariantComparator({ config, onChoose, onClose, onStatus }: VariantComparatorProps) {
+export function VariantComparator({
+  config,
+  onChoose,
+  onClose,
+  onStatus,
+  performanceMode = 'full',
+}: VariantComparatorProps) {
   const [mode, setMode] = useState<ComparisonMode>('visual');
   const { exporting, feedback, start, cancel, setItems } = useComparisonExport();
   const [round, setRound] = useState(0);
@@ -190,6 +198,7 @@ export function VariantComparator({ config, onChoose, onClose, onStatus }: Varia
           onChoose={onChoose}
           onFavorite={favorite}
           favoriteIds={favoriteIds}
+          performanceMode={performanceMode}
         />
       )}
       <VariantHistory
@@ -312,8 +321,11 @@ function ComparisonModeControl({ mode, onChange }: { mode: ComparisonMode; onCha
   );
 }
 
-function AnimatedComparison(props: Omit<ComparisonGridProps, 'progress'>) {
-  const timeline = useComparisonTimeline();
+function AnimatedComparison({
+  performanceMode,
+  ...props
+}: Omit<ComparisonGridProps, 'progress'> & { performanceMode: ResolvedPerformanceMode }) {
+  const timeline = useComparisonTimeline(performanceMode);
   const progressPercent = Math.round(timeline.progress * 100);
   return (
     <>

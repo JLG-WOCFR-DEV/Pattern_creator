@@ -1,41 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createAnimationTimeline } from '../../renderers/animation/timeline.js';
+import { startComparisonLoop } from '../motion/playback-loop.js';
+import { comparisonFrameIntervalMs, type ResolvedPerformanceMode } from '../performance-mode.js';
 import { useReducedMotion } from './useReducedMotion.js';
 
 const COMPARISON_DURATION_MS = 3_200;
-const FRAME_INTERVAL_MS = 1000 / 12;
 
-export function useComparisonTimeline() {
+export function useComparisonTimeline(performanceMode: ResolvedPerformanceMode = 'full') {
   const [playing, setPlaying] = useState(true);
   const [progress, setProgress] = useState(0);
-  const animationFrameRef = useRef(0);
-  const startTimeRef = useRef(0);
-  const lastFrameRef = useRef(0);
   const progressRef = useRef(progress);
+  const frameIntervalMsRef = useRef(comparisonFrameIntervalMs(performanceMode));
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    progressRef.current = progress;
-  }, [progress]);
+    frameIntervalMsRef.current = comparisonFrameIntervalMs(performanceMode);
+  }, [performanceMode]);
 
   useEffect(() => {
-    if (!playing || reducedMotion) {
-      cancelAnimationFrame(animationFrameRef.current);
-      return;
-    }
+    if (!playing || reducedMotion) return;
     const timeline = createAnimationTimeline({ durationMs: COMPARISON_DURATION_MS, mode: 'loop' });
-    startTimeRef.current = performance.now() - timeline.timeForProgress(progressRef.current);
-    lastFrameRef.current = 0;
-    const animate = (now: number) => {
-      const elapsed = (now - startTimeRef.current) % COMPARISON_DURATION_MS;
-      if (now - lastFrameRef.current >= FRAME_INTERVAL_MS) {
-        lastFrameRef.current = now;
-        setProgress(timeline.progressAt(elapsed));
-      }
-      animationFrameRef.current = requestAnimationFrame(animate);
-    };
-    animationFrameRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrameRef.current);
+    return startComparisonLoop({
+      durationMs: COMPARISON_DURATION_MS,
+      initialTimeMs: timeline.timeForProgress(progressRef.current),
+      getFrameIntervalMs: () => frameIntervalMsRef.current,
+      onTick: (elapsedMs) => {
+        const nextProgress = timeline.progressAt(elapsedMs);
+        progressRef.current = nextProgress;
+        setProgress(nextProgress);
+      },
+    });
   }, [playing, reducedMotion]);
 
   const togglePlaying = useCallback(() => {
@@ -44,13 +38,16 @@ export function useComparisonTimeline() {
   }, [reducedMotion]);
 
   const replay = useCallback(() => {
+    progressRef.current = 0;
     setProgress(0);
     setPlaying(!reducedMotion);
   }, [reducedMotion]);
 
   const scrub = useCallback((next: number) => {
+    const clamped = Math.max(0, Math.min(1, next));
+    progressRef.current = clamped;
     setPlaying(false);
-    setProgress(Math.max(0, Math.min(1, next)));
+    setProgress(clamped);
   }, []);
 
   return { playing: playing && !reducedMotion, progress, reducedMotion, replay, scrub, togglePlaying };

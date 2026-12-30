@@ -21,6 +21,7 @@ import { CellEditor } from './CellEditor.js';
 import { MotionTransport, type TransportProps } from './motion/MotionTransport.js';
 import { ContextPreview, type PreviewContext } from './ContextPreview.js';
 import { variantComparator } from './lazy-surfaces.js';
+import { LIGHT_PREVIEW_FPS, type PerformanceMode, type ResolvedPerformanceMode } from './performance-mode.js';
 import type { AppMode, MobileView } from './workspace-types.js';
 
 const assetGenerator = retryableLazy(() => import('./AssetGenerator.js').then((module) => module.AssetGenerator));
@@ -58,6 +59,11 @@ interface WorkspaceCanvasProps {
   onUndo: () => void;
   scene: SceneSpec;
   previewAnimState: AnimationState;
+  isPlaying?: boolean;
+  subscribePreviewFrame?: (listener: (animState: AnimationState) => void) => () => void;
+  performanceMode: PerformanceMode;
+  resolvedPerformanceMode: ResolvedPerformanceMode;
+  onCyclePerformanceMode: () => void;
   previewMountKey: string;
   seamGrid: { enabled: boolean; repeats: number; tileHeight: number; tileWidth: number };
   seamlessPreviewSvg: string;
@@ -78,6 +84,7 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
     onPaletteChange,
     onSelectPalette,
     onStatusMessage,
+    resolvedPerformanceMode,
     scene,
     seamlessPreviewSvg,
     shareView = false,
@@ -112,6 +119,7 @@ export function WorkspaceCanvas(props: WorkspaceCanvasProps) {
               onClose={onCloseComparator}
               onChoose={onChooseVariant}
               onStatus={onStatusMessage}
+              performanceMode={resolvedPerformanceMode}
             />
           </Suspense>
         </ErrorBoundary>
@@ -211,19 +219,43 @@ const subscribeNarrow = (notify: () => void) => {
 };
 const isNarrow = () => window.matchMedia(NARROW_CANVAS_QUERY).matches;
 
+function performanceModeLabel(mode: PerformanceMode): string {
+  if (mode === 'light') return 'Preview: Light';
+  if (mode === 'full') return 'Preview: Full';
+  return 'Preview: Auto';
+}
+
+function performanceModeTitle(mode: PerformanceMode, resolved: ResolvedPerformanceMode): string {
+  if (mode === 'light') {
+    return `Light preview (${LIGHT_PREVIEW_FPS} fps cap for smaller machines). Exports stay full quality. Click to switch to Full.`;
+  }
+  if (mode === 'full') {
+    return 'Full preview frame rate. Exports stay full quality. Click to switch to Auto.';
+  }
+  const active = resolved === 'light' ? `Light (${LIGHT_PREVIEW_FPS} fps)` : 'Full';
+  return `Automatic preview speed (currently ${active}). Exports stay full quality. Click to switch to Light.`;
+}
+
 /** Canvas view options. They take their own row; under 480 px they fold into a View menu. */
 function CanvasBar({
   previewContext,
   setPreviewContext,
   cellEditing,
   onToggleCellEditing,
+  performanceMode,
+  resolvedPerformanceMode,
+  onCyclePerformanceMode,
 }: {
   previewContext: PreviewContext;
   setPreviewContext: (context: PreviewContext) => void;
   cellEditing: boolean;
   onToggleCellEditing: () => void;
+  performanceMode: PerformanceMode;
+  resolvedPerformanceMode: ResolvedPerformanceMode;
+  onCyclePerformanceMode: () => void;
 }) {
   const narrow = useSyncExternalStore(subscribeNarrow, isNarrow, () => false);
+  const perfTitle = performanceModeTitle(performanceMode, resolvedPerformanceMode);
   const controls = (
     <div {...stylex.props(studioStyles.viewControls)}>
       <select
@@ -246,6 +278,19 @@ function CanvasBar({
           Edit cells
         </Button>
       )}
+      <Button
+        {...stylex.props(
+          buttonStyles.base,
+          buttonStyles.ghost,
+          resolvedPerformanceMode === 'light' && buttonStyles.active,
+        )}
+        aria-pressed={resolvedPerformanceMode === 'light'}
+        aria-label={perfTitle}
+        title={perfTitle}
+        onClick={onCyclePerformanceMode}
+      >
+        {performanceModeLabel(performanceMode)}
+      </Button>
     </div>
   );
   if (!narrow) return controls;
@@ -265,17 +310,22 @@ function ArtworkWorkspace({
   contextSvg,
   canRedo,
   canUndo,
+  isPlaying,
   onConfigChange,
+  onCyclePerformanceMode,
   onRedo,
   onUndo,
   onCopySeed,
   onStartCellEditing,
+  performanceMode,
+  resolvedPerformanceMode,
   scene,
   previewAnimState,
   previewMountKey,
   seamGrid,
   seamlessPreviewSvg,
   shareView = false,
+  subscribePreviewFrame,
   transport,
 }: WorkspaceCanvasProps) {
   const [cellEditing, setCellEditing] = useState(false);
@@ -328,6 +378,9 @@ function ArtworkWorkspace({
             if (!cellEditing) onStartCellEditing();
             setCellEditing((editing) => !editing);
           }}
+          performanceMode={performanceMode}
+          resolvedPerformanceMode={resolvedPerformanceMode}
+          onCyclePerformanceMode={onCyclePerformanceMode}
         />
       )}
       {previewContext === 'artwork' || shareView ? (
@@ -336,6 +389,8 @@ function ArtworkWorkspace({
           selectedCellId={selectedCell?.id}
           onSelectCell={selectCell}
           animState={previewAnimState}
+          isPlaying={isPlaying}
+          subscribePreviewFrame={subscribePreviewFrame}
           ariaLabel={`Generated ${config.canvas.width} by ${config.canvas.height} pattern with ${scene.blocks.length} elements`}
           canRedo={canRedo}
           canUndo={canUndo}

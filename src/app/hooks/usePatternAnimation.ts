@@ -12,6 +12,10 @@ import { isContinuousLoop, shouldEnableIconCssMotion } from '../playback-policy.
 import { createRandomSeed } from '../random-seed.js';
 import { getPixelSequenceDuration, getPixelStateTime } from '../../renderers/motion/pixel-sequence.js';
 import { hasPixelSequence, motionClip, previewFrame, type MotionClip } from '../motion/motion-model.js';
+import { startPlaybackLoop } from '../motion/playback-loop.js';
+import { previewFrameIntervalMs, type ResolvedPerformanceMode } from '../performance-mode.js';
+
+export type PreviewFrameListener = (animState: AnimationState) => void;
 
 export interface PatternAnimation {
   animState: AnimationState;
@@ -21,6 +25,8 @@ export interface PatternAnimation {
   playhead: number;
   /** True while the canvas shows the playhead frame rather than the placed composition. */
   positioned: boolean;
+  /** Subscribe to direct preview frames emitted during live playback without React re-renders. */
+  subscribeFrame: (listener: PreviewFrameListener) => () => void;
   handlePlay: () => void;
   handleRestart: () => void;
   handleLoopModeChange: (mode: MotionLoopMode) => void;
@@ -48,10 +54,43 @@ function revealDurationMs(config: GeneratorConfig): number {
   return config.cellAnimation.durationMs + (config.grid.cols * config.grid.rows - 1) * config.cellAnimation.staggerMs;
 }
 
+function computePatternAnimationState(params: {
+  active: boolean;
+  clip: MotionClip;
+  config: GeneratorConfig;
+  isSlideshow: boolean;
+  playhead: number;
+  playing: boolean;
+  transitionMotion: GeneratorConfig['motion'] | null;
+}): AnimationState {
+  const { active, clip, config, isSlideshow, playhead, playing, transitionMotion } = params;
+  if (transitionMotion) {
+    const progress = createAnimationTimeline(clip).progressAt(playhead * clip.durationMs);
+    return createAnimationState(config, progress, {
+      iconCssMotionEnabled: false,
+      motion: transitionMotion,
+      revealProgress: progress,
+    });
+  }
+  const frame = previewFrame(config, playhead, active);
+  return createAnimationState(config, frame.progress, {
+    iconCssMotionEnabled: shouldEnableIconCssMotion({
+      continuousLoop: isContinuousLoop(config),
+      iconMode: config.iconMode,
+      isPlaying: playing,
+      isSlideshow: playing && isSlideshow,
+      progress: frame.revealProgress,
+    }),
+    revealProgress: frame.revealProgress,
+    pixelMotionTimeMs: frame.pixelTimeMs,
+  });
+}
+
 export function usePatternAnimation(
   config: GeneratorConfig,
   configRef: ConfigState['configRef'],
   commitConfig: ConfigState['commitConfig'],
+  performanceMode: ResolvedPerformanceMode = 'full',
 ): PatternAnimation {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSlideshow, setIsSlideshow] = useState(false);
@@ -68,61 +107,73 @@ export function usePatternAnimation(
     [config, exportClip, transitionMotion],
   );
   const isRepeating = exportClip.repeats;
-  const animationFrameRef = useRef(0);
-  const startTimeRef = useRef(0);
-  const slideshowTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const playheadRef = useRef(playhead);
+  const frameListenersRef = useRef(new Set<PreviewFrameListener>());
+  const frameIntervalMsRef = useRef(previewFrameIntervalMs(performanceMode));
   const playing = isPlaying && !prefersReducedMotion;
 
   useEffect(() => {
-    playheadRef.current = playhead;
-  }, [playhead]);
+    frameIntervalMsRef.current = previewFrameIntervalMs(performanceMode);
+  }, [performanceMode]);
+
+  const setPlayheadImmediate = useCallback((next: number) => {
+    playheadRef.current = next;
+    setPlayhead(next);
+  }, []);
+
+  const subscribeFrame = useCallback((listener: PreviewFrameListener) => {
+    frameListenersRef.current.add(listener);
+    return () => {
+      frameListenersRef.current.delete(listener);
+    };
+  }, []);
 
   useEffect(() => {
-    if (!playing) {
-      cancelAnimationFrame(animationFrameRef.current);
-      clearTimeout(slideshowTimerRef.current);
-      return;
-    }
-    startTimeRef.current = performance.now() - playheadRef.current * clip.durationMs;
-    const animate = () => {
-      const elapsed = performance.now() - startTimeRef.current;
-      if (elapsed < clip.durationMs) {
-        setPlayhead(elapsed / clip.durationMs);
-        animationFrameRef.current = requestAnimationFrame(animate);
-        return;
-      }
-      if (isSlideshow) {
-        setPlayhead(1);
+    if (!playing) return;
+    return startPlaybackLoop({
+      durationMs: clip.durationMs,
+      repeats: clip.repeats,
+      isSlideshow,
+      initialPlayhead: playheadRef.current,
+      getFrameIntervalMs: () => frameIntervalMsRef.current,
+      onFrame: (nextPlayhead) => {
+        playheadRef.current = nextPlayhead;
+        if (frameListenersRef.current.size === 0) return;
+        const nextState = computePatternAnimationState({
+          active: true,
+          clip,
+          config,
+          isSlideshow,
+          playhead: nextPlayhead,
+          playing: true,
+          transitionMotion,
+        });
+        for (const listener of frameListenersRef.current) {
+          listener(nextState);
+        }
+      },
+      onUiPlayhead: (nextPlayhead) => {
+        setPlayhead(nextPlayhead);
+      },
+      onSlideshowAdvance: () => {
+        const nextPlayhead = isStatic(configRef.current) ? 1 : 0;
+        playheadRef.current = nextPlayhead;
+        setPlayhead(nextPlayhead);
         commitConfig({ ...configRef.current, seed: createRandomSeed() });
-        slideshowTimerRef.current = setTimeout(() => {
-          setPlayhead(0);
-          startTimeRef.current = performance.now();
-          animationFrameRef.current = requestAnimationFrame(animate);
-        }, 800);
-        return;
-      }
-      if (clip.repeats) {
-        startTimeRef.current = performance.now();
-        setPlayhead(0);
-        animationFrameRef.current = requestAnimationFrame(animate);
-        return;
-      }
-      setPlayhead(1);
-      setIsPlaying(false);
-      if (transitionMotion) {
-        setTransitionMotion(null);
-        setPositioned(false);
-      }
-    };
-    animationFrameRef.current = requestAnimationFrame(animate);
-    return () => {
-      cancelAnimationFrame(animationFrameRef.current);
-      clearTimeout(slideshowTimerRef.current);
-    };
-  }, [clip, commitConfig, configRef, isSlideshow, playing, transitionMotion]);
+        return nextPlayhead;
+      },
+      onComplete: () => {
+        setIsPlaying(false);
+        if (transitionMotion) {
+          setTransitionMotion(null);
+          setPositioned(false);
+        }
+      },
+    });
+  }, [clip, commitConfig, config, configRef, isSlideshow, playing, transitionMotion]);
 
   const stopPlayback = useCallback(() => {
+    setPlayhead(playheadRef.current);
     setIsSlideshow(false);
     setTransitionMotion(null);
     setIsPlaying(false);
@@ -131,41 +182,42 @@ export function usePatternAnimation(
   const showSettledFrame = useCallback(() => {
     stopPlayback();
     setPositioned(false);
-    setPlayhead(1);
-  }, [stopPlayback]);
+    setPlayheadImmediate(1);
+  }, [setPlayheadImmediate, stopPlayback]);
 
   const startFromBeginning = useCallback(() => {
-    setPlayhead(0);
+    setPlayheadImmediate(0);
     setPositioned(true);
     setIsPlaying(!prefersReducedMotion);
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, setPlayheadImmediate]);
 
   const handleScrub = useCallback(
     (next: number) => {
       // Scrubbing is authoring: leave automated modes so the UI matches the frame.
       stopPlayback();
       setPositioned(true);
-      setPlayhead(Math.min(1, Math.max(0, next)));
+      setPlayheadImmediate(Math.min(1, Math.max(0, next)));
     },
-    [stopPlayback],
+    [setPlayheadImmediate, stopPlayback],
   );
 
   const handlePlay = useCallback(() => {
     setTransitionMotion(null);
     setIsSlideshow(false);
     if (isPlaying) {
+      setPlayhead(playheadRef.current);
       setIsPlaying(false);
       return;
     }
     if (prefersReducedMotion || isStatic(configRef.current)) {
       // Reduced motion keeps playback stopped; a static composition has nothing to play.
-      if (!positioned) setPlayhead(1);
+      if (!positioned) setPlayheadImmediate(1);
       return;
     }
-    if (!positioned || playheadRef.current >= 1) setPlayhead(0);
+    if (!positioned || playheadRef.current >= 1) setPlayheadImmediate(0);
     setPositioned(true);
     setIsPlaying(true);
-  }, [configRef, isPlaying, positioned, prefersReducedMotion]);
+  }, [configRef, isPlaying, positioned, prefersReducedMotion, setPlayheadImmediate]);
 
   const handleRestart = useCallback(() => {
     stopPlayback();
@@ -225,9 +277,9 @@ export function usePatternAnimation(
       // The canvas shows the chosen state's pose; the transport shows its start time.
       setPositioned(false);
       const motion = configRef.current.pixelMotion;
-      setPlayhead(getPixelStateTime(motion, stateId) / getPixelSequenceDuration(motion));
+      setPlayheadImmediate(getPixelStateTime(motion, stateId) / getPixelSequenceDuration(motion));
     },
-    [configRef, stopPlayback],
+    [configRef, setPlayheadImmediate, stopPlayback],
   );
 
   const handleSlideshow = useCallback(() => {
@@ -237,15 +289,16 @@ export function usePatternAnimation(
       return;
     }
     setIsSlideshow(true);
-    commitConfig({
+    const nextConfig: GeneratorConfig = {
       ...configRef.current,
       animation: { ...configRef.current.animation, mode: 'launch' },
       seed: createRandomSeed(),
-    });
-    setPlayhead(isStatic(configRef.current) ? 1 : 0);
+    };
+    commitConfig(nextConfig);
+    setPlayheadImmediate(isStatic(nextConfig) ? 1 : 0);
     setPositioned(true);
     setIsPlaying(true);
-  }, [commitConfig, configRef, isSlideshow, prefersReducedMotion, showSettledFrame]);
+  }, [commitConfig, configRef, isSlideshow, prefersReducedMotion, setPlayheadImmediate, showSettledFrame]);
 
   const handleTransition = useCallback(() => {
     // A one-shot placement transition should not inherit a background slideshow.
@@ -260,34 +313,25 @@ export function usePatternAnimation(
       reveal: { ...currentMotion.reveal, recipe: revealRecipeForTransition(currentMotion.transition.mode) },
       loop: { ...currentMotion.loop, mode: 'none' },
     });
-    setPlayhead(0);
+    setPlayheadImmediate(0);
     setPositioned(true);
     setIsPlaying(true);
-  }, [configRef, prefersReducedMotion, showSettledFrame]);
+  }, [configRef, prefersReducedMotion, setPlayheadImmediate, showSettledFrame]);
 
   const active = playing || positioned;
-  const animState = useMemo<AnimationState>(() => {
-    if (transitionMotion) {
-      const progress = createAnimationTimeline(clip).progressAt(playhead * clip.durationMs);
-      return createAnimationState(config, progress, {
-        iconCssMotionEnabled: false,
-        motion: transitionMotion,
-        revealProgress: progress,
-      });
-    }
-    const frame = previewFrame(config, playhead, active);
-    return createAnimationState(config, frame.progress, {
-      iconCssMotionEnabled: shouldEnableIconCssMotion({
-        continuousLoop: isContinuousLoop(config),
-        iconMode: config.iconMode,
-        isPlaying: playing,
-        isSlideshow: playing && isSlideshow,
-        progress: frame.revealProgress,
+  const animState = useMemo<AnimationState>(
+    () =>
+      computePatternAnimationState({
+        active,
+        clip,
+        config,
+        isSlideshow,
+        playhead,
+        playing,
+        transitionMotion,
       }),
-      revealProgress: frame.revealProgress,
-      pixelMotionTimeMs: frame.pixelTimeMs,
-    });
-  }, [active, clip, config, isSlideshow, playhead, playing, transitionMotion]);
+    [active, clip, config, isSlideshow, playhead, playing, transitionMotion],
+  );
 
   const shownPlayhead = active
     ? playhead
@@ -302,6 +346,7 @@ export function usePatternAnimation(
     clip,
     playhead: shownPlayhead,
     positioned: active,
+    subscribeFrame,
     handleLoopModeChange,
     handlePlay,
     handleReplay,
