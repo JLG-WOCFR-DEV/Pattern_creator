@@ -1,16 +1,23 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 — 2026-12-30
 
-Sequences drawn before this version keep their exact frames.
+Documents and shared links from 1.3.0, 1.4.0 and 1.5.0 keep their exact rendering, compositions and Pixel sequences included.
 
 ### Added
 
 - **Pixel sequence examples.** While nothing is drawn, Motion › Pixel sequence offers four sequences: **Orbit**, **Equalizer**, **Burst** and **Checkerboard**. They fit the current grid, use the creation's palette, stay fully editable, and one Undo removes them.
 - **Color change, whole sequence.** Groups can **fade** from one state's color to the next, or **cut** halfway as before. New sequences fade; existing ones keep the cut. The preview, the scrubber, the animated SVG, WebM and MP4 show the same colors.
 
+- **Preview speed.** The canvas bar has a **Preview: Auto / Light / Full** button. Light caps previews at 24 frames per second. Auto picks it on touch screens and on machines with 4 cores or 4 GB of memory at most. Exports never change.
+
+### Changed
+
+- Playing a clip redraws only the artwork, not the whole interface. Playback pauses while the tab is hidden and resumes where it was.
+
 ### Fixed
 
+- **The slideshow plays each composition and holds it for 0.8 s.** In 1.5.0 it skipped from one to the next about twenty times per second.
 - Pressing the playhead of the Motion transport, or of Compare › Motion, stops playback where it is. Before, playback went on until the playhead was dragged.
 
 ## 1.5.0 — 2026-12-30

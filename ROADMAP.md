@@ -1,11 +1,11 @@
 # Roadmap — Pattern Creator
 
-Mise à jour le 30 décembre 2026 pour la version 1.5.0. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
+Mise à jour le 30 décembre 2026 pour la version 1.6.0. Elle reprend les lots encore ouverts du [plan de novembre](docs/plan-amelioration-2026-11.md) ; les roadmaps terminées sont dans [`docs/archive/`](docs/archive/).
 
-## Prêt pour la 1.6.0
+## Livré en 1.6.0
 
 - **R6 — Pixel Motion complet** : quatre séquences d'exemple modifiables tant que rien n'est dessiné, et fondu ou coupure de couleur au choix par séquence. Les nouvelles séquences fondent ; celles d'avant gardent leur coupure et les mêmes images. L'aperçu, le défilement et les exports partagent le même calcul.
-- **Lecture** : appuyer sur la poignée du curseur arrête la lecture, dans Motion comme dans Compare.
+- **Lecture** : le diaporama joue et tient chaque composition au lieu d'en enchaîner une vingtaine par seconde. L'aperçu a un mode allégé pour les petites machines, sans effet sur les exports. Appuyer sur la poignée du curseur arrête la lecture, dans Motion comme dans Compare.
 
 ## Livré en 1.5.0
 
@@ -25,7 +25,7 @@ Tailles : **S** correction locale, **M** plusieurs modules, **L** transverse.
 
 | Ordre | Lot                            | Pour l'utilisateur                           | Taille | Version |
 | ----- | ------------------------------ | -------------------------------------------- | ------ | ------- |
-| 1     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.6.0   |
+| 1     | R7 — Stockage IndexedDB        | Ne se soucie plus de la limite du navigateur | L      | 1.7.0   |
 | —     | R8 — Couleurs depuis une image | Part d'une image d'inspiration               | S/M    | Option  |
 
 ## R7 — Stockage IndexedDB (L)
@@ -45,7 +45,7 @@ Déposer une image et en tirer une palette modifiable, localement et par simple 
 
 ## Règles communes
 
-- Brouillons, projets, liens partagés et galeries 1.3.0, 1.4.0 et 1.5.0 se rouvrent sans perte.
+- Brouillons, projets, liens partagés et galeries 1.3.0 à 1.6.0 se rouvrent sans perte.
 - Génération et exports restent locaux et déterministes ; aucun modèle neuronal.
 - Un commit par lot, avec `npm run check` et les tests navigateur concernés. CI locale uniquement, serveurs gérés par Portly.
 - Vérification à 390, 768, 1280 et 1920 px, thèmes clair et sombre, clavier et mouvement réduit.

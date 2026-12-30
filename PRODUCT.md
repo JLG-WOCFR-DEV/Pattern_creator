@@ -92,7 +92,7 @@ Le produit combine génération déterministe, édition paramétrique, comparais
 4. Garder la puissance avancée contextuelle plutôt qu'omniprésente.
 5. Préférer les conventions familières et accessibles aux effets de style gratuits.
 
-## Known limits (1.5.0)
+## Known limits (1.6.0)
 
 - Qualité = contrôle local sur le Mac mini (`npm run check`, `npm run local-ci`). Il n'y a plus de workflow GitHub Actions (`.github/workflows/ci.yml` a été supprimé en décembre 2026) et Actions est désactivé sur le dépôt : aucune vérification ne tourne au push.
 - Launchd nightly et `core.hooksPath` restent une activation humaine.

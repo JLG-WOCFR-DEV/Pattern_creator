@@ -16,7 +16,9 @@ import {
   grabThumb,
   openMotion,
   openVariationLab,
+  playedFrames,
   playheadAtEnd,
+  recordPlayback,
   scrubber,
   setTheme,
   transport,
@@ -107,9 +109,10 @@ test.describe('Pattern Creator smoke', () => {
     await expect.poll(() => playheadAtEnd(page)).toBe(true);
 
     // Choosing a recipe replays the entrance from the start.
+    await recordPlayback(page);
     await entrance.getByRole('radio', { name: /^Cell fill/ }).click();
     await expect(entrance.getByRole('radio', { name: /^Cell fill/ })).toHaveAttribute('aria-checked', 'true');
-    await expect.poll(() => playheadAtEnd(page)).toBe(false);
+    expect((await playedFrames(page))[0]!.playhead).toBeLessThan(0.5);
   });
 
   for (const theme of ['light', 'dark'] as const) {
@@ -423,13 +426,13 @@ test.describe('Pattern Creator smoke', () => {
     await expect.poll(iconCssEnabled).toBe(true);
 
     // During playback, playback-policy still keeps decorative CSS off.
+    await recordPlayback(page);
     await playButton(page).click();
-    await expect(pauseButton(page)).toBeVisible();
-    await expect.poll(() => playheadAtEnd(page)).toBe(false);
-    await expect.poll(iconCssEnabled).toBe(false);
+    // The first frame may still carry the settled style; from the next one on, it is off until the end.
+    const frames = await playedFrames(page);
+    expect(frames.length).toBeGreaterThan(1);
+    expect(frames.slice(1).filter((frame) => frame.iconCss)).toEqual([]);
 
-    // Wait for placement to finish.
-    await expect.poll(() => playheadAtEnd(page), { timeout: 15_000 }).toBe(true);
     await expect(playButton(page)).toBeVisible({ timeout: 5_000 });
     await expect.poll(iconCssEnabled).toBe(true);
   });
@@ -447,9 +450,9 @@ test.describe('Pattern Creator smoke', () => {
         document.querySelector('.svg-container svg');
     });
 
+    await recordPlayback(page);
     await playButton(page).click();
-    await expect(pauseButton(page)).toBeVisible();
-    await expect.poll(() => playheadAtEnd(page)).toBe(false);
+    expect((await playedFrames(page)).length).toBeGreaterThan(1);
 
     await expect(container).toHaveAttribute('data-preview-mounts', mountsBefore ?? '');
     const sameNode = await page.evaluate(
@@ -475,6 +478,55 @@ test.describe('Pattern Creator smoke', () => {
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Slideshow', exact: true })).toHaveAttribute('aria-pressed', 'false');
     await expect(playButton(page)).toBeVisible();
+  });
+
+  test('the slideshow plays and holds each composition before the next one', async ({ page }) => {
+    await openApp(page);
+    await openMotion(page);
+    await page.getByText('Preview only — not exported', { exact: true }).click();
+    await page.getByRole('button', { name: 'Slideshow', exact: true }).click();
+    // 1.5.0 changed the composition about twenty times per second.
+    const changes = await page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const seed = () => document.querySelector('button[aria-label^="Copy seed"]')!.textContent;
+          const start = performance.now();
+          const times: number[] = [];
+          let last = seed();
+          const watch = () => {
+            const now = performance.now() - start;
+            if (seed() !== last) {
+              last = seed();
+              times.push(now);
+            }
+            if (times.length === 3 || now > 20_000) resolve(times);
+            else requestAnimationFrame(watch);
+          };
+          watch();
+        }),
+    );
+    expect(changes).toHaveLength(3);
+    // The end of a slide holds for 800 ms; allow for a late frame when the first change is seen.
+    expect(changes[1]! - changes[0]!).toBeGreaterThan(700);
+    expect(changes[2]! - changes[1]!).toBeGreaterThan(700);
+  });
+
+  test('preview speed is remembered', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => {
+      localStorage.clear();
+      localStorage.setItem('pattern-creator-onboarding:v1', 'done');
+    });
+    await page.reload();
+    const speed = page.getByRole('main').getByText(/^Preview: /u);
+    await expect(speed).toHaveText('Preview: Auto');
+    await speed.click();
+    await expect(speed).toHaveText('Preview: Light');
+    await expect(page.locator('html')).toHaveAttribute('data-performance-mode', 'light');
+    await page.reload();
+    await expect(speed).toHaveText('Preview: Light');
+    await speed.click();
+    await expect(page.locator('html')).toHaveAttribute('data-performance-mode', 'full');
   });
 
   test('grabbing the moving playhead stops playback, and it can still be dragged', async ({ page }) => {
@@ -618,6 +670,7 @@ test.describe('Pattern Creator smoke', () => {
     await openMotion(page);
     const before = await readSeed(page);
 
+    await recordPlayback(page);
     await page.getByRole('button', { name: 'Generate', exact: true }).click();
 
     await expect
@@ -628,8 +681,7 @@ test.describe('Pattern Creator smoke', () => {
       .toBe(true);
 
     // Generate uses transition playback: the playhead leaves the end, then settles there.
-    await expect.poll(() => playheadAtEnd(page)).toBe(false);
-    await expect.poll(() => playheadAtEnd(page), { timeout: 15_000 }).toBe(true);
+    expect((await playedFrames(page)).length).toBeGreaterThan(1);
   });
 
   test('Assets and Palettes modes show context and return to Create', async ({ page }) => {

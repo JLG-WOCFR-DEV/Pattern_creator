@@ -162,6 +162,42 @@ export async function playheadAtEnd(page: Page): Promise<boolean> {
   return (await scrubber(page).getAttribute('aria-valuenow')) === '1';
 }
 
+type PlaybackFrame = { playhead: number; iconCss: boolean };
+declare global {
+  interface Window {
+    playbackFrames: PlaybackFrame[];
+  }
+}
+
+/**
+ * Records every frame from inside the page. An entrance lasts about a second: on a busy machine
+ * it can be over before a check sent from the test arrives.
+ */
+export async function recordPlayback(page: Page) {
+  await expect(scrubber(page)).toBeVisible();
+  await page.evaluate(() => {
+    window.playbackFrames = [];
+    const slider = document.querySelector('.scrubber input')!;
+    const record = () => {
+      const iconStyle = document.querySelector('.svg-container svg style[data-preview-icon-css="1"]');
+      window.playbackFrames.push({
+        playhead: Number(slider.getAttribute('aria-valuenow')),
+        iconCss: iconStyle !== null && iconStyle.getAttribute('media') !== 'not all',
+      });
+      requestAnimationFrame(record);
+    };
+    record();
+  });
+}
+
+/** Waits for the recorded clip to play to its end, and returns the frames seen on the way. */
+export async function playedFrames(page: Page): Promise<PlaybackFrame[]> {
+  const moving = () => page.evaluate(() => window.playbackFrames.filter(({ playhead }) => playhead < 1));
+  await expect.poll(async () => (await moving()).length, { timeout: 15_000 }).toBeGreaterThan(0);
+  await expect.poll(() => playheadAtEnd(page), { timeout: 15_000 }).toBe(true);
+  return moving();
+}
+
 /** Asserts that no canvas chrome (bar, info, dock, transport) overlaps the artwork. */
 export async function expectNothingOverCanvas(page: Page) {
   const boxes = await page.evaluate(() => {

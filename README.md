@@ -4,7 +4,7 @@
 
 Créer une composition SVG depuis une graine, explorer des variantes, préparer des tuiles et exporter des créations animées.
 
-_Version documentée : 1.5.0._
+_Version documentée : 1.6.0._
 
 ![Atelier de génération dans la revue de septembre](docs/readme/01-apercu.webp)
 
@@ -14,13 +14,14 @@ _Atelier de génération dans la revue de septembre_ [Source](https://github.com
 
 Le générateur est déterministe. Une graine et un jeu de paramètres stables permettent de retrouver les mêmes décisions de composition. Une tuile raccordée reporte les formes qui débordent sur le bord opposé.
 
-## Nouveautés de la 1.5.0
+## Nouveautés de la 1.6.0
 
-- **Quatre compositions** en plus de la répartition régulière : Clusters, Focal, Bands et Fade. Compare › Composition les montre côte à côte.
-- **Safari et Firefox pris en charge**, avec les exports. Un format impossible dans le navigateur est désactivé, avec l’alternative à utiliser.
-- **Démarrage plus rapide** : sur un mobile simulé, la première création s’affiche en 0,9 s environ, au lieu de 1,6 à 4 s.
-- **Historique de Compare allégé** : les 40 dernières variantes automatiques, plus toutes celles que vous gardez.
-- **Export WebM plus fiable** quand l’ordinateur est très occupé.
+- **Quatre exemples de séquences Pixel** à charger, modifier et exporter : Orbit, Equalizer, Burst et Checkerboard.
+- **Fondu de couleur** entre deux états d’une séquence, ou coupure nette comme avant.
+- **Aperçu allégé** pour les petites machines et les écrans tactiles, sans effet sur les exports.
+- **Diaporama réparé** : chaque composition se joue, puis reste affichée avant la suivante.
+
+La 1.5.0 avait apporté les quatre compositions, Safari et Firefox, et un démarrage plus rapide.
 
 Le détail est dans le [changelog](CHANGELOG.md), la suite dans la [roadmap](ROADMAP.md).
 
